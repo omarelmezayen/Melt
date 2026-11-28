@@ -6,12 +6,22 @@
 <title>MELT · Filled cookie dough, made to melt</title>
 <meta name="description" content="Restaurant-worthy filled cookie dough, frozen and ready to bake in minutes. OG Nutella, Kinder and Pretzel & Toffee, delivered across Greater Cairo and Giza.">
 <meta name="theme-color" content="#3A1E14">
+<meta name="robots" content="index, follow">
 <link rel="icon" href="assets/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@144,900,100&family=Montserrat:wght@500..800&display=swap">
 <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 <link rel="stylesheet" href="assets/melt.css">
+<script src="assets/melt-sprite.js"></script>
+<script src="assets/melt.js"></script>
+<!--
+  MELT, the whole site in one file. Every page is a <template> below, and the router at the end of <body> opens the
+  one the address asks for: #/ (home), #/shop, #/product?f=kinder, #/story, #/quiz. Shared styles and scripts live in
+  assets/ (melt.css, melt.js, melt-sprite.js); each page's own styles and scripts sit inside its template.
+-->
+<!-- ========================= PAGE: Home ========================= -->
+<template id="page-home" data-page="home" data-title="MELT · Filled cookie dough, made to melt" data-desc="Restaurant-worthy filled cookie dough, frozen and ready to bake in minutes. OG Nutella, Kinder and Pretzel & Toffee, delivered across Greater Cairo and Giza." data-theme="#3A1E14" data-class="is-loading">
 <style>
 /* the home page only: the hero and the preloader (shared styles live in assets/melt.css) */
 /* ───────── The hero: one screen; the flavours change when you pick one (coin, side box, arrow key, swipe) ───────── */
@@ -68,13 +78,18 @@
    Like the approved reference: the hero box centre stage, its neighbours big and sharp, pinned to the screen edges
    and half cropped, sitting lower and tilted. A change glides every box to its new spot in one eased move;
    a box that has to cross to the other side slides out and comes back in from that side. */
-.stage { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.stage { position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: translate; }
 .product {
   --io: cubic-bezier(.65, 0, .25, 1);
-  /* centred with `translate`, which applies before the tilt; a centring transform would slide along the tilted axis and sit the box low */
-  position: absolute; left: 50%; top: 50%; width: 40%; translate: -50% -50%; rotate: -5deg; visibility: hidden; pointer-events: none;
-  transition: left .95s var(--io), top .95s var(--io), width .95s var(--io), rotate .95s var(--io), opacity .5s ease;
+  /* every box is laid out once at the centre box's size, and placed and sized only with translate, scale and rotate:
+     a move is then drawn by the graphics chip, never re-laid-out or re-painted, so it stays smooth on a phone.
+     `translate` applies before the tilt; a centring transform would slide along the tilted axis and sit the box low */
+  position: absolute; left: 0; top: 0; width: var(--box-w); translate: calc(var(--prod-x) - 50%) calc(var(--prod-y) - 50%); rotate: -5deg; visibility: hidden; pointer-events: none;
+  transition: translate .95s var(--io), scale .95s var(--io), rotate .95s var(--io), opacity .5s ease;
+  will-change: translate, scale, rotate;
 }
+/* after a swipe the boxes carry on from where the finger let go: no slow start, they ease into place */
+.hero.is-swipe .product { --io: cubic-bezier(.2, .7, .25, 1); }
 .product.no-tr { transition: none !important; }
 .product.is-on { visibility: visible; }
 .product.is-on .box-w { pointer-events: auto; cursor: pointer; }
@@ -237,10 +252,8 @@
   .dock { gap: 16px; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
 }
 </style>
-</head>
-<body class="is-loading" data-page="home">
 
-<script src="assets/melt-sprite.js"></script>
+<script data-run="sprite"></script>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <defs>
     <filter id="outline" x="-3%" y="-15%" width="106%" height="130%" color-interpolation-filters="sRGB">
@@ -401,7 +414,7 @@
       </div>
       <div class="head-side rv" style="--d:2">
         <p class="lead">The ones the freezer runs out of first. Every box holds three 140 g trays, ready to bake from frozen.</p>
-        <a class="more" href="shop.html">Shop all<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+        <a class="more" href="#/shop">Shop all<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
       </div>
     </header>
     <div class="tabs best-tabs rv" role="tablist" aria-label="Show">
@@ -420,7 +433,7 @@
       <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Freezer to fork</p>
       <h2 class="title rv" style="--d:1" id="revealTitle">From −18°<br>to <em>180°<span class="dot"></span></em></h2>
       <p class="lead rv" style="--d:2">It goes into the oven frozen, in its own tray. Twelve minutes later, this. Drag the line to watch it melt.</p>
-      <a class="more rv" style="--d:3" href="quiz.html">Find your melt<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+      <a class="more rv" style="--d:3" href="#/quiz">Find your melt<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
     </div>
     <div class="melt-slider rv" style="--d:1;--x:50%">
       <div class="ms-after"><img src="assets/story-melt.webp" alt="A baked OG Nutella tray, its Nutella center molten" loading="lazy"><span class="ms-steam" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ms-tag ms-tag--hot"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg><span>180°C<span class="ms-long"> · 12 min later</span></span></span></div>
@@ -532,7 +545,7 @@
         </div>
         <div class="os-side">
           <p class="os-clock" aria-hidden="true"><b id="osTime">11:47</b><small id="osMer">pm</small></p>
-          <a class="more more--cream" href="story.html"><span>Read the<span class="os-long"> whole</span> story</span><svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+          <a class="more more--cream" href="#/story"><span>Read the<span class="os-long"> whole</span> story</span><svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
         </div>
       </div>
       <div class="os-rail">
@@ -637,8 +650,7 @@
   </div>
 </div>
 
-<noscript><style>.loader{display:none}</style></noscript>
-<script src="assets/melt.js"></script>
+<script data-run="melt"></script>
 
 <script>
 (() => {
@@ -966,7 +978,8 @@
     function apply(i, g, slot, instant) {
       const el = els[i];
       if (instant) el.classList.add('no-tr');
-      Object.assign(el.style, { left: g.x.toFixed(1) + 'px', top: g.y.toFixed(1) + 'px', width: g.w.toFixed(1) + 'px', rotate: g.r + 'deg', opacity: g.o, zIndex: slot === 'c' ? 3 : slot === 'h' ? 1 : 2 });
+      // laid out at the centre box's width; the slot's size is a scale of it (see .product)
+      Object.assign(el.style, { width: view.bw.toFixed(1) + 'px', translate: `calc(${g.x.toFixed(1)}px - 50%) calc(${g.y.toFixed(1)}px - 50%)`, scale: (g.w / view.bw).toFixed(4), rotate: g.r + 'deg', opacity: g.o, zIndex: slot === 'c' ? 3 : slot === 'h' ? 1 : 2 });
       el.classList.toggle('is-on', slot !== 'h');
       el.classList.toggle('is-side', slot === 'l' || slot === 'r');
       el.setAttribute('aria-hidden', slot === 'c' ? 'false' : 'true');
@@ -976,14 +989,15 @@
     const layoutAll = () => els.forEach((_, i) => place(i, true));
     // a box that has to cross to the other side, or leave, slides out first, then comes back in from the other side
     function wrap(i, outDir, comeBack) {
-      const el = els[i], dx = outDir * view.W * .3;
+      // the slide is in the box's own (scaled) units, so divide by its scale to travel the same distance on screen
+      const el = els[i], scaleOf = () => parseFloat(el.style.scale) || 1, dx = outDir * view.W * .3;
       el.style.zIndex = 1;
-      const a1 = el.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${dx}px) scale(.88)`, opacity: 0 }],
+      const a1 = el.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${(dx / scaleOf()).toFixed(1)}px) scale(.88)`, opacity: 0 }],
         { duration: 430, easing: 'cubic-bezier(.55,0,.8,.3)', fill: 'forwards' });
       el._wrap = a1;
       a1.finished.then(() => {
         el._wrap = null; place(i, true);
-        if (comeBack) el.animate([{ transform: `translateX(${-dx}px) scale(.88)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.85,.25,1)' });
+        if (comeBack) el.animate([{ transform: `translateX(${(-dx / scaleOf()).toFixed(1)}px) scale(.88)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.85,.25,1)' });
         a1.cancel();
       }, () => {});
     }
@@ -1144,7 +1158,7 @@
      in the middle or picks one at the edge. */
   const Drag = (() => {
     const stage = $('#stage');
-    let id = null, sx = 0, sy = 0, dx = 0, lock = null, ended = -1e4;
+    let id = null, sx = 0, sy = 0, dx = 0, lock = null, ended = -1e4, swipeT = 0;
     const skip = el => el.closest('.dock, .nav, .abar, a, button, input');
     const reset = () => { id = null; lock = null; hero.classList.remove('is-grab', 'is-dragging'); };
     hero.addEventListener('pointerdown', e => {
@@ -1173,11 +1187,20 @@
       reset();
       if (!pulled) return;
       ended = performance.now();
-      if (Math.abs(pulled) > 60) step(pulled < 0 ? 1 : -1);
-      // whatever happens, the stage springs back under the boxes
+      const swiped = Math.abs(pulled) > 60;
+      if (swiped) {
+        // the move takes over from the hand: the boxes and the stage ease out on the same curve, so they carry on
+        // from where the finger let go instead of first sliding back
+        hero.classList.add('is-swipe');
+        clearTimeout(swipeT); swipeT = setTimeout(() => hero.classList.remove('is-swipe'), 1000);
+        step(pulled < 0 ? 1 : -1);
+      }
+      // the stage comes back under the boxes: with the move after a swipe, or with a little spring after a short pull
       const from = stage.style.translate;
       stage.style.translate = '';
-      if (!CALM && from) stage.animate([{ translate: from }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+      if (!CALM && from) stage.animate([{ translate: from }, { translate: '0 0' }], swiped
+        ? { duration: 950, easing: 'cubic-bezier(.2,.7,.25,1)' }
+        : { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
     };
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
@@ -1593,7 +1616,7 @@
   if (document.fonts) document.fonts.ready.then(layout);
   requestAnimationFrame(loop);
   if (CALM) { Loader.skip(); Band.set(F[cur]); document.body.classList.add('is-in', 'nav-in'); entered = true; }
-  else if (params.has('skip')) { Loader.skip(); enter(); }   // ?skip: straight to the hero, motion kept (handy while reviewing)
+  else if (params.has('skip') || !MELT_ROUTE.first) { Loader.skip(); enter(); }   // ?skip, or back home from another page: straight to the hero, motion kept (the preloader plays when the site opens)
   else Loader.run();
 })();
 </script>
@@ -1828,5 +1851,2204 @@
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); } });
   }
 })();
-</script></body>
+</script>
+</template>
+
+<!-- ========================= PAGE: Shop ========================= -->
+<template id="page-shop" data-page="shop" data-title="Shop all · MELT" data-desc="Shop MELT: filled cookie dough, frozen and ready to bake, with more frozen favorites on the way. Delivered across Greater Cairo and Giza." data-theme="#FFF1E7" data-flavor="nutella">
+
+<script data-run="sprite"></script>
+<div id="chrome-top"></div>
+
+<main>
+<!-- ───────── Title and categories ───────── -->
+<section class="col-top" aria-labelledby="colTitle">
+  <div class="wrap">
+    
+    <div class="col-head">
+      <div>
+        <h1 class="col-title" id="colTitle">Shop all</h1>
+        <p class="col-sub" id="colSub"></p>
+      </div>
+    </div>
+    <ul class="cats-row" id="catsRow" aria-label="Categories"></ul>
+  </div>
+</section>
+
+<!-- ───────── The filter bar: stays under the nav as you scroll ───────── -->
+<div class="fbar" id="fbar">
+  <div class="wrap">
+    <div class="fbar-in" id="fbarIn">
+      <button class="fs fs-open" id="fOpen" type="button" aria-controls="filters" aria-expanded="false"><span class="fs-ico"><svg class="ui" aria-hidden="true"><use href="#ui-filter"/></svg></span><span class="fs-t"><small>Refine</small><b>Filters<em id="fBadge"></em></b></span></button>
+      <div class="fs-end">
+        <p class="fs fs-count" id="count" aria-live="polite"></p>
+        <div class="fs-sort">
+          <select id="sort" aria-label="Sort by">
+            <option value="featured">Featured</option>
+            <option value="best">Best selling</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="fbar-chips" id="chips"></div>
+  </div>
+</div>
+
+<!-- ───────── Products ───────── -->
+<section class="col-body" aria-label="Products">
+  <div class="wrap">
+    <div class="f-scrim" id="fScrim"></div>
+    <aside class="filters" id="filters" aria-label="Filters"></aside>
+    <ul class="grid grid--shop" id="grid"></ul>
+    <div class="col-empty" id="empty" hidden>
+      <svg class="mi" aria-hidden="true"><use href="#mi-cookie"/></svg>
+      <b>Nothing matches, yet</b>
+      <p>Try fewer filters. New flavors join the freezer all the time.</p>
+      <button class="cta" type="button" id="emptyClear"><span>Clear filters</span><i><svg class="ui" aria-hidden="true"><use href="#ui-close"/></svg></i></button>
+    </div>
+    <p class="col-end" id="end"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg><span>That's the freezer, for now</span><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg></p>
+  </div>
+</section>
+
+</main>
+
+<div id="chrome-foot"></div>
+<script data-run="melt"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, $$, F, CATS, PACKS, NOTES, ranked, renderCards, flip, mi, ui, esc, CALM } = MELT;
+
+  /* ── the filters, built from the catalog: a new product or category shows up here by itself ── */
+  const PRICES = [
+    { id: 'u500', name: 'Under EGP 500', test: p => p < 500 },
+    { id: '500-1000', name: 'EGP 500 – 1,000', test: p => p >= 500 && p <= 1000 },
+    { id: 'o1000', name: 'Over EGP 1,000', test: p => p > 1000 },
+  ];
+  const GROUPS = [
+    { id: 'cat', name: 'Category', opts: CATS.map(c => ({ id: c.id, name: c.name, icon: c.icon, soon: !c.live })), test: (f, v) => v.includes(f.cat) },
+    { id: 'pack', name: 'Pack', opts: PACKS, test: (f, v) => v.includes(f.pack) },
+    { id: 'note', name: 'Flavor', opts: NOTES, test: (f, v) => v.some(n => f.notes.includes(n)) },
+    { id: 'price', name: 'Price', opts: PRICES, test: (f, v) => PRICES.some(p => v.includes(p.id) && p.test(f.price)) },
+  ];
+  // the category row on top already picks the category, so the bar carries the rest
+  const BAR = GROUPS.filter(g => g.id !== 'cat');
+  const sel = {}, q = MELT.params;
+  GROUPS.forEach(g => { sel[g.id] = (q.get(g.id) || '').split(',').filter(v => g.opts.some(o => o.id === v)); });
+  let best = q.get('best') === '1';
+  const sort = $('#sort');
+  if ([...sort.options].some(o => o.value === q.get('sort'))) sort.value = q.get('sort');
+  MELT.dropdown(sort, 'Sort by');
+
+  // a product matches every chosen group (leave one group out to count that group's options)
+  const matches = (f, skip) => GROUPS.every(g => g.id === skip || !sel[g.id].length || g.test(f, sel[g.id])) && (!best || skip === 'best' || f.badge === 'Best seller');
+  const active = () => GROUPS.reduce((n, g) => n + sel[g.id].length, 0) + (best ? 1 : 0);
+
+  const box = `<span class="f-box">${ui('ui-check')}</span>`;
+  // each flavour note has a colour, so the list reads at a glance
+  const SW = { chocolate: '#4A2616', nutty: '#B07A45', creamy: '#F4E6CC', caramel: '#C9781F', salty: 'linear-gradient(135deg, #C9781F 50%, #F4E6CC 50%)' };
+  const opt = (g, o, k) => `<label class="f-opt${o.soon ? ' is-off' : ''}" style="--n:${k}"><input type="checkbox" data-g="${g.id}" value="${o.id}"${o.soon ? ' disabled' : ''}>${box}${o.icon ? mi(o.icon) : ''}${SW[o.id] ? `<span class="sw" style="--sw:${SW[o.id]}"></span>` : ''}${esc(o.name)}${o.soon ? '<span class="soon">Soon</span>' : '<em></em>'}</label>`;
+
+  // the bar, on a computer: one panel in sections, each with its icon, its name and what's chosen in it
+  const ICON = { pack: 'mi-box', note: 'mi-cookie', price: 'mi-coin' };
+  $('#fOpen').insertAdjacentHTML('afterend',
+    `<label class="fs fs-best"><input type="checkbox" data-best><span class="fs-ico">${mi('mi-heart')}</span><span class="fs-t"><small>Only the</small><b>Best sellers</b></span><span class="fs-switch" aria-hidden="true"></span></label>`
+    + BAR.map(g => `<div class="fb" data-fb="${g.id}">
+        <button class="fs fb-btn" type="button" aria-expanded="false" aria-controls="fp-${g.id}"><span class="fs-ico">${mi(ICON[g.id])}</span><span class="fs-t"><small>${g.name}</small><b class="fs-v">Any</b></span>${ui('ui-chev')}</button>
+        <div class="fb-pop" id="fp-${g.id}" role="group" aria-label="${g.name}">
+          <div class="f-list">${g.opts.map((o, k) => opt(g, o, k)).join('')}</div>
+          <div class="fb-pop-foot"><span></span><button type="button" data-clear-g="${g.id}">Clear</button></div>
+        </div>
+      </div>`).join(''));
+
+  // the sheet, on a phone: every group, the category too
+  $('#filters').innerHTML = `
+    <div class="f-head"><h2>Filters</h2><button class="round" type="button" id="fClose" aria-label="Close filters">${ui('ui-close')}</button></div>
+    <label class="f-opt" style="padding:var(--s4) 0;border-bottom:1.5px solid var(--line)"><input type="checkbox" data-best>${box}Best sellers only</label>
+    ${GROUPS.map(g => `<details class="f-group" open><summary>${g.name}${ui('ui-chev')}</summary><div class="f-list">${g.opts.map((o, k) => opt(g, o, k)).join('')}</div></details>`).join('')}
+    <div class="f-foot"><button class="chip-clear" type="button" data-clear>Clear all</button><button class="btn" type="button" id="fApply">Show results<i>${ui('ui-arrow')}</i></button></div>`;
+
+  // the category row: all, each category, bundles; one red bar slides to the chosen one
+  const ROW = [{ id: '', name: 'All', icon: 'mi-cookie' }, ...CATS.map(c => ({ id: c.id, name: c.name, icon: c.icon, soon: !c.live })), { id: 'bundle', name: 'Bundles', icon: 'mi-gift', pack: true }];
+  const catsRow = $('#catsRow');
+  catsRow.innerHTML = ROW.map(r => `<li><button class="cat-chip${r.soon ? ' is-soon' : ''}" type="button" data-row="${r.id}"${r.pack ? ' data-pack="1"' : ''}>${mi(r.icon)}<span><b>${esc(r.name)}</b><small></small></span></button></li>`).join('')
+    + '<li class="cats-ink" id="catsInk" aria-hidden="true"></li>';
+  const ink = $('#catsInk');
+  function moveInk() {
+    const on = $('#catsRow [aria-pressed="true"]');
+    if (!on) { ink.style.transform = 'scaleX(0)'; return; }
+    ink.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth})`;
+  }
+
+  // the title rises word by word when it changes
+  let shownTitle = '';
+  function setTitle(t, n) {
+    const sup = $('#colTitle sup');
+    if (t !== shownTitle) {
+      shownTitle = t;
+      const words = t.split(' ');
+      $('#colTitle').innerHTML = words.map((w, i) => `<span class="w"><span style="--i:${i}">${i === words.length - 1 ? `<em>${esc(w)}</em><span class="dot"></span>` : esc(w)}</span></span>`).join(' ') + `<sup>${n}</sup>`;
+    } else if (sup && sup.textContent !== String(n)) {
+      sup.textContent = n; sup.classList.remove('bump'); void sup.offsetWidth; sup.classList.add('bump');
+    }
+  }
+
+  const grid = $('#grid'), count = $('#count');
+  function sync(n) {
+    // checkboxes and counts, in the bar and in the sheet alike
+    $$('[data-g]').forEach(i => {
+      i.checked = sel[i.dataset.g].includes(i.value);
+      const g = GROUPS.find(x => x.id === i.dataset.g), em = i.parentElement.querySelector('em');
+      if (!em) return;
+      const c = F.filter(f => matches(f, g.id) && g.test(f, [i.value])).length;
+      em.textContent = c; i.parentElement.classList.toggle('is-off', !c && !i.checked); i.disabled = !c && !i.checked;
+    });
+    $$('[data-best]').forEach(i => { i.checked = best; });
+    $$('.fb').forEach(fb => {
+      const g = GROUPS.find(x => x.id === fb.dataset.fb), v = sel[g.id];
+      fb.querySelector('.fs-v').textContent = !v.length ? 'Any' : v.length === 1 ? g.opts.find(o => o.id === v[0]).name : `${v.length} picked`;
+      fb.querySelector('.fb-btn').classList.toggle('is-set', v.length > 0);
+      fb.querySelector('.fb-pop-foot span').textContent = `${n} product${n === 1 ? '' : 's'}`;
+    });
+    $('.fs-best').classList.toggle('is-set', best);
+    // the category row
+    $$('#catsRow [data-row]').forEach(b => {
+      const id = b.dataset.row, isPack = b.dataset.pack;
+      const on = isPack ? (sel.pack.length === 1 && sel.pack[0] === 'bundle' && !sel.cat.length) : id ? (sel.cat.length === 1 && sel.cat[0] === id && !sel.pack.length) : !sel.cat.length && !sel.pack.length;
+      b.setAttribute('aria-pressed', on);
+      const cat = CATS.find(c => c.id === id);
+      b.querySelector('small').textContent = isPack ? `${F.filter(f => f.pack === 'bundle').length} product` : cat && !cat.live ? 'Coming soon' : `${(id ? F.filter(f => f.cat === id) : F).length} products`;
+    });
+    moveInk();
+    // chips for what's chosen
+    const chips = [];
+    GROUPS.forEach(g => sel[g.id].forEach(v => chips.push(`<button class="chip" type="button" data-rm="${g.id}:${v}">${esc(g.opts.find(o => o.id === v).name)}${ui('ui-close')}</button>`)));
+    if (best) chips.push(`<button class="chip" type="button" data-rm="best:1">Best sellers${ui('ui-close')}</button>`);
+    if (chips.length > 1) chips.push('<button class="chip-clear" type="button" data-clear>Clear all</button>');
+    $('#chips').innerHTML = chips.join('');
+    $('#fBadge').textContent = active() || '';
+    // title and breadcrumb follow the choice
+    const one = sel.cat.length === 1 && !sel.pack.length ? CATS.find(c => c.id === sel.cat[0]) : null;
+    const bundles = sel.pack.length === 1 && sel.pack[0] === 'bundle' && !sel.cat.length;
+    const title = one ? one.name : bundles ? 'Bundles' : best ? 'Best sellers' : 'Shop all';
+    setTitle(title, n);
+    $('#colSub').textContent = one ? one.blurb : bundles ? 'More trays for less: one box of each flavor in one order.' : 'Filled cookie dough, frozen and ready to bake, with more frozen favorites on the way.';
+
+    document.title = `${title} · MELT`;
+    // the address keeps the choice, so a filtered page can be shared or reloaded
+    const p = new URLSearchParams();
+    GROUPS.forEach(g => { if (sel[g.id].length) p.set(g.id, sel[g.id].join(',')); });
+    if (best) p.set('best', '1');
+    if (sort.value !== 'featured') p.set('sort', sort.value);
+    history.replaceState(history.state, '', '#/shop' + (p.toString() ? '?' + p.toString().replace(/=(&|$)/g, '$1') : ''));
+  }
+
+  let lastN = null;
+  function render(animate = true) {
+    let list = F.filter(f => matches(f));
+    if (sort.value === 'best') list = ranked().filter(f => list.includes(f));
+    if (sort.value === 'low') list.sort((a, b) => a.price - b.price);
+    if (sort.value === 'high') list.sort((a, b) => b.price - a.price);
+    // the categories that aren't out yet keep a place in the grid, as long as nothing narrower is chosen
+    const plain = !sel.pack.length && !sel.note.length && !sel.price.length && !best;
+    const soon = plain ? CATS.filter(c => !c.live && (!sel.cat.length || sel.cat.includes(c.id))) : [];
+    const draw = () => renderCards(grid, list, soon);
+    animate ? flip(grid, draw) : draw();
+    if (!animate) $$('.card', grid).forEach(c => c.classList.remove('in'));
+    const n = list.length;
+    count.innerHTML = `<b>${n}</b><small>product${n === 1 ? '' : 's'}<span> in the freezer</span></small>`;
+    if (lastN !== null && lastN !== n && !CALM) { count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); }
+    lastN = n;
+    $('#empty').hidden = n + soon.length > 0;
+    $('#end').hidden = !n;
+    $('#fApply').innerHTML = `Show ${n} product${n === 1 ? '' : 's'}<i>${ui('ui-arrow')}</i>`;
+    sync(n);
+  }
+
+  // changes, from the bar or the sheet
+  const clear = () => { GROUPS.forEach(g => { sel[g.id] = []; }); best = false; render(); };
+  document.addEventListener('change', e => {
+    const i = e.target;
+    if (i.dataset.best != null) best = i.checked;
+    else if (i.dataset.g) sel[i.dataset.g] = i.checked ? [...sel[i.dataset.g], i.value] : sel[i.dataset.g].filter(v => v !== i.value);
+    else return;
+    render();
+  });
+  catsRow.addEventListener('click', e => {
+    const b = e.target.closest('[data-row]'); if (!b || b.classList.contains('is-soon')) return;
+    // the row is navigation: it starts a fresh view of that category
+    GROUPS.forEach(g => { sel[g.id] = []; }); best = false;
+    if (b.dataset.pack) sel.pack = ['bundle']; else if (b.dataset.row) sel.cat = [b.dataset.row];
+    render();
+  });
+  document.addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]'), cl = e.target.closest('[data-clear]'), cg = e.target.closest('[data-clear-g]');
+    if (rm) { const [g, v] = rm.dataset.rm.split(':'); if (g === 'best') best = false; else sel[g] = sel[g].filter(x => x !== v); render(); }
+    if (cl) clear();
+    if (cg) { sel[cg.dataset.clearG] = []; render(); }
+  });
+  $('#emptyClear').addEventListener('click', clear);
+  sort.addEventListener('change', () => render());
+
+  // the drop-downs: one open at a time; a click outside or Escape closes it
+  const fbs = $$('.fb');
+  const setFb = (fb, v) => { fb.classList.toggle('open', v); fb.querySelector('.fb-btn').setAttribute('aria-expanded', v); };
+  fbs.forEach(fb => fb.querySelector('.fb-btn').addEventListener('click', () => {
+    const v = !fb.classList.contains('open');
+    fbs.forEach(o => setFb(o, o === fb && v));
+  }));
+  document.addEventListener('click', e => { if (!e.target.closest('.fb')) fbs.forEach(o => setFb(o, false)); });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = fbs.find(o => o.classList.contains('open'));
+    if (open) { setFb(open, false); open.querySelector('.fb-btn').focus(); }
+  });
+
+  // the bar takes a cream background once it is pinned under the nav
+  const fbar = $('#fbar');
+  const stuck = () => fbar.classList.toggle('is-stuck', fbar.getBoundingClientRect().top <= parseFloat(getComputedStyle(fbar).top) + 1);
+  addEventListener('scroll', stuck, { passive: true });
+  MELT.Nav.cover(() => fbar.classList.contains('is-stuck'));
+  addEventListener('resize', () => { moveInk(); stuck(); });
+
+  // on a phone the filters are a sheet
+  const sheet = $('#filters'), scrim = $('#fScrim'), opener = $('#fOpen');
+  const setSheet = v => { sheet.classList.toggle('open', v); scrim.classList.toggle('open', v); document.body.classList.toggle('filters-open', v); opener.setAttribute('aria-expanded', v); if (v) $('#fClose').focus(); else opener.focus(); };
+  opener.addEventListener('click', () => setSheet(true));
+  $('#fClose').addEventListener('click', () => setSheet(false));
+  $('#fApply').addEventListener('click', () => setSheet(false));
+  scrim.addEventListener('click', () => setSheet(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) setSheet(false); });
+
+  render(false);
+  stuck();
+  if (document.fonts) document.fonts.ready.then(moveInk);
+  MELT.Sections.layout(); MELT.Nav.update();
+})();
+</script>
+</template>
+
+<!-- ========================= PAGE: Product (#/product?f=nutella | kinder | toffee | bundle) ========================= -->
+<template id="page-product" data-page="product" data-title="OG Nutella · MELT" data-desc="Filled cookie dough, frozen and ready to bake in 11–14 minutes. Delivered across Greater Cairo and Giza." data-theme="#FFF1E7" data-flavor="nutella">
+
+<script data-run="sprite"></script>
+<div id="chrome-top"></div>
+
+<main id="pdp">
+<!-- ───────── The product ───────── -->
+<section class="pdp-top" aria-labelledby="pdpName">
+  <div class="wrap">
+    
+    <div class="pdp-grid">
+      <div class="pdp-gallery">
+        <div class="pdp-stage" id="stage" data-view="box" data-tone="color" role="img" aria-label="">
+          <span class="pdp-word" id="pdpWord" aria-hidden="true"></span>
+          <span class="card-spark" style="left:16%;top:16%"></span><span class="card-spark" style="left:80%;top:12%;animation-delay:-1.4s"></span><span class="card-spark" style="left:10%;top:66%;animation-delay:-2.4s"></span>
+          <div class="pv pv-melt" id="pvMelt"></div>
+          <div class="pv pv-box" id="pvBox"></div>
+          <div class="pv pv-close"><img id="closeImg" src="" alt="" loading="lazy"></div>
+          <div class="pv pv-bake">
+            <div class="pvg">
+              <p class="pvg-kicker"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg>Bake guide · from frozen</p>
+              <div class="pvg-stats"><p><b>180°C</b><small>Oven or air fryer</small></p><p><b>11–14</b><small>Minutes, in its tray</small></p></div>
+              <ol class="pvg-steps">
+                <li style="--k:0"><i>1</i><span>Heat the oven or air fryer to 180°C.</span></li>
+                <li style="--k:1"><i>2</i><span>Bake it straight from frozen, in its own tray. No thawing.</span></li>
+                <li style="--k:2"><i>3</i><span>Take it out between 11 and 14 minutes.</span></li>
+                <li style="--k:3"><i>4</i><span>Mind the hot tray, then dig in while it’s warm.</span></li>
+              </ol>
+              <div class="pvg-scale">
+                <p>How gooey?</p>
+                <div class="pvg-track" aria-hidden="true"><i></i><span></span></div>
+                <ul><li><b>11 min</b>Molten middle</li><li><b>12–13</b>Gooey</li><li><b>14 min</b>Firmer edge</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pdp-thumbs" role="tablist" aria-label="Pictures">
+          <button class="pdp-thumb" role="tab" aria-selected="true" data-view="box"><span class="th-pic"><img id="thBox" src="assets/box-nutella-sm.webp" alt=""></span><span class="th-l">The box</span></button>
+          <button class="pdp-thumb" role="tab" aria-selected="false" data-view="melt"><span class="th-pic"><img id="thMelt" src="" alt=""></span><span class="th-l">The melt</span></button>
+          <button class="pdp-thumb pdp-thumb--photo" role="tab" aria-selected="false" data-view="close"><span class="th-pic"><img id="thClose" src="" alt=""></span><span class="th-l">Close up</span></button>
+          <button class="pdp-thumb" role="tab" aria-selected="false" data-view="bake"><span class="th-pic th-oven"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="o-body" x="7" y="9" width="50" height="46" rx="9"/><rect class="o-win" x="13" y="21" width="38" height="25" rx="4.5"/><rect class="o-glow" x="13" y="21" width="38" height="25" rx="4.5"/><path class="o-coil" d="M17 42.5h3l1.5-2 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 1.5 2H47"/><rect class="o-tray" x="21" y="32.5" width="22" height="7" rx="2.2"/><path class="o-heat" d="M27 29c-1.6-1.6 1.6-3 0-4.6M32 28.5c-1.6-1.6 1.6-3 0-4.6M37 29c-1.6-1.6 1.6-3 0-4.6"/><circle class="o-knob" cx="15.5" cy="15" r="2.6"/><circle class="o-knob" cx="23" cy="15" r="2.6"/><rect class="o-disp" x="35" y="12" width="16" height="6" rx="1.8"/><path class="o-dot" d="M38.5 15h9"/></svg></span><span class="th-l">Bake guide</span></button>
+        </div>
+      </div>
+
+      <div class="pdp-info">
+        <div>
+          <p class="card-kicker" id="kicker"></p>
+          <h1 class="pdp-name" id="pdpName"></h1>
+          <div class="pdp-meta">
+            <a class="pdp-rating" href="#reviews"><span class="stars" style="--r:4.8" aria-hidden="true"></span><b>4.8</b><u>128 reviews</u></a>
+            <ul class="pdp-notes" id="notes" aria-label="Tastes"></ul>
+          </div>
+        </div>
+        <p class="pdp-lead" id="lead"></p>
+        <p class="pdp-price" id="price"></p>
+        <div>
+          <p class="pdp-label">Flavor · <b id="flavName"></b></p>
+          <div class="pdp-flavs" id="flavs"></div>
+        </div>
+        <div id="packWrap">
+          <p class="pdp-label">Pack</p>
+          <div class="packs" id="packs" role="radiogroup" aria-label="Pack"></div>
+        </div>
+        <div class="pdp-buy" id="buyRow">
+          <div class="qty qty--lg" role="group" aria-label="Quantity">
+            <button type="button" data-q="-1" aria-label="One less"><svg class="ui" aria-hidden="true"><use href="#ui-minus"/></svg></button>
+            <output id="q">1</output>
+            <button type="button" data-q="1" aria-label="One more"><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></button>
+          </div>
+          <div class="buy">
+            <button class="add add--pdp" id="add" type="button"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add to cart</span><span>Added</span></span><span class="add-price" id="addPrice">EGP 375</span></button>
+          </div>
+        </div>
+        <ul class="pdp-ticket">
+          <li><svg class="mi" aria-hidden="true"><use href="#mi-truck"/></svg><b>In 3 days</b><span>Cairo &amp; Giza · EGP 80</span></li>
+          <li><svg class="mi" aria-hidden="true"><use href="#mi-snow"/></svg><b>From frozen</b><span>Oven or air fryer</span></li>
+          <li><svg class="mi" aria-hidden="true"><use href="#mi-cash"/></svg><b>Pay your way</b><span>InstaPay or cash</span></li>
+        </ul>
+        <div class="faq-list pdp-acc" id="acc"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── What's inside: the tray, labelled like a diagram, on the flavour's colour ───────── -->
+<section class="pi" id="inside" data-tone="color" aria-labelledby="insideTitle">
+  <svg class="edge edge--in" data-drip="12" data-len="54" aria-hidden="true"></svg>
+  
+  <div class="wrap">
+    <header class="pi-head">
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>What's inside</p>
+      <h2 class="title rv" style="--d:1" id="insideTitle"></h2>
+      <p class="lead rv" style="--d:2" id="insideLead"></p>
+    </header>
+    <div class="pi-stage rv" id="piStage">
+      <svg class="pi-lines" id="piLines" aria-hidden="true"></svg>
+      <figure class="pi-fig"><span class="pi-word" id="piWord" aria-hidden="true"></span><span class="pi-pic" id="anatPic"><img id="anatImg" src="" alt="" loading="lazy"></span></figure>
+      <ol class="pi-calls" id="anatList"></ol>
+    </div>
+    <ul class="pi-label rv" id="stats" aria-label="From the box"></ul>
+    <p class="pi-note rv" id="allergens"></p>
+  </div>
+  <svg class="edge" data-drip="33" data-len="64" aria-hidden="true"></svg>
+</section>
+
+<!-- ───────── Bake it right: scroll, and the oven does the four steps ───────── -->
+<section class="pb" id="bake" aria-labelledby="bakeTitle">
+  <div class="pb-pin">
+    <div class="wrap pb-grid">
+      <div class="pb-oven" aria-hidden="true">
+        <span class="pb-handle"></span>
+        <div class="pb-window">
+          <span class="pb-glow"></span>
+          <svg class="pb-coil pb-coil--top" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M8 10h24l8-7 8 14 8-14 8 14 8-14 8 14 8-7h220l8-7 8 14 8-14 8 14 8-14 8 14 8-7h24"/></svg>
+          <span class="pb-snow"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="pb-steam"><i></i><i></i><i></i></span>
+          <span class="pb-tray-w"><img class="pb-tray" id="pbTray" src="" alt=""><span class="pb-frost" id="pbFrost"></span></span>
+          <span class="pb-spoon" aria-hidden="true"><img class="sp-empty" src="assets/spoon-empty.webp" alt="" width="640" height="622"><img class="sp-full" id="spFull" src="" alt="" width="640" height="622"><img class="sp-drip" id="spDrip" src="" alt="" width="640" height="622"></span>
+          <span class="pb-rack"></span>
+          <svg class="pb-coil" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M8 10h24l8-7 8 14 8-14 8 14 8-14 8 14 8-7h220l8-7 8 14 8-14 8 14 8-14 8 14 8-7h24"/></svg>
+          <span class="pb-ding"><svg viewBox="0 0 100 100"><use href="#sealOutline"/></svg><b>Ready</b></span>
+        </div>
+        <div class="pb-controls">
+          <span class="pb-knob" id="pbKnobT"><i></i></span>
+          <span class="pb-display"><b id="pbDisp">OFF</b></span>
+          <span class="pb-knob" id="pbKnobM"><i></i></span>
+        </div>
+      </div>
+      <div class="pb-copy">
+        <p class="eyebrow"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Bake it right</p>
+        <h2 class="title" id="bakeTitle">Pop. Bake.<br><em>Scoop. Enjoy<span class="dot"></span></em></h2>
+        <div class="pb-clock" aria-hidden="true"><b id="pbTime">00:00</b><span><small>The tray</small><em id="pbTemp">−18°C</em></span></div>
+        <span class="pb-bar" aria-hidden="true"><i id="pbBar"></i></span>
+        <ol class="pb-steps" id="pbSteps">
+          <li data-s="0"><small>01 · Straight from −18°C</small><b>Pop.</b><span>Take a tray out of the freezer. No thawing and no prep.</span></li>
+          <li data-s="1"><small>02 · 180°C · 11–14 min</small><b>Bake.</b><span>Into the oven or air fryer, in its own tray. Less time for a gooier middle.</span></li>
+          <li data-s="2"><small>03 · While it's warm</small><b>Scoop.</b><span>Dig a spoon into the middle. The center pours.</span></li>
+          <li data-s="3"><small>04 · Right away</small><b>Enjoy.</b><span>Straight from the tray, with nothing to wash up.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Reviews (sample content for the design preview): the score in the seal, the reviews drifting by ───────── -->
+<section class="sec pr" id="reviews" aria-labelledby="revTitle">
+  <div class="wrap pr-wrap">
+    <div class="pr-side">
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Reviews</p>
+      <h2 class="title rv" style="--d:1" id="revTitle">Straight from<br><em>the oven<span class="dot"></span></em></h2>
+      <p class="lead rv" style="--d:2">What people say once the timer goes off.</p>
+      <div class="pr-summary rv" style="--d:2" aria-label="Rating summary"></div>
+      <div class="pr-side-foot rv" style="--d:3"><button class="more pr-write" type="button">Write a review<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></button></div>
+    </div>
+    <div class="pr-wall rv" style="--d:2" aria-label="Reviews"></div>
+  </div>
+</section>
+<!-- ───────── More flavors ───────── -->
+<section class="sec also" aria-labelledby="alsoTitle">
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Keep the freezer full</p>
+        <h2 class="title rv" style="--d:1" id="alsoTitle">More to<br><em>melt<span class="dot"></span></em></h2>
+      </div>
+      <div class="head-side rv" style="--d:2">
+        <p class="lead">Every box is EGP 375. One of each comes as the MELT Bundle, for EGP 126 less.</p>
+        <a class="more" href="#/shop">See all flavors<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+      </div>
+    </header>
+    <ul class="grid grid--3 grid--row" id="also" style="margin-top:clamp(26px,3vw,40px)"></ul>
+  </div>
+</section>
+<!-- ───────── Questions about this product ───────── -->
+<section class="sec faq pdp-faq" id="faq" aria-labelledby="faqTitle">
+  <div class="wrap faq-grid">
+    <header class="faq-head">
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Questions</p>
+      <h2 class="title rv" style="--d:1" id="faqTitle">Before you<br><em>bake<span class="dot"></span></em></h2>
+      <p class="lead rv" style="--d:2">Still hungry for answers? Email <a href="mailto:support@meltcai.com">support@meltcai.com</a> and we'll get back to you.</p>
+    </header>
+    <div class="faq-list rv" style="--d:1" id="pdpFaq"></div>
+  </div>
+</section>
+</main>
+
+<div class="pdp-bar" id="bar" aria-hidden="true">
+  <span class="pdp-bar-img"><img id="barImg" src="assets/tray-nutella.webp" alt=""></span>
+  <span><b id="barName"></b><small id="barPrice"></small></span>
+  <button class="cta cta--add" type="button" id="barAdd" tabindex="-1"><i><svg class="mi" aria-hidden="true"><use href="#mi-bag"/></svg></i><span>Add to cart</span></button>
+</div>
+
+<div id="chrome-foot"></div>
+<script>
+  // the product comes from the address (?f=kinder); the "you might also like" list is the other three
+  (() => {
+    const keys = ['nutella', 'kinder', 'toffee', 'bundle'];
+    const k = new URLSearchParams(MELT_ROUTE.query).get('f'), i = Math.max(0, keys.indexOf(k));
+    document.body.dataset.flavor = keys[i];
+    document.getElementById('also').dataset.cards = [0, 1, 2, 3].filter(n => n !== i).join(',');
+  })();
+</script>
+<script data-run="melt"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, $$, F, NOTES, BOX_H, egp, esc, ui, mi, productHref, addToCart, CALM } = MELT;
+  const i = Math.max(0, F.findIndex(f => f.key === MELT.params.get('f')));
+  const f = F[i], isBundle = f.key === 'bundle';
+  document.title = `${f.name} · MELT`;
+  const pdp = $('#pdp');
+  pdp.style.setProperty('--c', f.band); pdp.style.setProperty('--cd', f.cardDeep);
+  const SW = { chocolate: '#4A2616', nutty: '#B07A45', creamy: '#F4E6CC', caramel: '#C9781F', salty: 'linear-gradient(135deg, #C9781F 50%, #F4E6CC 50%)' };
+
+  // words
+
+  $('#kicker').textContent = f.tag;
+  $('#pdpName').textContent = f.name;
+  $('#pdpWord').textContent = f.word; $('#pdpWord').style.setProperty('--len', f.word.length);
+  $('#lead').textContent = f.long;
+  $('#notes').innerHTML = f.notes.map(n => `<li><span class="sw" style="--sw:${SW[n]}"></span>${esc(NOTES.find(x => x.id === n).name)}</li>`).join('');
+  $('#price').innerHTML = `<b>${egp(f.price)}</b>${f.was ? `<s>${egp(f.was)}</s>` : ''}<span>${esc(f.meta.replace(/ · Bake.*$/, ''))}</span>`;
+  $('#flavName').textContent = f.name;
+  $('#addPrice').textContent = egp(f.price);
+  $('#stage').setAttribute('aria-label', `${f.name}: ${isBundle ? 'three boxes, one of each flavor' : 'the box and a baked tray'}`);
+
+  // the stage, four ways: the melt, the box, the close-up, the bake guide
+  const boxImg = (k, cls = '') => `<img class="${cls}" src="assets/box-${k}-sm.webp" srcset="assets/box-${k}-sm.webp 720w, assets/box-${k}.webp 1400w" sizes="(max-width: 960px) 90vw, 46vw" width="1400" height="${BOX_H[k]}" alt="">`;
+  $('#pvMelt').innerHTML = MELT.artHTML(f, '(max-width: 960px) 90vw, 46vw');
+  $('#pvBox').innerHTML = f.photo ? `<img class="pv-photo" src="${f.photo}.webp" srcset="${f.photo}-sm.webp 640w, ${f.photo}.webp 1024w" sizes="(max-width: 959px) 100vw, 46vw" width="1024" height="1024" alt="">` : isBundle
+    ? `<span class="pv-pile">${['toffee', 'kinder', 'nutella'].map(k => boxImg(k)).join('')}</span>`
+    : boxImg(f.key, 'pv-box-img');
+  const closeImg = $('#closeImg'); closeImg.src = f.close; closeImg.alt = isBundle ? 'Three baked MELT trays shared at the table, spoons in' : `A spoon pulling the molten ${f.filling} from a baked ${f.name} tray`;
+  $('#thMelt').src = `${f.hero}-sm.webp`;
+  $('#thBox').src = f.photo ? `${f.photo}-sm.webp` : isBundle ? 'assets/box-nutella-sm.webp' : `assets/box-${f.key}-sm.webp`;
+  if (f.photo) $('#thBox').closest('.pdp-thumb').classList.add('pdp-thumb--photo');
+  $('#thClose').src = f.close;
+  const stage = $('#stage'), thumbs = $$('.pdp-thumb');
+  thumbs.forEach(t => t.addEventListener('click', () => {
+    stage.dataset.view = t.dataset.view;
+    thumbs.forEach(x => x.setAttribute('aria-selected', x === t));
+  }));
+  // a finger swipes the picture to the next view (or back); the picture follows it a little on the way
+  (() => {
+    const order = thumbs.map(t => t.dataset.view);
+    let sx = null, sy = 0, dx = 0, lock = null;
+    const go = d => { const i = order.indexOf(stage.dataset.view); thumbs[(i + d + order.length) % order.length].click(); };
+    stage.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; dx = 0; lock = null; });
+    stage.addEventListener('pointermove', e => {
+      if (sx === null) return;
+      dx = e.clientX - sx;
+      if (!lock && (Math.abs(dx) > 8 || Math.abs(e.clientY - sy) > 8)) lock = Math.abs(dx) > Math.abs(e.clientY - sy) ? 'x' : 'y';
+      if (lock === 'x') { stage.classList.add('is-drag'); stage.style.setProperty('--drag', (dx * .6).toFixed(1) + 'px'); }
+    });
+    const end = () => {
+      if (sx === null) return;
+      if (lock === 'x' && Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      sx = null; stage.classList.remove('is-drag'); stage.style.removeProperty('--drag');
+    };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  })();
+
+  // flavour switcher: a link to each product, with its name
+  $('#flavs').innerHTML = F.map(g => `<a class="pdp-flav" href="${productHref(g)}" style="--fc:${g.band}"${g === f ? ' aria-current="page"' : ''}><span class="pf-img">${MELT.thumbHTML(g)}</span><small>${esc(g.key === 'bundle' ? 'Bundle' : g.name)}</small></a>`).join('');
+
+  // quantity + add
+  let q = 1;
+  const qOut = $('#q');
+  const addPrice = $('#addPrice');
+  // the total under the call follows the quantity and the pack
+  const total = () => { addPrice.textContent = egp(F[pick].price * q); if (!CALM) addPrice.animate([{ opacity: .2, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,1.3,.5,1)' }); };
+  $$('[data-q]').forEach(b => b.addEventListener('click', () => { q = Math.min(20, Math.max(1, q + +b.dataset.q)); qOut.textContent = q; total(); }));
+  const add = $('#add');
+  // pack: this box, or the bundle (one of each) with its saving stamped on
+  let pick = i;
+  const bundleI = F.findIndex(g => g.key === 'bundle');
+  function setPack(n) {
+    pick = n;
+    $$('.pack').forEach(p => p.setAttribute('aria-checked', +p.dataset.i === n));
+    total();
+    add.setAttribute('aria-label', `Add ${F[n].name} to cart, EGP ${F[n].price} each`);
+  }
+  if (isBundle) $('#packWrap').remove();
+  else {
+    $('#packs').innerHTML = [
+      `<button class="pack" type="button" role="radio" data-i="${i}">${mi('mi-box')}<span><b>One box</b><small>3 trays · 140 g each</small></span><em>${egp(f.price)}</em></button>`,
+      `<button class="pack pack--deal" type="button" role="radio" data-i="${bundleI}">${mi('mi-gift')}<span><b>The MELT Bundle</b><small>One box of each flavor · 9 trays</small></span><em><s>${egp(F[bundleI].was)}</s>${egp(F[bundleI].price)}</em><span class="badge pack-seal" aria-hidden="true"><b><small>Save</small><span>126</span><small>EGP</small></b></span></button>`,
+    ].join('');
+    MELT.seals($('#packs'));
+    $$('.pack').forEach(p => p.addEventListener('click', () => setPack(+p.dataset.i)));
+    $$('.pack').forEach(p => p.setAttribute('aria-checked', +p.dataset.i === i));
+  }
+  add.setAttribute('aria-label', `Add ${f.name} to cart, EGP ${f.price} each`);
+  add.addEventListener('click', e => { stage.dataset.view = 'box'; thumbs.forEach(x => x.setAttribute('aria-selected', x.dataset.view === 'box')); addToCart(e, pick, $('#pvBox img'), add, null, q); });
+
+  /* ── What's inside: the tray, labelled like a diagram on the flavour's colour. Each part has a dot on the tray and
+     a label to the side, joined by a line that draws itself in; point at either and both light. On a phone the
+     labels sit under the tray and the dots carry their numbers. ── */
+  const SPOTS = { nutella: [[54, 49], [67, 24], [12, 52], [75, 85]], kinder: [[50, 41], [68, 48], [11, 49], [75, 80]], toffee: [[53, 44], [63, 16], [11, 47], [74, 80]] };
+  const PARTS = isBundle
+    ? [[30, 49, 'OG Nutella', 'A gooey Nutella® center'], [56, 22, 'Pretzel & Toffee', 'Toffee, pretzel and chocolate chunks'], [26, 78, 'Nine trays', 'Three of each, every one in its own tray'], [72, 62, 'Kinder', 'A creamy Kinder Bueno® filling']]
+    : [['Molten center', f.filling], ['In the dough', f.mixins], ['Crisp golden edge', 'Golden at the edge, soft in the middle'], ['Its own tray', 'It bakes and serves in it, so there’s nothing to wash up']].map((p, k) => [...SPOTS[f.key][k], ...p]);
+  const inside = $('#inside'), piStage = $('#piStage'), piLines = $('#piLines'), anatPic = $('#anatPic');
+  inside.style.setProperty('--pi', isBundle ? '#D71920' : f.band); inside.style.setProperty('--pid', isBundle ? '#9A0F16' : f.deep);
+  $('#piWord').textContent = isBundle ? 'Melt' : f.word;
+  const anatImg = $('#anatImg'); anatImg.src = `${f.hero}.webp`; anatImg.alt = $('#stage').getAttribute('aria-label');
+  anatPic.style.aspectRatio = `900 / ${f.heroH}`;
+  anatPic.insertAdjacentHTML('beforeend', PARTS.map(([x, y, t], k) => `<button class="pi-hs" type="button" style="left:${x}%;top:${y}%;--k:${k}" data-n="${k}" aria-label="${k + 1}: ${esc(t)}"><b>${k + 1}</b></button>`).join(''));
+  $('#anatList').innerHTML = PARTS.map(([, , t, d], k) => `<li class="pi-call" data-n="${k}" style="--k:${k}"><span class="pi-n" aria-hidden="true">${k + 1}</span><strong>${esc(t)}</strong><span>${esc(d)}</span></li>`).join('');
+  // the lines, measured from the layout (not the screen), so they hold while things slide in
+  const offIn = el => { let x = 0, y = 0; for (let e = el; e && e !== piStage; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+  function drawLines() {
+    if (getComputedStyle(piLines).display === 'none') return;
+    const [px, py] = offIn(anatPic), pw = anatPic.offsetWidth, ph = anatPic.offsetHeight;
+    piLines.setAttribute('viewBox', `0 0 ${piStage.offsetWidth} ${piStage.offsetHeight}`);
+    piLines.innerHTML = PARTS.map(([x, y], k) => {
+      const n = $(`.pi-call[data-n="${k}"] .pi-n`, piStage), [nx, ny] = offIn(n), left = k % 2 === 0;
+      const sx = nx + (left ? n.offsetWidth + 8 : -8), sy = ny + n.offsetHeight / 2, mx = sx + (left ? 26 : -26);
+      const ex = px + pw * x / 100, ey = py + ph * y / 100, len = 26 + Math.hypot(ex - mx, ey - sy);
+      return `<path data-n="${k}" style="--len:${len.toFixed(0)};--k:${k}" d="M${sx.toFixed(1)} ${sy.toFixed(1)}H${mx.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}"/>`;
+    }).join('');
+  }
+  anatImg.addEventListener('load', drawLines); addEventListener('resize', drawLines); document.fonts && document.fonts.ready.then(drawLines); drawLines();
+  const lightPart = n => { piStage.classList.toggle('has-on', n != null); $$('[data-n]', piStage).forEach(el => el.classList.toggle('on', el.dataset.n === n)); };
+  piStage.addEventListener('pointerover', e => { const t = e.target.closest('[data-n]'); lightPart(t ? t.dataset.n : null); });
+  piStage.addEventListener('pointerleave', () => lightPart(null));
+  piStage.addEventListener('focusin', e => { const t = e.target.closest('[data-n]'); if (t) lightPart(t.dataset.n); });
+  $('#insideTitle').innerHTML = isBundle ? 'Three centers,<br><em>one box each<span class="dot"></span></em>' : 'One molten<br><em>center<span class="dot"></span></em>';
+  $('#insideLead').textContent = isBundle ? 'Nutella®, Kinder Bueno® and toffee, each hiding in its own filled cookie dough. Bake one, or bake all three.' : `${f.desc} It bakes from frozen, so the edge turns golden while the middle stays soft.`;
+  // the basics, set out like the strip printed on the box
+  $('#stats').innerHTML = (isBundle
+    ? [['mi-gift', '9', 'Trays in all'], ['mi-box', '3', 'Flavors'], ['mi-coin', '126', 'EGP saved'], ['mi-oven', '11–14', 'Min at 180°C']]
+    : [['mi-box', '3', 'Trays a box'], ['mi-snow', '−18°', 'Keep frozen'], ['mi-tray', '140 g', 'Each tray'], ['mi-oven', '11–14', 'Min at 180°C']])
+    .map(([ic, n, l], k) => `<li style="--k:${k}">${mi(ic)}<b>${n}</b><span>${l}</span></li>`).join('');
+  $('#allergens').innerHTML = `<b>Contains</b> ${esc(f.allergens)}. <b>Free from</b> eggs and added preservatives.`;
+
+  /* ── Bake it right: the section holds still while you scroll, and the oven runs the four steps. The tray slides in
+     frosted, the coils glow, the frost goes, the clock runs to 12:00, a spoon dips in, and it's ready. ── */
+  const pb = $('#bake'), FILL = { nutella: '#68361B', kinder: '#6E4426', toffee: '#B8702A', bundle: '#68361B' };
+  pb.style.setProperty('--fill', FILL[f.key]);
+  $('#pbTray').src = `${f.hero}-sm.webp`;
+  // the spoon goes in empty and comes up full of this flavour's center (the bundle's is the original)
+  $('#spFull').src = $('#spDrip').src = `assets/spoon-${isBundle ? 'nutella' : f.key}.webp`;
+  $('#pbFrost').style.setProperty('--src', `url("${new URL(`${f.hero}-sm.webp`, location.href).href}")`); // whole address: a url in a custom property resolves against the stylesheet
+  const pbSteps = $$('#pbSteps li'), pbTime = $('#pbTime'), pbTemp = $('#pbTemp'), pbDisp = $('#pbDisp');
+  const sm = (a, b, v) => MELT.clamp((v - a) / (b - a), 0, 1);
+  let pbStep = -1;
+  function bake(p) {
+    const b = sm(.18, .6, p), done = sm(.8, .92, p), set = (k, v) => pb.style.setProperty(k, v.toFixed(3));
+    set('--in', sm(0, .14, p)); set('--heat', sm(.15, .4, p) * (1 - done * .5)); set('--frost', 1 - sm(.22, .52, p));
+    set('--on', sm(.14, .2, p)); set('--sp', sm(.62, .69, p)); set('--dip', sm(.67, .72, p) - sm(.73, .79, p)); set('--full', sm(.715, .735, p)); set('--stretch', 1 + sm(.73, .79, p) * 1.9 * (1 - sm(.79, .87, p))); set('--done', done); set('--b', b);
+    const sec = Math.round(b * 720);
+    pbTime.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    const t = Math.round(-18 + 198 * b); pbTemp.textContent = `${t < 0 ? '−' : ''}${Math.abs(t)}°C`;
+    pbDisp.textContent = p < .15 ? 'OFF' : done > .5 ? 'DONE' : '180°';
+    const st = p < .17 ? 0 : p < .62 ? 1 : p < .8 ? 2 : 3;
+    if (st !== pbStep) { pbStep = st; pb.dataset.step = st; pbSteps.forEach((li, k) => { li.classList.toggle('on', k === st); li.classList.toggle('past', k < st); }); }
+  }
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = innerHeight, ri = inside.getBoundingClientRect(), rb = pb.getBoundingClientRect();
+    if (ri.bottom > 0 && ri.top < vh) inside.style.setProperty('--wp', ((vh - ri.top) / (vh + ri.height)).toFixed(3));
+    if (rb.bottom > 0 && rb.top < vh) bake(MELT.clamp(-rb.top / Math.max(1, rb.height - vh), 0, 1));
+  };
+  if (CALM) bake(1);
+  else { addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true }); addEventListener('resize', frame); bake(0); frame(); }
+
+  /* ── Reviews: the score up by the name in drops, and the stage further down (built by MELT.mountReviews) ── */
+  $$('.pdp-rating .stars').forEach(s => { s.outerHTML = MELT.drops(+MELT.AVG); });
+  $('.pdp-rating b').textContent = MELT.AVG; $('.pdp-rating u').textContent = `${MELT.TOTAL} reviews`;
+  MELT.mountReviews($('#reviews'), f.key);
+
+
+
+  // details
+  const item = (title, body, open, icon) => `<details${open ? ' open' : ''}><summary><span class="q">${mi(icon)}${title}</span><i>${ui('ui-plus')}</i></summary><div class="faq-a">${body}</div></details>`;
+  $('#acc').innerHTML = [
+    item('What’s inside', `<ul><li><b>Filling:</b> ${esc(f.filling)}</li><li><b>In the dough:</b> ${esc(f.mixins)}</li><li><b>In the box:</b> ${isBundle ? '3 boxes, 9 trays of 140 g' : '3 trays of 140 g each'}</li></ul>`, true, 'mi-tray'),
+    item('How to bake', '<p>Straight from frozen, no thawing. Bake in the oven or an air fryer at 180°C for 11–14 minutes. Only use a microwave to reheat a cookie that is already baked, and take it out of its aluminum tray first.</p>', false, 'mi-oven'),
+    item('Storage', '<p>Keep frozen at −18°C or below and enjoy within 9 months. Once thawed, don’t refreeze.</p>', false, 'mi-snow'),
+    item('Allergens', `<p>Contains: ${esc(f.allergens)}. Made without eggs and with no added preservatives.</p>`, false, 'mi-shield'),
+    item('Delivery &amp; returns', '<p>We deliver across Greater Cairo and Giza with our own fleet, within 3 business days, for EGP 80 per order. Pay with InstaPay or cash on delivery. If your order arrives damaged, incorrect or compromised, we’ll refund or replace it.</p>', false, 'mi-truck'),
+  ].join('');
+  MELT.Sections.accordions($('#acc'));
+
+  /* ── Questions about this product: the usual ones, answered for this box ── */
+  const QA = [
+    ['mi-oven', 'How do I bake it?', 'Straight from the freezer, with no thawing. Bake it in its own tray in the oven or an air fryer at 180°C for 11–14 minutes: 11 for the gooiest middle, 14 for a firmer edge.'],
+    ['mi-tray', isBundle ? 'What comes in the bundle?' : 'What comes in the box?', isBundle ? 'Three boxes, one of each flavor: OG Nutella, Kinder and Pretzel & Toffee. That is nine trays of 140 g in all.' : `Three trays of ${f.name} filled cookie dough, 140 g each. The filling is ${f.filling}, and the dough has ${f.mixins.toLowerCase()}.`],
+    ['mi-snow', 'How do I store it?', 'Keep it frozen at −18°C or below and enjoy it within 9 months. Once it has thawed, don’t refreeze it.'],
+    ['mi-oven', 'Can I use the microwave?', 'Only to reheat a cookie that is already baked, and only after taking it out of its aluminum tray. To bake it, use the oven or an air fryer.'],
+    ['mi-shield', 'What about allergens?', `Contains ${f.allergens}. Made without eggs and with no added preservatives.`],
+    ['mi-truck', 'When will it arrive?', 'Within 3 business days across Greater Cairo and Giza, delivered frozen by our own fleet. Delivery is EGP 80 per order.'],
+    ['mi-cash', 'How can I pay?', 'InstaPay or cash on delivery. Every order earns MELT points: EGP 1 is 1 point, and 100 points take EGP 5 off a future order.'],
+    ['mi-box', 'What if something’s wrong with my order?', 'If it arrives damaged, incorrect or compromised, we’ll refund or replace it. Frozen food can’t be returned for a change of mind.'],
+  ];
+  $('#pdpFaq').innerHTML = QA.map(([ic, qn, an]) => `<details><summary><span class="q">${mi(ic)}${esc(qn)}</span><i>${ui('ui-plus')}</i></summary><div class="faq-a"><p>${esc(an)}</p></div></details>`).join('');
+  MELT.Sections.accordions($('#pdpFaq'));
+  // a bar with the add button follows you on a phone once the main one scrolls away
+  const bar = $('#bar');
+  $('.pdp-bar-img').innerHTML = MELT.thumbHTML(f); $('#barName').textContent = f.name; $('#barPrice').textContent = egp(f.price);
+  $('#barAdd').addEventListener('click', e => addToCart(e, i, $('.pdp-bar-img img'), null, null));
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => {
+    const on = !en.isIntersecting && en.boundingClientRect.top < 0;
+    bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', !on); $('#barAdd').tabIndex = on ? 0 : -1;
+  }).observe($('#buyRow'));
+  MELT.Sections.layout(); MELT.Nav.update();
+})();
+</script>
+</template>
+
+<!-- ========================= PAGE: Our story ========================= -->
+<template id="page-story" data-page="story" data-title="Our story · MELT" data-desc="MELT brings restaurant-worthy food into people's homes in minutes, starting with filled cookie dough. Frozen food, made different." data-theme="#1B0F0A" data-flavor="nutella">
+<style>
+/* ───────── The story: one pinned scene, scrolled like a film ─────────
+   The scroll moves time forward on one stage: night, the freezer, the oven, the melt.
+   One ring carries it: a clock at 11:47 (its second hand ticking for real), whose hands spin and fold away
+   when the freezer opens; the oven dial that climbs from −18° to 180° and DINGs; then the MELT wax seal,
+   stamped down hard. Between oven and melt the photo pours in from the top with the brand's drip edge.
+   Type uses the site scale: one story size for every line, one payoff size for "This.". */
+.story { --story-fs: clamp(34px, 4.4vw, 64px); --story-lead: clamp(15px, 1.2vw, 18px); position: relative; height: 1000svh; color: var(--cream); background: #1B0F0A; }
+.story-stage { --cold: 0; --warm: 0; --mp: 0; --heat: 0; --clock: 1; --dialv: 0; --crave: 0; --cue: 1; --arc: rgb(191 224 255);
+  position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; }
+
+/* the backdrops, each laid over the one before; only their opacity moves, so the compositor does the work */
+.bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.bg-cold, .bg-warm, .bg-glow { will-change: opacity; }
+.bg-night { background: radial-gradient(70% 70% at 30% 45%, #3A1E14, #1B0F0A 72%); }
+.bg-cold { opacity: var(--cold); background: radial-gradient(90% 80% at 50% 0%, #3C86E6, #0A4FB8 55%, #063B8C); }
+.bg-warm { opacity: var(--warm); background: linear-gradient(#2A140C, #1E0E08); }
+.bg-glow { opacity: calc(var(--warm) * (.2 + var(--heat) * .8)); background: radial-gradient(70% 55% at 50% 108%, rgba(255, 112, 32, .62), transparent 72%); }
+/* the photos behind the freezer and the oven: they settle in slowly as their moment comes, shaded on the left for the
+   words and around the ring so the dial stays clear */
+.bg-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: scale; }
+.bg-cold .bg-photo { object-position: 50% 52%; scale: calc(1.12 - var(--cold) * .12); }
+.bg-warm .bg-photo { object-position: 42% 50%; scale: calc(1.12 - var(--warm) * .1 - var(--heat) * .04); }
+.bg-shade { position: absolute; inset: 0; }
+.bg-cold .bg-shade { background: linear-gradient(90deg, rgba(5, 34, 92, .94), rgba(6, 44, 112, .84) 38%, rgba(6, 44, 112, .5) 64%, rgba(5, 34, 92, .74)); }
+.bg-warm .bg-shade { background: linear-gradient(90deg, rgba(26, 10, 4, .9), rgba(30, 12, 5, .58) 46%, rgba(30, 12, 5, .5) 62%, rgba(26, 10, 4, .8)); }
+.bg-melt { clip-path: inset(0 0 100% 0); background: #1B0F0A; }
+.bg-melt img { width: 100%; height: 100%; object-fit: cover; scale: calc(1.14 - var(--mp) * .14); will-change: scale; }
+.bg-melt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 8, 4, .82), rgba(20, 8, 4, .5) 44%, rgba(20, 8, 4, .1) 80%); }
+.sky .sparkle { position: absolute; color: var(--cream); animation: twinkle 3.6s ease-in-out infinite; }
+.sky .sparkle svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.moon { position: absolute; right: 6%; top: 17%; width: clamp(40px, 4.4vw, 64px); aspect-ratio: 1; border-radius: 50%; background: var(--cream); box-shadow: 0 0 70px 16px rgba(255, 241, 231, .16); }
+.moon::after { content: ""; position: absolute; inset: -6% -6% 6% 22%; border-radius: 50%; background: #241209; }
+.snow i { position: absolute; top: -10px; border-radius: 50%; background: #fff; animation: snow linear infinite; }
+@keyframes snow { to { transform: translate(var(--drift, 20px), 110vh); } }
+.frost { position: absolute; inset: 0; box-shadow: inset 0 0 150px 36px rgba(220, 238, 255, .42); }
+.fridge-light { position: absolute; inset: 0; background: radial-gradient(48% 42% at 50% 0%, rgba(235, 245, 255, .45), transparent 75%); }
+
+/* the stage: lines on the left, the ring on the right (stacked on phones) */
+.story-grid { position: relative; z-index: 2; height: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 118px var(--gutter) 96px;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: var(--s7); }
+.beats { display: grid; }
+.beat { grid-area: 1 / 1; align-self: center; transition: opacity .6s var(--out), translate .8s var(--out); }
+.beat.gone { opacity: 0; translate: 0 -26px; }
+.beat .eyebrow { margin-bottom: var(--s5); color: var(--on-color); opacity: 0; transition: opacity .6s .1s; }
+.beat.on .eyebrow { opacity: 1; }
+.beat-line { font: 900 var(--story-fs)/.96 var(--display); text-transform: uppercase; letter-spacing: -.005em; text-wrap: balance; max-width: 12ch; }
+.beat-line em { font-style: normal; color: var(--red); }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: .05em 0 .1em; margin: -.05em 0 -.1em; }
+.w > span { display: inline-block; }
+.beat-line .w > span { translate: 0 112%; transition: translate .9s var(--out) calc(var(--i, 0) * 55ms); }
+.beat.on .w > span, .beat.gone .w > span { translate: 0 0; }
+.beat-lead { margin-top: var(--s5); max-width: 34ch; font: 500 var(--story-lead)/1.6 var(--ui); color: var(--on-color); opacity: 0; translate: 0 14px; transition: opacity .7s var(--out) .3s, translate .9s var(--out) .3s; }
+.beat.on .beat-lead { opacity: 1; translate: 0 0; }
+.beat--hot em { color: #FF8A4C; }
+.beat--this .beat-line { font-size: clamp(84px, 11vw, 160px); line-height: .86; }
+
+/* the ring: clock → oven dial → seal */
+.dial { --d: min(32vw, 48svh, 400px); position: relative; width: var(--d); aspect-ratio: 1; justify-self: center; }
+.dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity .35s, scale .5s var(--out); }
+.d-tick { stroke: rgba(255, 241, 231, .3); stroke-width: 1.2; stroke-linecap: round; transition: stroke .3s; }
+.d-tick.major { stroke: rgba(255, 241, 231, .72); stroke-width: 2.4; }
+.d-tick.lit { stroke: var(--arc); }
+.d-track { fill: none; stroke: rgba(255, 241, 231, .12); stroke-width: 5; opacity: var(--dialv); }
+.d-arc { fill: none; stroke: var(--arc); stroke-width: 5.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: var(--dialv); }
+.d-knob { opacity: var(--dialv); }
+.d-knob circle { fill: var(--cream); stroke: var(--arc); stroke-width: 3.5; }
+.d-hands { opacity: var(--clock); }
+.d-hands line { stroke: var(--cream); stroke-linecap: round; }
+.d-hands .d-sec { stroke: var(--red); transform-box: view-box; transform-origin: 0 0; animation: d-sec 60s steps(60, end) infinite; }
+@keyframes d-sec { to { transform: rotate(360deg); } }
+.d-hands circle { fill: var(--red); }
+.d-digital { font: 700 8px var(--ui); letter-spacing: .24em; fill: rgba(255, 241, 231, .62); opacity: calc(1 - var(--dialv) * 2.5); }
+.d-read { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; opacity: var(--dialv); scale: calc(.72 + var(--dialv) * .28); transition: opacity .35s, scale .5s var(--out); }
+.d-read b { font: 900 calc(var(--d) * .2)/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.d-read small { margin-top: calc(var(--d) * .035); font: 800 max(9px, calc(var(--d) * .027))/1 var(--ui); letter-spacing: .26em; text-transform: uppercase; color: var(--on-color); }
+.d-glow { position: absolute; inset: -42%; z-index: -1; border-radius: 50%; pointer-events: none; will-change: opacity; transition: opacity .4s; }
+.d-glow--crave { background: radial-gradient(closest-side, rgba(215, 25, 32, .4), transparent); opacity: calc(var(--crave) * (1 - var(--cold))); }
+.d-glow--cold { background: radial-gradient(closest-side, rgba(200, 230, 255, .32), transparent); opacity: calc(var(--cold) * (1 - var(--warm))); }
+.d-glow--hot { background: radial-gradient(closest-side, rgba(255, 112, 32, .62), transparent); opacity: var(--heat); }
+/* frost on the ring in the freezer; embers rising off it in the oven */
+.d-frost { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--cold) * (1 - var(--warm))); }
+.d-frost i { position: absolute; width: var(--z); height: var(--z); margin: calc(var(--z) / -2) 0 0 calc(var(--z) / -2); color: #EAF4FF; animation: twinkle 2.6s ease-in-out infinite; }
+.d-frost svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.d-embers { position: absolute; inset: 0; pointer-events: none; opacity: var(--heat); }
+.d-embers i { position: absolute; bottom: 14%; left: var(--x); width: var(--z); height: var(--z); border-radius: 50%; background: radial-gradient(circle, #FFE2A8, #FF6A1F 70%); opacity: 0; animation: ember var(--t) ease-out var(--dl) infinite; }
+@keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--d) * -.75)) scale(.3); } }
+/* DING, as in the preloader */
+.d-ding { position: absolute; left: 86%; top: 10%; width: 0; height: 0; pointer-events: none; opacity: 0; }
+.d-ding b { position: absolute; left: 0; top: 0; transform: translate(-8%, -50%) rotate(-10deg); white-space: nowrap; font: 900 calc(var(--d) * .11)/1 var(--display); color: var(--cream); text-shadow: 3px 3px 0 var(--red); }
+.d-ding svg { position: absolute; left: calc(var(--d) * -.16); top: calc(var(--d) * -.16); width: calc(var(--d) * .32); height: calc(var(--d) * .32); overflow: visible; }
+.d-ding line { stroke: var(--cream); stroke-width: 3; stroke-linecap: round; }
+.dinged .d-ding { animation: d-ding 1.25s var(--out) forwards; }
+.dinged .dial > svg { animation: d-bump .55s ease-out; }
+@keyframes d-ding { 0% { opacity: 0; transform: scale(.2) rotate(-20deg); } 22% { opacity: 1; transform: scale(1.18) rotate(4deg); } 40% { transform: none; } 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px) scale(.9); } }
+@keyframes d-bump { 30% { transform: rotate(-6deg) scale(1.05); } 65% { transform: rotate(4deg); } }
+/* the seal comes down hard: squash, a ring of air, a few crumbs and wax, the whole stage takes the knock */
+.d-seal { position: absolute; left: 3%; top: 3%; width: 94%; height: auto; opacity: 0; }
+.d-ripple { position: absolute; inset: 8%; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--cream); opacity: 0; }
+.d-crumbs { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.d-crumbs i { position: absolute; width: var(--z); height: var(--z); margin: calc(var(--z) / -2); border-radius: 42% 58% 46% 54%; background: var(--c); opacity: 0; }
+.stamped .dial > svg, .stamped .d-read { opacity: 0; scale: .82; }
+.stamped .d-glow, .stamped .d-frost, .stamped .d-embers { opacity: 0; }
+.stamped .d-seal { animation: d-stamp .75s cubic-bezier(.2, .7, .3, 1) forwards; }
+.stamped .d-ripple { animation: ripple .9s var(--out) .3s; }
+.stamped .d-crumbs i { animation: crumb .95s cubic-bezier(.2, .6, .4, 1) .3s; }
+.stamped .story-grid { animation: thud .42s .3s; }
+@keyframes d-stamp {
+  0% { opacity: 0; transform: translateY(-38%) scale(1.55) rotate(26deg); }
+  45% { opacity: 1; transform: translateY(0) scale(.9, .84) rotate(-11deg); }
+  68% { transform: scale(1.05, 1.02) rotate(-6deg); }
+  100% { opacity: 1; transform: rotate(-8deg); }
+}
+@keyframes ripple { from { opacity: .7; scale: .9; } to { opacity: 0; scale: 1.6; } }
+@keyframes crumb {
+  0% { opacity: 1; transform: translate(calc(var(--d) * var(--sx)), calc(var(--d) * var(--sy))) rotate(0); }
+  100% { opacity: 0; transform: translate(calc(var(--d) * (var(--sx) + var(--dx))), calc(var(--d) * (var(--sy) + var(--dy)))) rotate(var(--r)); }
+}
+@keyframes thud { 25% { translate: 0 6px; } 50% { translate: 0 -2px; } 75% { translate: 0 1px; } }
+
+/* chapter marks along the bottom, and the cue to start */
+.story-time { position: absolute; z-index: 4; left: var(--gutter); right: var(--gutter); bottom: 20px; max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+.st-t { display: grid; gap: var(--s2); padding: var(--s2) 0; text-align: left; font: 800 var(--fs-label)/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 241, 231, .5); border-radius: 4px; transition: color .3s; }
+.st-t i { display: block; height: 2px; border-radius: 2px; background: rgba(255, 241, 231, .18); overflow: hidden; }
+.st-t i::after { content: ""; display: block; height: 100%; background: var(--cream); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+.st-t.on, .st-t:hover { color: var(--cream); }
+.story-cue { position: absolute; z-index: 4; left: 50%; bottom: 72px; translate: -50% 0; display: grid; justify-items: center; gap: var(--s2); font: 800 var(--fs-label)/1 var(--ui); letter-spacing: .26em; text-transform: uppercase; color: var(--on-color); opacity: var(--cue); }
+.story-cue i { width: 2px; height: 30px; border-radius: 1px; background: linear-gradient(var(--cream), transparent); transform-origin: 50% 0; animation: drip-down 1.8s cubic-bezier(.55, 0, .6, 1) infinite; }
+@keyframes drip-down { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+@media (max-width: 759px) {
+  .story-grid { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; text-align: center; gap: clamp(18px, 3.6vh, 34px); padding: 100px var(--gutter) 88px; }
+  .dial { --d: min(56vw, 28svh); order: -1; }
+  .beats { width: 100%; justify-items: center; }
+  .beat-line { margin-inline: auto; }
+  .beat-lead { margin-inline: auto; }
+  .bg-melt::after { background: linear-gradient(0deg, rgba(20, 8, 4, .84) 8%, rgba(20, 8, 4, .4) 55%, rgba(20, 8, 4, .2)); }
+  .bg-cold .bg-shade { background: linear-gradient(0deg, rgba(5, 34, 92, .9) 10%, rgba(6, 44, 112, .6) 55%, rgba(5, 34, 92, .74)); }
+  .bg-warm .bg-shade { background: linear-gradient(0deg, rgba(26, 10, 4, .9) 10%, rgba(30, 12, 5, .58) 55%, rgba(26, 10, 4, .76)); }
+  .moon { top: 15%; right: 7%; }
+  .story-cue { bottom: 64px; }
+  .d-ding { left: 80%; top: 4%; }
+  .d-read small { font-size: max(10.5px, calc(var(--d) * .027)); letter-spacing: .2em; }
+  .story { height: 820svh; }   /* the same film in less page: a phone scrolls further per flick */
+}
+
+/* calm (no motion): the story as one still panel with every line showing */
+.calm .story { height: auto; }
+.calm .story-stage { position: relative; height: auto; }
+.calm .beats { gap: var(--s6); }
+.calm .beat { grid-area: auto; opacity: 1; translate: none; }
+.calm .beat .eyebrow, .calm .beat-lead { opacity: 1; translate: none; }
+.calm .w > span { translate: none !important; }
+.calm .story-time, .calm .story-cue { display: none; }
+.calm .stamped .d-seal { animation: none; opacity: 1; transform: rotate(-8deg); }
+.calm .stamped .story-grid, .calm .stamped .d-ripple, .calm .stamped .d-crumbs i { animation: none; }
+@media (min-width: 760px) { .calm .dial { align-self: start; position: sticky; top: 140px; } }
+
+/* ───────── After the story: the same motion language, calmer ───────── */
+/* section titles rise word by word, like the story's lines */
+.js:not(.calm) .rise.rv:not(.in) { opacity: 1; translate: none; }
+.rise .w > span { translate: 0 110%; transition: translate .9s var(--out) calc(var(--d, 0) * 90ms + var(--i, 0) * 60ms); }
+.rise.in .w > span { translate: 0 0; }
+.js:not(.calm) .rise .dot { opacity: 0; transition: opacity .5s .7s; }
+.js:not(.calm) .rise.in .dot { opacity: 1; }
+/* 1 · THE NAME. The MELT wordmark, big; as you scroll past it, it melts: drips run from the bottom of each
+   letter and one drop lets go. Below it, the dictionary entry in four columns, each rule drawing in. */
+.st-name { padding: var(--sec-y) var(--gutter) calc(var(--sec-y) * .6); overflow: hidden; }
+.st-name .wrap { max-width: 1100px; }
+.name-logo { display: block; width: 100%; height: auto; margin-top: var(--s6); overflow: visible; }
+.js:not(.calm) .name-logo.rv:not(.in) { opacity: 1; translate: none; }
+.name-logo .nl { transform-box: fill-box; transform-origin: 50% 100%; }
+.js:not(.calm) .name-logo:not(.in) .nl { opacity: 0; }
+.js:not(.calm) .name-logo.in .nl { animation: drop .9s cubic-bezier(.3, .7, .4, 1) calc(var(--k) * .09s) both; }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-60%) scale(.9, 1.25); } 55% { opacity: 1; transform: translateY(0) scale(1.1, .86); } 78% { transform: scale(.97, 1.04); } 100% { opacity: 1; transform: none; } }
+#nameDrips path { transform-box: fill-box; transform-origin: 50% 0; animation: drip-wob 3.4s ease-in-out infinite; }
+#nameDrips path:nth-child(2n) { animation-duration: 4.2s; animation-delay: -1.4s; }
+@keyframes drip-wob { 50% { transform: scaleY(1.07); } }
+#nameDrop { transform-box: fill-box; transform-origin: 50% 50%; }
+.name-def { display: grid; gap: var(--s6) var(--s5); }
+.nd { position: relative; padding-top: var(--s4); }
+.nd::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--ink); transform-origin: 0 50%; transition: transform 1.1s var(--out) calc(var(--d, 0) * 110ms); }
+.js:not(.calm) .nd.rv:not(.in)::before { transform: scaleX(0); }
+.nd dt { font: 900 var(--fs-step)/1 var(--display); color: var(--red); }
+/* the dictionary's small words ("verb", "n.") as brand labels, not a borrowed serif italic */
+.nd dt em, .nd dd em { font: 800 .72em/1 var(--ui); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+.nd dd { margin-top: var(--s3); font: 500 var(--fs-body)/1.6 var(--ui); color: var(--ink-2); }
+.nd dd b { color: var(--ink); font-weight: 800; }
+@media (min-width: 760px) { .name-def { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .name-def { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 2 · THE BELIEF. One big sentence that lights up word by word as you read down the page;
+   little pictures pop into the line as you reach them. */
+.st-belief { padding: var(--sec-y) var(--gutter); text-align: center; }
+.belief { max-width: 1080px; margin: var(--s5) auto 0; font: 900 clamp(28px, 3.6vw, 52px)/1.12 var(--display); text-transform: uppercase; letter-spacing: -.005em; text-wrap: balance; }
+.belief em { font-style: normal; }
+.bw { color: rgba(58, 30, 20, .14); transition: color .35s; }
+.bw.lit { color: var(--ink); }
+.belief em .bw.lit { color: var(--red); }
+.ins { display: inline-block; vertical-align: middle; margin: -.18em .1em 0; opacity: 0; scale: .3; rotate: -16deg; transition: scale .6s var(--pop), rotate .6s var(--pop), opacity .25s; }
+.ins.lit { opacity: 1; scale: 1; rotate: -5deg; }
+.ins--photo { width: .95em; height: .95em; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 .06em var(--cream), 0 0 0 .1em var(--red); }
+.ins--photo img { width: 100%; height: 100%; object-fit: cover; }
+.ins--icon { width: .95em; height: .95em; }
+.ins--icon .mi { width: 100%; height: 100%; }
+.ins--box { width: 2.2em; }
+.ins--box img { width: 100%; height: auto; }
+.belief-foot { margin: var(--s6) auto 0; max-width: 54ch; }
+
+/* 3 · MADE TO BE SHARED. The photo starts as a card on the page and opens up to fill the screen as you
+   scroll; then its title rises in. */
+.st-share { position: relative; height: 190svh; }
+.share-stage { --k: 1; --ix: 17%; --iy: 13%; position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.share-fig { position: absolute; inset: 0; margin: 0; background: var(--cocoa); clip-path: inset(calc(var(--k) * var(--iy)) calc(var(--k) * var(--ix)) round calc(var(--k) * 28px)); }
+.share-fig img { width: 100%; height: 100%; object-fit: cover; scale: calc(1 + var(--k) * .1); }
+.share-fig::after { content: ""; position: absolute; inset: 0; background: linear-gradient(12deg, rgba(20, 8, 4, .74), rgba(20, 8, 4, .18) 55%, transparent); opacity: calc(1 - var(--k)); }
+.share-copy { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(56px, 11vh, 120px); max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); color: var(--cream); }
+.share-title { font: 900 clamp(38px, 5.2vw, 76px)/.92 var(--display); text-transform: uppercase; max-width: 11ch; }
+.share-copy p { margin-top: var(--s4); max-width: 38ch; font: 500 var(--fs-lead)/1.6 var(--ui); color: var(--on-color); opacity: 0; translate: 0 14px; transition: opacity .7s var(--out) .35s, translate .9s var(--out) .35s; }
+.share-copy.in p { opacity: 1; translate: none; }
+@media (max-width: 759px) { .share-stage { --ix: 6%; --iy: 18%; } }
+
+/* 4 · MELT IS… The sentence holds still on the left; each ending lights up on the right as it reaches the
+   middle of the screen. */
+.st-is { padding: var(--sec-y) var(--gutter); }
+.is-grid { display: grid; gap: var(--s6); }
+.is-title { margin-top: var(--s4); font: 900 clamp(48px, 6.4vw, 96px)/.88 var(--display); text-transform: uppercase; color: var(--ink); }
+.is-title em { font-style: normal; color: var(--red); }
+.is-title i { display: inline-block; font-style: normal; animation: dot-hop 1.4s ease-in-out infinite; }
+.is-title i:nth-child(2) { animation-delay: .15s; } .is-title i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot-hop { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -.14em; } }
+.is-list { list-style: none; }
+.is-list li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s5); align-items: start; padding: clamp(26px, 7vh, 64px) 0; border-top: 2px solid var(--line); opacity: .2; transition: opacity .5s var(--out); }
+.is-list li::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s var(--out); }
+.is-list li.on { opacity: 1; }
+.is-list li.on::before { transform: scaleX(1); }
+.is-list .mi { width: clamp(44px, 4vw, 60px); height: clamp(44px, 4vw, 60px); transition: rotate .6s var(--pop), scale .6s var(--pop); }
+.is-list li.on .mi { rotate: -10deg; scale: 1.1; }
+.is-list b { display: block; font: 900 var(--fs-h2)/.95 var(--display); text-transform: uppercase; color: var(--ink); }
+.is-list span { display: block; margin-top: var(--s3); max-width: 44ch; font: 500 var(--fs-lead)/1.6 var(--ui); color: var(--ink-2); }
+@media (min-width: 960px) {
+  .is-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s8); align-items: start; }
+  .is-head { position: sticky; top: 32vh; }
+}
+
+/* 5 · THE NEXT CHAPTER, inside the freezer: boxes drop onto a stack, the one you can buy now at the bottom,
+   the ones still to come frosted over on top; the seal stamps COMING SOON. */
+.st-next { --c: #063B8C; --cd: #042C6A; background: linear-gradient(180deg, transparent 45%, #063B8C), radial-gradient(90% 90% at 78% 0%, #3C86E6, #0A4FB8 55%, #063B8C); }
+.st-next::before { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 140px 30px rgba(220, 238, 255, .26); pointer-events: none;
+  -webkit-mask: linear-gradient(180deg, #000 45%, transparent 86%); mask: linear-gradient(180deg, #000 45%, transparent 86%); }   /* the glow fades before the bottom, so the blue runs on into its drips in one colour */
+.next-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.next-snow i { position: absolute; top: -10px; border-radius: 50%; background: #fff; animation: snow linear infinite; }
+.stack { position: relative; width: min(100%, 500px); aspect-ratio: 1 / .96; margin: 0 auto; }
+.js:not(.calm) .stack.rv:not(.in) { opacity: 1; translate: none; }
+.sbox { position: absolute; left: 50%; margin: 0; }
+.sbox img { display: block; width: 100%; height: auto; }
+.sbox.b1 { bottom: 3%; width: 94%; translate: -50% 0; rotate: -2deg; }
+.sbox.b2 { bottom: 35%; width: 86%; translate: -47% 0; rotate: 3deg; }
+.sbox.b3 { bottom: 65%; width: 78%; translate: -53% 0; rotate: -4deg; }
+.sbox.is-soon img { filter: grayscale(1) blur(2.5px) brightness(1.6) contrast(.75); opacity: .5; }
+.sbox.is-soon b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(38px, 4.4vw, 64px)/1 var(--display); color: var(--cream); }
+.sbox figcaption { position: absolute; right: 100%; top: 38%; margin-right: var(--s3); white-space: nowrap; font: 800 var(--fs-label)/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: var(--on-color); }
+.sbox figcaption::after { content: ""; display: inline-block; width: 22px; height: 1.5px; margin-left: 8px; vertical-align: middle; background: currentColor; opacity: .7; }
+.js:not(.calm) .stack:not(.in) .sbox, .js:not(.calm) .stack:not(.in) .st-soon { opacity: 0; }
+.stack.in .sbox { animation: stack-drop .85s cubic-bezier(.3, .7, .4, 1) calc(var(--k) * .28s) both; }
+.stack.in .sbox.is-soon { animation: stack-drop .85s cubic-bezier(.3, .7, .4, 1) calc(var(--k) * .28s) both, shiver 4.5s ease-in-out calc(1.6s + var(--k) * .7s) infinite; }
+.stack.in .st-soon { animation: seal-in .6s var(--pop) 1s both; }
+@keyframes stack-drop { 0% { opacity: 0; transform: translateY(-140%); } 60% { opacity: 1; transform: translateY(0) scale(1.03, .92); } 80% { transform: scale(.99, 1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes shiver { 0%, 88%, 100% { transform: none; } 91% { transform: translateX(-2px) rotate(-.6deg); } 94% { transform: translateX(2px) rotate(.6deg); } 97% { transform: translateX(-1px); } }
+@keyframes seal-in { 0% { opacity: 0; transform: scale(1.8) rotate(40deg); } 100% { opacity: 1; transform: none; } }
+.stack .st-soon { right: 0; top: 2%; width: 26%; }
+@media (max-width: 959px) { .sbox figcaption { right: auto; left: 4%; top: -14%; margin: 0; } .sbox figcaption::after { display: none; } }
+/* on a phone the captions keep clear of the frosted boxes' question marks */
+@media (max-width: 759px) { .sbox figcaption { left: 0; letter-spacing: .1em; } }
+
+/* 6 · BACK TO 11:47. The little clock winds itself to the time the story began; the boxes rise out of the
+   bottom of the page. */
+.st-cta { overflow-x: clip; overflow-y: visible; padding-bottom: 0; }   /* the boxes run on down behind the footer and show through its drips */
+.cta-fan { position: relative; height: clamp(110px, 15vw, 210px); max-width: 880px; margin: var(--s7) auto 0; }
+.js:not(.calm) .cta-fan.rv:not(.in) { opacity: 1; translate: none; }
+.cta-fan img { position: absolute; left: 50%; bottom: -34%; width: 44%; height: auto; translate: var(--x) 0; rotate: var(--r); transition: translate 1s var(--pop) calc(.2s + var(--k) * .12s); }
+.js:not(.calm) .cta-fan:not(.in) img { translate: var(--x) 120%; }
+.cta-fan img:nth-child(1) { --x: -96%; --r: -11deg; --k: 1; }
+.cta-fan img:nth-child(2) { --x: -50%; --r: 0deg; --k: 0; z-index: 1; bottom: -26%; }
+.cta-fan img:nth-child(3) { --x: -4%; --r: 11deg; --k: 2; }
+/* calm: everything in its finished place */
+.calm .st-share { height: auto; }
+.calm .share-stage { position: relative; height: 85svh; --k: 0; }
+.calm .share-copy p { opacity: 1; translate: none; }
+.calm .bw { color: var(--ink); }
+.calm .belief em .bw { color: var(--red); }
+.calm .ins { opacity: 1; scale: 1; rotate: -5deg; }
+.calm .is-list li { opacity: 1; }
+/* the end, back at 11:47: the little clock winds itself to the time the story began */
+.cta-clock { display: block; width: 56px; height: 56px; margin: 0 auto var(--s4); color: var(--ink); }
+.cta-clock .cc-h, .cta-clock .cc-m { transform-box: view-box; transform-origin: 0 0; transition: transform 1.8s cubic-bezier(.2, .8, .2, 1) .15s; }
+.cta-clock .cc-h { transform: rotate(353.5deg); }
+.cta-clock .cc-m { transform: rotate(282deg); }
+.js:not(.calm) .cta-clock.rv:not(.in) .cc-h { transform: rotate(0deg); }
+.js:not(.calm) .cta-clock.rv:not(.in) .cc-m { transform: rotate(-438deg); }
+</style>
+<script data-run="sprite"></script>
+<div id="chrome-top"></div>
+
+<main>
+<!-- ───────── The story ───────── -->
+<section class="story" id="story" data-tone="color" aria-labelledby="storyTitle">
+  <h1 class="sr" id="storyTitle">Our story</h1>
+  <div class="story-stage">
+    <div class="bg bg-night" aria-hidden="true"><div class="sky" id="sky"></div><span class="moon"></span></div>
+    <div class="bg bg-cold" aria-hidden="true"><img class="bg-photo" src="assets/story-freezer-lg.webp" width="1920" height="1434" alt="" loading="lazy"><span class="bg-shade"></span><span class="fridge-light"></span><div class="snow" id="snow"></div><span class="frost"></span></div>
+    <div class="bg bg-warm" aria-hidden="true"><img class="bg-photo" src="assets/story-oven.webp" width="1400" height="933" alt="" loading="lazy"><span class="bg-shade"></span></div>
+    <div class="bg bg-glow" aria-hidden="true"></div>
+    <div class="bg bg-melt" id="bgMelt" aria-hidden="true"><img src="assets/story-melt.webp" alt="" loading="lazy"></div>
+
+    <div class="story-grid">
+      <div class="beats">
+        <div class="beat" data-in="0" data-out=".1">
+          <p class="eyebrow"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg>Our story</p>
+          <p class="beat-line">11:47 pm.</p>
+        </div>
+        <div class="beat" data-in=".1" data-out=".19"><p class="beat-line">The craving <em>hits.</em></p></div>
+        <div class="beat" data-in=".19" data-out=".28"><p class="beat-line">Something warm. Something <em>gooey.</em></p></div>
+        <div class="beat" data-in=".28" data-out=".37"><p class="beat-line">Every bakery in town closed hours ago.</p></div>
+        <div class="beat" data-in=".39" data-out=".53">
+          <p class="beat-line">So you open the freezer.</p>
+          <p class="beat-lead">Filled cookie dough, frozen in its own tray. No thawing, no mixing, no mess.</p>
+        </div>
+        <div class="beat beat--hot" data-in=".54" data-out=".645">
+          <p class="beat-line">Pop it <em>in.</em></p>
+          <p class="beat-lead">Straight from frozen, into the oven or the air fryer at 180°C.</p>
+        </div>
+        <div class="beat beat--hot" data-in=".645" data-out=".755">
+          <p class="beat-line">Give it a few <em>minutes.</em></p>
+          <p class="beat-lead">Eleven to fourteen. The edge turns golden; the middle stays soft.</p>
+        </div>
+        <div class="beat" data-in=".78" data-out=".875"><p class="beat-line">Twelve minutes later.</p></div>
+        <div class="beat beat--this" data-in=".875"><p class="beat-line">This.</p></div>
+      </div>
+
+      <figure class="dial" id="dial" aria-hidden="true">
+        <span class="d-glow d-glow--crave"></span>
+        <span class="d-glow d-glow--cold"></span>
+        <span class="d-glow d-glow--hot"></span>
+        <div class="d-frost" id="dFrost"></div>
+        <div class="d-embers" id="dEmbers"></div>
+        <svg viewBox="-100 -100 200 200">
+          <g id="dTicks"></g>
+          <circle class="d-track" r="70"/>
+          <circle class="d-arc" id="dArc" r="70" pathLength="1" transform="rotate(-90)"/>
+          <g class="d-knob" id="dKnob"><circle cx="0" cy="-70" r="7"/></g>
+          <g class="d-hands">
+            <text class="d-digital" id="dDigital" y="44" text-anchor="middle">11:47 PM</text>
+            <line id="dHour" x1="0" y1="7" x2="0" y2="-38" stroke-width="6.5" transform="rotate(353.5)"/>
+            <line id="dMin" x1="0" y1="9" x2="0" y2="-60" stroke-width="4" transform="rotate(282)"/>
+            <line class="d-sec" id="dSec" x1="0" y1="14" x2="0" y2="-66" stroke-width="1.6"/>
+            <circle r="5.5"/>
+          </g>
+        </svg>
+        <div class="d-read"><b id="dTemp">−18°</b><small id="dLabel">Freezer</small></div>
+        <div class="d-ding"><svg viewBox="-60 -60 120 120"><g id="dDingRays"></g></svg><b>Ding!</b></div>
+        <span class="d-ripple"></span>
+        <img class="d-seal" src="assets/seal-melt.webp" width="900" height="900" alt="">
+        <span class="d-crumbs" id="dCrumbs"></span>
+      </figure>
+    </div>
+
+    <p class="story-cue" aria-hidden="true">Scroll<i></i></p>
+    <nav class="story-time" aria-label="Story chapters">
+      <button class="st-t" type="button" data-go="0"><span>Prologue</span><i></i></button>
+      <button class="st-t" type="button" data-go=".4"><span>Freezer</span><i></i></button>
+      <button class="st-t" type="button" data-go=".55"><span>Oven</span><i></i></button>
+      <button class="st-t" type="button" data-go=".79"><span>Melt</span><i></i></button>
+    </nav>
+  </div>
+</section>
+
+<!-- ───────── 1 · The name, melting ───────── -->
+<section class="st-name" id="name" aria-labelledby="nameTitle">
+  <div class="wrap">
+    <p class="eyebrow rv"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg>Where the name comes from</p>
+    <h2 class="sr" id="nameTitle">melt</h2>
+    <svg class="name-logo rv" id="nameLogo" viewBox="-10 -10 1100 470" aria-hidden="true">
+      <g fill="#D71920">
+        <use class="nl" href="#lg-m" style="--k:0"/><use class="nl" href="#lg-e" style="--k:1"/><use class="nl" href="#lg-l" style="--k:2"/><use class="nl" href="#lg-t" style="--k:3"/>
+        <use class="nl" href="#lg-tm1" style="--k:4"/><use class="nl" href="#lg-tm2" style="--k:4"/>
+        <g id="nameDrips"></g>
+        <circle id="nameDrop" r="0"/>
+      </g>
+    </svg>
+    <dl class="name-def">
+      <div class="nd rv"><dt>/mɛlt/</dt><dd><em>verb</em>, from the Old English <em>meltan</em>.</dd></div>
+      <div class="nd rv" style="--d:1"><dt>1.</dt><dd><b>To turn soft and liquid with heat.</b> Twelve minutes at 180°C and the center melts.</dd></div>
+      <div class="nd rv" style="--d:2"><dt>2.</dt><dd><b>To soften completely, as with joy.</b> What happens to you at the first spoonful.</dd></div>
+      <div class="nd rv" style="--d:3"><dt><em>n.</em></dt><dd><b>MELT.</b> Frozen food, made different.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ───────── 2 · Why MELT exists, lit word by word ───────── -->
+<section class="st-belief" id="belief" aria-labelledby="beliefTitle">
+  <div class="wrap">
+    <p class="eyebrow rv"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg>Why MELT exists</p>
+    <h2 class="belief" id="beliefTitle">We believe great food <span class="ins ins--photo" aria-hidden="true"><img src="assets/pull-nutella.webp" alt="" loading="lazy"></span> shouldn't need hours in the kitchen <span class="ins ins--icon" aria-hidden="true"><svg class="mi"><use href="#mi-timer"/></svg></span> or a trip to a restaurant. So we bring it <em>home,</em> restaurant-worthy <span class="ins ins--box" aria-hidden="true"><img src="assets/box-nutella-sm.webp" alt="" loading="lazy"></span> and ready in <em>minutes.</em></h2>
+    <p class="lead belief-foot rv">MELT is a premium frozen food brand: indulgent, high-quality, convenient and exciting. We're starting with filled cookie dough. Sweet and savory frozen favorites will follow.</p>
+  </div>
+</section>
+
+<!-- ───────── 3 · Made to be shared, opening up ───────── -->
+<section class="st-share" id="share" aria-labelledby="shareTitle">
+  <div class="share-stage" id="shareStage">
+    <figure class="share-fig"><img src="assets/story-share.webp" alt="Friends with spoons sharing three baked MELT trays" loading="lazy"></figure>
+    <div class="share-copy" id="shareCopy">
+      <h2 class="share-title" id="shareTitle">Made to be shared.</h2>
+      <p>Treating yourself, sharing with friends or serving dessert to guests: MELT makes it effortlessly good.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 4 · Melt is… ───────── -->
+<section class="st-is" aria-labelledby="isTitle">
+  <div class="wrap is-grid">
+    <div class="is-head">
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg>What we stand for</p>
+      <h2 class="is-title" id="isTitle">Melt <em>is<i>.</i><i>.</i><i>.</i></em></h2>
+    </div>
+    <ol class="is-list">
+      <li><svg class="mi" aria-hidden="true"><use href="#mi-chef"/></svg><div><b>Restaurant-worthy.</b><span>The kind of dessert you'd order out, made to bake at home.</span></div></li>
+      <li><svg class="mi" aria-hidden="true"><use href="#mi-timer"/></svg><div><b>Ready in minutes.</b><span>Freezer to fork in 11–14 minutes, straight from frozen.</span></div></li>
+      <li><svg class="mi" aria-hidden="true"><use href="#mi-noegg"/></svg><div><b>No eggs, no added preservatives.</b><span>Kept good by the freezer: up to 9 months at −18°C.</span></div></li>
+      <li><svg class="mi" aria-hidden="true"><use href="#mi-truck"/></svg><div><b>At your door in 3 days.</b><span>Our own fleet across Greater Cairo &amp; Giza, within 3 business days.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────── 5 · The next chapter, in the freezer ───────── -->
+<section class="st-next" data-tone="color" aria-labelledby="nextTitle">
+  <div class="next-snow" id="nextSnow" aria-hidden="true"></div>
+  <div class="wrap st-next-grid">
+    <div>
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg>The next chapter</p>
+      <h2 class="title rv" style="--d:1" id="nextTitle">This is only<br>the beginning<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:2">We're starting with indulgent cookie dough, but there's more coming to the freezer. Sweet and savory frozen products are on the way.</p>
+      <p class="lead rv" style="--d:3">Follow <a href="https://www.instagram.com/melt.cai/" target="_blank" rel="noopener" style="color:var(--cream);font-weight:800;text-decoration:underline">@melt.cai</a> to hear first.</p>
+    </div>
+    <div class="stack rv" aria-hidden="true">
+      <figure class="sbox b1" style="--k:0"><img src="assets/box-nutella-sm.webp" alt="" loading="lazy"><figcaption>Now · Cookie dough</figcaption></figure>
+      <figure class="sbox b2 is-soon" style="--k:1"><img src="assets/box-kinder-sm.webp" alt="" loading="lazy"><b>?</b><figcaption>Soon · Sweet</figcaption></figure>
+      <figure class="sbox b3 is-soon" style="--k:2"><img src="assets/box-toffee-sm.webp" alt="" loading="lazy"><b>?</b><figcaption>Soon · Savory</figcaption></figure>
+      <span class="badge st-soon"><b><small>Coming</small><span>Soon</span><small>✦ Melt ✦</small></b></span>
+    </div>
+  </div>
+  <svg class="edge" data-drip="74" data-len="70" aria-hidden="true"></svg>
+</section>
+
+<!-- ───────── Back to 11:47 ───────── -->
+<section class="st-cta" aria-labelledby="ctaTitle">
+  <div class="wrap">
+    <svg class="cta-clock rv" viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle r="45" transform="translate(6 6)" fill="var(--red)"/>
+      <circle r="45" fill="none" stroke="currentColor" stroke-width="3"/>
+      <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <line y1="-35" y2="-40"/><line y1="-35" y2="-40" transform="rotate(30)"/><line y1="-35" y2="-40" transform="rotate(60)"/><line y1="-35" y2="-40" transform="rotate(90)"/>
+        <line y1="-35" y2="-40" transform="rotate(120)"/><line y1="-35" y2="-40" transform="rotate(150)"/><line y1="-35" y2="-40" transform="rotate(180)"/><line y1="-35" y2="-40" transform="rotate(210)"/>
+        <line y1="-35" y2="-40" transform="rotate(240)"/><line y1="-35" y2="-40" transform="rotate(270)"/><line y1="-35" y2="-40" transform="rotate(300)"/><line y1="-35" y2="-40" transform="rotate(330)"/>
+        <line class="cc-h" y1="4" y2="-19" stroke-width="5"/><line class="cc-m" y1="5" y2="-30" stroke-width="3.5"/>
+      </g>
+      <circle r="4" fill="currentColor"/>
+    </svg>
+    <h2 class="title rv" style="--d:1" id="ctaTitle">Your turn<br>at <em>11:47 pm</em><span class="dot"></span></h2>
+    <p class="lead rv" style="--d:2">Three flavors of filled cookie dough, or all three in the MELT Bundle. Keep a box in the freezer for the next craving.</p>
+    <div class="st-cta-row rv" style="--d:3">
+      <a class="btn" href="#/shop">Shop the flavors<i><svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></i></a>
+      <a class="more" href="#/product?f=bundle">Get the bundle<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+    </div>
+    <div class="cta-fan rv" aria-hidden="true">
+      <img src="assets/box-kinder-sm.webp" alt="" loading="lazy"><img src="assets/box-nutella-sm.webp" alt="" loading="lazy"><img src="assets/box-toffee-sm.webp" alt="" loading="lazy">
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="chrome-foot"></div>
+<script data-run="melt"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, $$, clamp, lerp, rng, CALM } = MELT;
+  const story = $('#story'), stage = $('.story-stage'), dial = $('#dial'), bgMelt = $('#bgMelt');
+  const SPARK = '<svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>';
+  const r = rng(7);
+
+  // the night sky and the freezer's snow
+  for (let k = 0; k < 34; k++) {
+    const s = document.createElement('span'), z = 5 + r() * 9; s.className = 'sparkle'; s.innerHTML = SPARK;
+    Object.assign(s.style, { left: r() * 100 + '%', top: r() * 100 + '%', width: z + 'px', height: z + 'px', animationDelay: (-r() * 3.6).toFixed(2) + 's' });
+    $('#sky').append(s);
+  }
+  for (let k = 0; k < 40; k++) {
+    const f = document.createElement('i'), z = 1.5 + r() * 3.5;
+    Object.assign(f.style, { left: r() * 100 + '%', width: z + 'px', height: z + 'px', opacity: (.3 + r() * .6).toFixed(2), animationDuration: (5 + r() * 7).toFixed(2) + 's', animationDelay: (-r() * 12).toFixed(2) + 's' });
+    f.style.setProperty('--drift', ((r() - .5) * 90).toFixed(0) + 'px');
+    $('#snow').append(f);
+  }
+
+  // the ring: sixty ticks, frost that settles round it, embers that rise off it, the DING rays, crumbs for the stamp
+  $('#dTicks').innerHTML = Array.from({ length: 60 }, (_, k) => `<line class="d-tick${k % 5 ? '' : ' major'}" x1="0" y1="${k % 5 ? -84 : -80}" x2="0" y2="-91" transform="rotate(${k * 6})"/>`).join('');
+  const ticks = $$('.d-tick');
+  for (let k = 0; k < 11; k++) {
+    const a = r() * Math.PI * 2, rad = 47 + r() * 7, i = document.createElement('i');
+    i.innerHTML = SPARK;
+    Object.assign(i.style, { left: (50 + Math.cos(a) * rad).toFixed(1) + '%', top: (50 + Math.sin(a) * rad).toFixed(1) + '%', animationDelay: (-r() * 2.6).toFixed(2) + 's' });
+    i.style.setProperty('--z', (7 + r() * 10).toFixed(0) + 'px');
+    $('#dFrost').append(i);
+  }
+  for (let k = 0; k < 16; k++) {
+    const i = document.createElement('i');
+    i.style.setProperty('--x', (18 + r() * 64).toFixed(1) + '%');
+    i.style.setProperty('--z', (3 + r() * 4).toFixed(1) + 'px');
+    i.style.setProperty('--dx', ((r() - .5) * 60).toFixed(0) + 'px');
+    i.style.setProperty('--t', (1.6 + r() * 1.6).toFixed(2) + 's');
+    i.style.setProperty('--dl', (-r() * 3).toFixed(2) + 's');
+    $('#dEmbers').append(i);
+  }
+  $('#dDingRays').innerHTML = Array.from({ length: 9 }, (_, k) => { const a = (-160 + k * 25) * Math.PI / 180; return `<line x1="${(Math.cos(a) * 40).toFixed(1)}" y1="${(Math.sin(a) * 40).toFixed(1)}" x2="${(Math.cos(a) * 56).toFixed(1)}" y2="${(Math.sin(a) * 56).toFixed(1)}"/>`; }).join('');
+  const CRUMB = ['#C8141C', '#9A0F16', '#B8743A', '#7A4A24', '#FFF1E7'];
+  for (let k = 0; k < 14; k++) {
+    const a = r() * Math.PI * 2, i = document.createElement('i'), rim = .38 + r() * .06, out = .14 + r() * .22;
+    i.style.setProperty('--sx', (Math.cos(a) * rim).toFixed(3)); i.style.setProperty('--sy', (Math.sin(a) * rim).toFixed(3));
+    i.style.setProperty('--dx', (Math.cos(a) * out).toFixed(3)); i.style.setProperty('--dy', (Math.sin(a) * out + .1 + r() * .12).toFixed(3));
+    i.style.setProperty('--r', ((r() - .5) * 540).toFixed(0) + 'deg');
+    i.style.setProperty('--z', (4 + r() * 7).toFixed(1) + 'px');
+    i.style.setProperty('--c', CRUMB[k % CRUMB.length]);
+    $('#dCrumbs').append(i);
+  }
+  // the second hand keeps real time
+  $('#dSec').style.animationDelay = -new Date().getSeconds() + 's';
+
+  // lines (and, below the story, titles) rise word by word out of their own masks
+  function splitWords(el) {
+    let i = 0;
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 1) return walk(n);
+      if (n.nodeType !== 3) return;
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) return frag.append(' ');
+        const w = document.createElement('span'), s = document.createElement('span');
+        w.className = 'w'; s.textContent = part; s.style.setProperty('--i', i++); w.append(s); frag.append(w);
+      });
+      n.replaceWith(frag);
+    });
+    walk(el);
+  }
+  $$('.beat-line').forEach(splitWords);
+
+  const beats = $$('.beat'), marks = $$('.st-t');
+  const CH = [[0, .37], [.37, .53], [.53, .755], [.755, 1]];
+  const total = () => Math.max(1, story.offsetHeight - innerHeight);
+  marks.forEach(b => b.addEventListener('click', () => scrollTo({ top: story.getBoundingClientRect().top + scrollY + +b.dataset.go * total() + 2 })));
+
+  /* ───────── After the story ───────── */
+  const After = (() => {
+    const seen = new Map();
+    const once = (key, v, fn) => { if (seen.get(key) !== v) { seen.set(key, v); fn(v); } };
+
+    // 1 · the name melts: drips run from the lowest point of each letter as you scroll past
+    const SPOTS = [[58, 284, 20, 118], [205, 274, 13, 58], [352, 282, 17, 92], [478, 289, 22, 150], [545, 289, 12, 46], [698, 289, 19, 112], [775, 280, 12, 52], [884, 287, 21, 134]];
+    const nameSec = $('#name'), dripG = $('#nameDrips'), drop = $('#nameDrop');
+    dripG.innerHTML = SPOTS.map(() => '<path/>').join('');
+    const dripEls = [...dripG.children];
+    let fell = false;
+    function melt(g) {
+      const n = v => v.toFixed(1);
+      SPOTS.forEach(([x, y, r, L], k) => {
+        const len = L * g;
+        if (len < 3) { dripEls[k].setAttribute('d', ''); return; }
+        const rr = r * (.5 + .5 * Math.min(1, g * 1.5)), f = rr * .7, y0 = y - 4, yb = Math.max(y0 + f, y + len - rr), rb = rr * 1.16;
+        dripEls[k].setAttribute('d', `M${n(x - rr - f)} ${n(y0)}Q${n(x - rr)} ${n(y0)} ${n(x - rr)} ${n(y0 + f)}V${n(yb)}A${n(rr)} ${n(rr)} 0 0 0 ${n(x + rr)} ${n(yb)}V${n(y0 + f)}Q${n(x + rr)} ${n(y0)} ${n(x + rr + f)} ${n(y0)}Z`
+          + `M${n(x - rb)} ${n(yb)}a${n(rb)} ${n(rb)} 0 1 0 ${n(2 * rb)} 0a${n(rb)} ${n(rb)} 0 1 0 ${n(-2 * rb)} 0Z`);
+      });
+      // at the end of its run, the longest drip lets one drop go
+      if (g >= .98 && !fell && !CALM) {
+        fell = true;
+        const [x, y, r, L] = SPOTS[3];
+        drop.setAttribute('cx', x); drop.setAttribute('cy', n(y + L - r)); drop.setAttribute('r', n(r * 1.05));
+        drop.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(26px) scale(.92, 1.12)', opacity: 1, offset: .25 }, { transform: 'translateY(340px) scale(.6, 1.25)', opacity: 0 }],
+          { duration: 1150, easing: 'cubic-bezier(.5, 0, .9, .5)', fill: 'forwards' });
+      }
+      if (g < .8) fell = false;
+    }
+
+    // 2 · the belief lights up word by word, the pictures pop in as you reach them
+    const belief = $('#beliefTitle'), tokens = [];
+    const walkBelief = node => [...node.childNodes].forEach(c => {
+      if (c.nodeType === 1) { if (c.classList.contains('ins')) tokens.push(c); else walkBelief(c); return; }
+      if (c.nodeType !== 3) return;
+      const frag = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) return frag.append(' ');
+        const s = document.createElement('span'); s.className = 'bw'; s.textContent = part; tokens.push(s); frag.append(s);
+      });
+      c.replaceWith(frag);
+    });
+    walkBelief(belief);
+    const light = p => once('lit', Math.round(p * tokens.length), n => tokens.forEach((t, k) => t.classList.toggle('lit', k < n)));
+
+    // 3 · the shared photo opens from a card to the whole screen
+    const share = $('#share'), shareStage = $('#shareStage'), shareCopy = $('#shareCopy'), shareTitle = $('#shareTitle');
+
+    // 4 · Melt is…: whichever ending is in the middle of the screen lights up
+    const isItems = $$('.is-list li');
+
+    // 5 · snow in the freezer
+    for (let k = 0; k < 30; k++) {
+      const f = document.createElement('i'), z = 1.5 + r() * 3;
+      Object.assign(f.style, { left: r() * 100 + '%', width: z + 'px', height: z + 'px', opacity: (.3 + r() * .5).toFixed(2), animationDuration: (6 + r() * 7).toFixed(2) + 's', animationDelay: (-r() * 12).toFixed(2) + 's' });
+      f.style.setProperty('--drift', ((r() - .5) * 80).toFixed(0) + 'px');
+      $('#nextSnow').append(f);
+    }
+
+    if (CALM) {
+      melt(1); light(1); shareCopy.classList.add('in'); isItems.forEach(li => li.classList.add('on'));
+      return { frame() {} };
+    }
+    splitWords(shareTitle); shareTitle.classList.add('rise');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) isItems.forEach(li => li.classList.toggle('on', li === e.target)); }), { rootMargin: '-48% 0px -48% 0px' });
+      isItems.forEach(li => io.observe(li));
+    } else isItems.forEach(li => li.classList.add('on'));
+
+    function frame() {
+      const vh = innerHeight;
+      const nr = nameSec.getBoundingClientRect();
+      if (nr.bottom > 0 && nr.top < vh) once('melt', clamp((vh * .8 - nr.top) / (nr.height * .75), 0, 1).toFixed(3), v => melt(+v));
+      const br = belief.getBoundingClientRect();
+      if (br.bottom > -vh * .2 && br.top < vh * 1.2) light(clamp((vh * .8 - br.top) / (vh * .4 + br.height), 0, 1));
+      const sr = share.getBoundingClientRect();
+      if (sr.bottom > 0 && sr.top < vh) {
+        const e = clamp(-sr.top / Math.max(1, share.offsetHeight - vh), 0, 1), q = clamp(e / .7, 0, 1), k = 1 - q * q * (3 - 2 * q);
+        once('k', k.toFixed(4), v => shareStage.style.setProperty('--k', v));
+        once('open', e > .55, v => { shareCopy.classList.toggle('in', v); shareTitle.classList.toggle('in', v); });
+        once('tone', k < .5, v => { if (v) shareStage.dataset.tone = 'color'; else delete shareStage.dataset.tone; });
+      }
+    }
+    return { frame };
+  })();
+
+  if (CALM) { beats.forEach(b => b.classList.add('on')); stage.classList.add('stamped'); return; }
+
+  $$('main > section:not(.story) .title.rv').forEach(t => { splitWords(t); t.classList.add('rise'); });
+
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const ease = t => t * t * (3 - 2 * t);
+  const ICE = [191, 224, 255], HOT = [255, 84, 28];
+  const arc = $('#dArc'), knob = $('#dKnob'), hour = $('#dHour'), min = $('#dMin'), digital = $('#dDigital'), temp = $('#dTemp'), label = $('#dLabel');
+
+  // the melt photo pours in from the top on a drip edge, the same way a new flavour pours into the home page
+  let drips = [], dripMax = 0;
+  function buildDrips() {
+    const W = stage.clientWidth, s = clamp(W / 1440, .6, 1.1), q = rng(19);
+    drips = []; let x = 16 + q() * 30 * s;
+    while (x < W - 8) {
+      const long = q() < .3;
+      drips.push({ x, r: (7 + q() * 9) * s, L: (long ? 80 + q() * 90 : 24 + q() * 40) * s });
+      x += (60 + q() * 84) * s;
+    }
+    drips.sort((a, b) => b.x - a.x);
+    dripMax = Math.max(...drips.map(d => d.L));
+  }
+  function pourPath(q) {
+    const W = stage.clientWidth, H = stage.clientHeight, y = -dripMax - 10 + q * (H + dripMax * 1.5 + 30), f = v => v.toFixed(1);
+    let d = `M0 -1H${W}V${f(y)}`;
+    for (const p of drips) {
+      const L = Math.max(p.r * 1.2, p.L * (.5 + .5 * q)), fl = p.r * .8, yb = y + L - p.r;
+      d += `H${f(p.x + p.r + fl)}Q${f(p.x + p.r)} ${f(y)} ${f(p.x + p.r)} ${f(y + fl)}V${f(yb)}A${f(p.r)} ${f(p.r)} 0 0 1 ${f(p.x - p.r)} ${f(yb)}V${f(y + fl)}Q${f(p.x - p.r)} ${f(y)} ${f(p.x - p.r - fl)} ${f(y)}`;
+    }
+    return `path('${d}H0Z')`;
+  }
+  buildDrips();
+
+  const memo = new Map();
+  const put = (key, v, fn) => { if (memo.get(key) !== v) { memo.set(key, v); fn(v); } };
+  let last = -1, queued = false;
+  function frame() {
+    queued = false;
+    const P = clamp(-story.getBoundingClientRect().top / total(), 0, 1);
+    if (P === last) return; last = P;
+    const set = (k, v) => put(k, typeof v === 'number' ? v.toFixed(4) : v, x => stage.style.setProperty(k, x));
+    const morph = ease(seg(P, .35, .41)), heat = ease(seg(P, .55, .74)), pour = ease(seg(P, .755, .835));
+    set('--crave', seg(P, .08, .3)); set('--cold', morph); set('--warm', ease(seg(P, .50, .56))); set('--mp', seg(P, .755, 1));
+    set('--clock', 1 - morph); set('--dialv', morph); set('--heat', heat); set('--cue', 1 - seg(P, 0, .02));
+    set('--arc', `rgb(${ICE.map((v, k) => Math.round(v + (HOT[k] - v) * heat)).join(' ')})`);
+
+    // the clock: the minutes creep on while the craving builds, then the hands spin away and fold into the centre
+    const m = 47 + 3 * seg(P, 0, .37), fold = (1 - .75 * morph).toFixed(3);
+    min.setAttribute('transform', `rotate(${(m * 6 + morph * 540).toFixed(2)}) scale(${fold})`);
+    hour.setAttribute('transform', `rotate(${(330 + m * .5 + morph * 60).toFixed(2)}) scale(${fold})`);
+    put('digital', `11:${Math.floor(m)} PM`, v => digital.textContent = v);
+
+    // the dial: −18° in the freezer, up to 180° in the oven, and DING
+    arc.style.strokeDashoffset = (1 - heat).toFixed(4);
+    knob.setAttribute('transform', `rotate(${(heat * 360).toFixed(2)})`);
+    const t = Math.round(-18 + 198 * heat);
+    put('temp', (t < 0 ? '−' : '') + Math.abs(t) + '°', v => temp.textContent = v);
+    put('label', P < .53 ? 'Freezer' : heat < 1 ? 'Heating' : 'Ready', v => label.textContent = v);
+    const n = morph > .5 ? Math.round(heat * 60) : 0;
+    put('lit', n, v => ticks.forEach((el, k) => el.classList.toggle('lit', k < v)));
+    stage.classList.toggle('dinged', P >= .74);
+
+    // the pour, then the seal
+    put('pour', pour <= 0 ? 'inset(0 0 100% 0)' : pour >= 1 ? 'none' : pourPath(pour), v => bgMelt.style.clipPath = v);
+    stage.classList.toggle('stamped', P >= .885);
+
+    beats.forEach(b => { const a = +b.dataset.in, o = b.dataset.out ? +b.dataset.out : 2; b.classList.toggle('on', P >= a && P < o); b.classList.toggle('gone', P >= o); });
+    marks.forEach((b, k) => { const [a, z] = CH[k]; b.style.setProperty('--f', seg(P, a, z).toFixed(3)); b.classList.toggle('on', P >= a && (P < z || k === 3)); });
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { frame(); After.frame(); }); } }, { passive: true });
+  addEventListener('resize', () => { buildDrips(); memo.delete('pour'); last = -1; frame(); After.frame(); });
+  frame(); After.frame();
+})();
+</script>
+</template>
+
+<!-- ========================= PAGE: Find your melt (the quiz) ========================= -->
+<template id="page-quiz" data-page="quiz" data-title="Find your melt · MELT" data-desc="Five quick questions to find your MELT flavor, your bake time and how many trays you'll want." data-theme="#FFF1E7">
+<style>
+/* ───────── Find your melt ─────────
+   One bake in three acts.
+   The freezer: the question in huge type, the three boxes lined up in front of it like they're waiting to be picked,
+   snow drifting past, and one wax seal to press.
+   The bake: an oven dial turns from −18° toward 180° with every answer. The answers are big printed lines; pick one
+   and its flavour's colour pours down over the line, drips and all, and a stamp lands on it.
+   The DING: the dial hits 180°, the oven dings, your melt's colour pours over the whole page, the box drops in, the
+   seal stamps it, and your bake comes printed on a ticket you can tear off and buy. */
+.qz { position: relative; overflow-x: clip; min-height: 100svh; }
+.qz-screen { display: none; }
+.qz-screen.is-on { display: block; }
+.qz-in { position: relative; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+@keyframes qz-rise { from { opacity: 0; translate: 0 26px; } }
+
+/* ── act one: the freezer ── */
+.qz-intro { position: relative; padding: calc(116px + 1.4vw) 0 clamp(56px, 6vw, 96px); text-align: center; }
+.qz-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.qz-snow i { position: absolute; top: -16px; width: var(--s); aspect-ratio: 1; background: #A9CBEF; opacity: .75;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: qz-fall var(--t) linear var(--dl) infinite; }
+@keyframes qz-fall { to { transform: translate(var(--dx), 105svh) rotate(220deg); } }
+.qz-intro .eyebrow { justify-content: center; }
+.qz-h1 { position: relative; margin-top: 18px; font: 900 min(10.4vw, 12.5svh)/.84 var(--display); letter-spacing: -.015em; text-transform: uppercase; color: var(--ink); }
+.qz-h1 .ln { display: inline-block; }
+.qz-h1 .ln--red { display: block; color: var(--red); }
+.qz-qm { display: inline-block; margin-left: .03em; transform-origin: 50% 88%; animation: qz-wiggle 3.2s ease-in-out infinite; }
+@keyframes qz-wiggle { 0%, 62%, 100% { rotate: 0deg; } 70% { rotate: 14deg; } 79% { rotate: -10deg; } 88% { rotate: 5deg; } }
+/* the line-up: three boxes standing in front of the question, hopping one after another (pick me) */
+.qz-line { position: relative; z-index: 2; width: min(100%, 1040px, 138svh); aspect-ratio: 3.8; margin: max(-3.4vw, -6svh) auto 0; }
+.qz-c { position: absolute; height: auto; animation: qz-hop 4.8s var(--out) var(--hd) infinite; transition: scale .5s var(--pop), rotate .5s var(--pop); }
+.qz-c1 { --hd: 0s; left: 4%; top: 22%; width: 34%; rotate: -11deg; }
+.qz-c2 { --hd: .32s; left: 30%; top: 33%; width: 40%; rotate: -3deg; z-index: 1; }
+.qz-c3 { --hd: .64s; right: 4%; top: 17%; width: 34%; rotate: 10deg; }
+.qz-c:hover { scale: 1.06; rotate: 0deg; }
+@keyframes qz-hop { 0%, 15%, 100% { translate: 0 0; } 5% { translate: 0 -10%; } 10% { translate: 0 1.5%; } }
+.qz-line .card-spark { width: 2.6%; color: var(--red); }
+/* the one thing to do: press the wax seal */
+.qz-start { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2vw, 28px); margin-top: clamp(0px, .6vw, 10px); }
+.qz-seal { position: relative; flex: none; width: clamp(104px, min(9.4vw, 17svh), 138px); aspect-ratio: 1; border-radius: 50%; color: var(--cream); -webkit-tap-highlight-color: transparent; }
+.qz-seal .badge { inset: 0; width: 100%; transition: rotate .6s var(--pop), scale .6s var(--pop); }
+.qz-seal::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 2px solid var(--red); animation: qz-ping 2.6s var(--out) infinite; pointer-events: none; }
+@keyframes qz-ping { 0% { transform: scale(.92); opacity: .7; } 70%, 100% { transform: scale(1.42); opacity: 0; } }
+.qz-seal:hover .badge, .qz-seal:focus-visible .badge { rotate: -12deg; scale: 1.07; }
+.qz-seal:active .badge { scale: .93; }
+.qz-seal:focus-visible { outline: 2px solid var(--blue); outline-offset: 6px; }
+.qz-start-note { text-align: left; font: 800 var(--fs-label)/1.5 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); }
+.qz-start-note span { display: block; margin-top: 6px; max-width: 25ch; font: 500 14px/1.5 var(--ui); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.qz-intro.is-on .qz-up { animation: qz-rise .8s var(--out) both; animation-delay: calc(var(--d, 0) * 100ms); }
+.qz-intro.is-on .qz-c { animation: qz-land 1s var(--pop) calc(.35s + var(--hd)) both, qz-hop 4.8s var(--out) calc(1.6s + var(--hd)) infinite; }
+@keyframes qz-land { 0% { opacity: 0; transform: translateY(-70%); } 55% { opacity: 1; transform: translateY(4%) scaleY(.93); } 100% { transform: none; } }
+
+/* ── act two: the bake ── */
+.qz-ask { padding: calc(116px + 1.4vw) 0 var(--sec-y); }
+.qz-ask-grid { display: grid; gap: clamp(22px, 3vw, 40px); }
+@media (min-width: 960px) {
+  .qz-ask-grid { grid-template-columns: minmax(230px, 290px) minmax(0, 1fr); column-gap: clamp(48px, 6.4vw, 120px); align-items: start; }
+  .qz-oven { position: sticky; top: 140px; }
+}
+/* the oven dial: the marker rides the arc from −18° to 180° as you answer */
+.qz-oven { display: grid; justify-items: center; gap: 16px; }
+.qz-dial { position: relative; width: 100%; max-width: 290px; aspect-ratio: 1; container-type: inline-size; --dash: 0; --ang: -135deg; }
+.qz-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.qz-dial .tk { stroke: var(--ink); stroke-width: 1.3; stroke-linecap: round; opacity: .3; }
+.qz-dial .tk.mj { stroke-width: 2; opacity: .75; }
+.qz-dial .face { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+.qz-dial .track { fill: none; stroke: var(--tint); stroke-width: 9; stroke-linecap: round; }
+.qz-dial .heat { fill: none; stroke: url(#qzHeat); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0 100; }
+.qz-dial .mark circle { fill: var(--red); stroke: var(--cream); stroke-width: 3.5; }
+.qz-dial .lbl { font: 800 8.5px/1 var(--ui); letter-spacing: .1em; fill: var(--ink-3); }
+.qz-read { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1cqw; text-align: center; pointer-events: none; }
+.qz-read b { font: 900 19cqw/1 var(--display); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.qz-read small { max-width: 30cqw; font: 800 3.6cqw/1.35 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
+.qz-dial.is-hot .qz-read b { animation: qz-ding-num .6s var(--pop); color: var(--red); }
+@keyframes qz-ding-num { 40% { scale: 1.18; rotate: -6deg; } }
+.qz-oven-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 290px; }
+.qz-count { font: 800 var(--fs-label)/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--ink); }
+.qz-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font: 800 11px/1 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); }
+.qz-back .ui { width: 16px; height: 16px; rotate: 180deg; color: var(--red); transition: translate .4s var(--pop); }
+.qz-back:hover .ui { translate: -3px 0; }
+/* the question, and the answers as big printed lines */
+.qz-qno { font: 800 var(--fs-label)/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: var(--red); }
+.qz-q { margin-top: 14px; max-width: 17ch; font: 900 clamp(34px, 4.5vw, 70px)/.9 var(--display); letter-spacing: -.01em; text-transform: uppercase; color: var(--ink); }
+.qz-hint { margin-top: 14px; font: 500 var(--fs-lead)/1.6 var(--ui); color: var(--ink-2); }
+.qz-answers { margin-top: clamp(22px, 3vw, 40px); border-bottom: 1.5px solid var(--line); }
+.qz-a { position: relative; isolation: isolate; display: grid; grid-template-columns: 22px 46px minmax(0, 1fr) 46px; align-items: center; column-gap: clamp(12px, 1.4vw, 20px);
+  width: 100%; padding: clamp(15px, 1.6vw, 21px) clamp(10px, 1.4vw, 18px); border-top: 1.5px solid var(--line); text-align: left; color: var(--ink); transition: color .3s; -webkit-tap-highlight-color: transparent; }
+.qz-a-fill { position: absolute; z-index: -1; left: 0; right: 0; top: -1.5px; height: calc(100% + 1.5px + 26px); background: color-mix(in srgb, var(--c) 13%, var(--cream));
+  -webkit-mask: var(--melt, var(--qz-drip)) 0 0 / 100% 100% no-repeat; mask: var(--melt, var(--qz-drip)) 0 0 / 100% 100% no-repeat;
+  transform: scaleY(0); transform-origin: 50% 0; transition: transform .65s var(--pop), background .3s; pointer-events: none; }
+.qz-a-key { font: 800 11px/1 var(--ui); letter-spacing: .1em; color: var(--red); transition: color .3s; }
+.qz-a-ic { width: 46px; height: 46px; display: grid; place-items: center; transition: rotate .5s var(--pop), scale .5s var(--pop); }
+.qz-a-ic .mi, .qz-ico { width: 40px; height: 40px; overflow: visible; }
+.qz-ico .f { fill: var(--mi-a, var(--red)); transition: transform .4s var(--pop); }
+.qz-ico .l { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qz-a-t b { display: block; font: 900 clamp(21px, 2.2vw, 32px)/1 var(--display); letter-spacing: -.005em; text-transform: uppercase; transition: translate .5s var(--pop); }
+.qz-a-t small { display: block; margin-top: 6px; font: 500 13.5px/1.4 var(--ui); color: var(--ink-2); transition: color .3s; }
+.qz-a-end { position: relative; justify-self: end; width: 46px; height: 46px; display: grid; place-items: center; }
+.qz-a-arrow { display: grid; place-items: center; color: var(--c); opacity: 0; translate: -10px 0; transition: opacity .3s, translate .45s var(--pop); }
+.qz-a-arrow .ui { width: 22px; height: 22px; }
+.qz-a-tick { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: var(--cream); color: var(--c); scale: 0; rotate: -50deg; transition: scale .5s var(--pop), rotate .5s var(--pop); }
+.qz-a-tick .ui { width: 21px; height: 21px; stroke-width: 3; }
+.qz-a:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+@media (hover: hover) {
+  .qz-a:hover .qz-a-fill { transform: scaleY(1); }
+  .qz-a:hover .qz-a-t b { translate: 8px 0; }
+  .qz-a:hover .qz-a-ic { rotate: -8deg; scale: 1.08; }
+  .qz-a:hover .qz-ico .f { transform: translate(3.5px, 3px); }
+  .qz-a:hover .mi { --mi-x: 3.5px; --mi-y: 3px; }
+  .qz-a:hover .qz-a-arrow { opacity: 1; translate: 0 0; }
+}
+.qz-a[aria-checked="true"], .qz-a[aria-checked="true"] .mi { color: var(--cream); --mi-a: var(--cd); --mi-bg: var(--c); }
+/* the colour runs down over the rule under it, so that rule steps aside while it's there */
+.qz-a { transition: color .3s, border-top-color .25s; }
+.qz-answers { transition: border-bottom-color .25s; }
+@media (hover: hover) {
+  .qz-a:hover + .qz-a { border-top-color: transparent; }
+  .qz-answers:has(> .qz-a:last-child:hover) { border-bottom-color: transparent; }
+}
+.qz-a[aria-checked="true"] + .qz-a { border-top-color: transparent; }
+.qz-answers:has(> .qz-a:last-child[aria-checked="true"]) { border-bottom-color: transparent; }
+.qz-a[aria-checked="true"] .qz-a-fill { transform: scaleY(1); background: var(--c); }
+.qz-a[aria-checked="true"] :is(.qz-a-key, .qz-a-t small) { color: var(--on-color); }
+.qz-a[aria-checked="true"] .qz-a-arrow { opacity: 0; }
+.qz-a[aria-checked="true"] .qz-a-tick { scale: 1; rotate: 8deg; }
+.qz-answers.is-leaving .qz-a:not([aria-checked="true"]) { opacity: 0; translate: -18px 0; transition: opacity .3s, translate .45s var(--out), color .3s; }
+.qz-ask.is-on :is(.qz-qno, .qz-q, .qz-hint) { animation: qz-rise .7s var(--out) both; }
+.qz-ask.is-on .qz-q { animation-delay: .05s; }
+.qz-ask.is-on .qz-hint { animation-delay: .1s; }
+.qz-ask.is-on .qz-a { animation: qz-row .6s var(--out) both; animation-delay: calc(.16s + var(--k) * 70ms); }
+@keyframes qz-row { from { opacity: 0; translate: 0 22px; } }
+.qz-oven-foot .qz-note { display: none; font: 800 10px/1.4 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
+@media (max-width: 959px) {
+  .qz-oven { grid-template-columns: 116px minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 18px; }
+  .qz-dial { max-width: 116px; }
+  .qz-read small { display: none; }
+  .qz-oven-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .qz-oven-foot .qz-note { display: block; }
+}
+@media (max-width: 759px) {
+  .qz-a { grid-template-columns: 40px minmax(0, 1fr) 40px; column-gap: 12px; padding: 14px 6px; }
+  .qz-a-key { display: none; }
+  .qz-a-ic { width: 40px; height: 40px; }
+  .qz-a-ic .mi, .qz-ico { width: 34px; height: 34px; }
+  .qz-a-t b { font-size: 20px; }
+  .qz-a-t small { font-size: 13px; }
+  .qz-a-end { width: 38px; height: 38px; }
+  .qz-a-tick .ui { width: 18px; height: 18px; }
+}
+
+/* ── act three: the DING ── */
+.qz-result { position: relative; }
+.qz-ding { position: fixed; left: 50%; top: 50%; z-index: 20; width: min(64vw, 360px); aspect-ratio: 1; margin: calc(min(64vw, 360px) / -2) 0 0 calc(min(64vw, 360px) / -2);
+  display: grid; place-items: center; pointer-events: none; opacity: 0; }
+.qz-ding svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--c); stroke: var(--c); stroke-width: 4; stroke-linejoin: round; }
+.qz-ding b { position: relative; rotate: -8deg; font: 900 clamp(52px, 9vw, 100px)/1 var(--display); color: var(--cream); }
+.qz-result.is-on .qz-ding { animation: qz-ding 1.25s var(--out) both; }
+@keyframes qz-ding { 0% { opacity: 0; transform: scale(.2) rotate(-40deg); } 24% { opacity: 1; transform: scale(1.08) rotate(5deg); } 38% { transform: scale(.97) rotate(0deg); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+.qz-res-wrap { position: relative; }
+.qz-res { position: relative; padding: calc(122px + 1.4vw) 0 clamp(60px, 6vw, 100px); color: var(--cream);
+  background: radial-gradient(56% 46% at 50% 30%, rgba(255, 236, 220, .22), transparent 72%), var(--c); }
+.qz-res .edge { top: calc(100% - 1px); height: 90px; }
+/* the colour pours down the page; this band is its dripping front */
+.qz-pour { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: clamp(60px, 7vw, 110px); background: var(--c); opacity: 0; pointer-events: none;
+  -webkit-mask: var(--melt, var(--qz-pour)) 0 0 / 100% 100% no-repeat; mask: var(--melt, var(--qz-pour)) 0 0 / 100% 100% no-repeat; }
+.qz-res-top { text-align: center; container-type: inline-size; }
+.qz-res-kicker { display: inline-flex; align-items: center; gap: 10px; font: 800 11px/1 var(--ui); letter-spacing: .24em; text-transform: uppercase; color: var(--on-color); }
+.qz-res-kicker svg { width: 11px; height: 11px; fill: currentColor; }
+.qz-res-name { margin-top: 16px; font: 900 min(calc(120cqw / var(--len)), 14cqw)/.82 var(--display); letter-spacing: -.015em; text-transform: uppercase; }
+.qz-res-name > span { display: block; }
+/* the box lands in front of its name; the seal stamps it */
+.qz-res-stage { position: relative; z-index: 2; width: min(100%, 820px); aspect-ratio: 2.3; margin: max(-5.6vw, -80px) auto 0; }
+.qz-res-box { position: absolute; left: 50%; top: 52%; width: 90%; height: auto; translate: -50% -50%; rotate: -5deg; }
+.qz-res-pile { position: absolute; left: 50%; top: 58%; width: 78%; aspect-ratio: 2.05; translate: -50% -50%; rotate: -4deg; }
+.qz-res-pile img { position: absolute; width: 70%; height: auto; }
+.qz-res-pile img:nth-child(1) { left: 30%; top: 0; rotate: 5deg; }
+.qz-res-pile img:nth-child(2) { left: 0; top: 17%; rotate: -4deg; }
+.qz-res-pile img:nth-child(3) { left: 15%; top: 36%; width: 72%; rotate: -1deg; }
+.qz-res-seal { z-index: 3; right: -4%; top: -1%; width: 16%; rotate: 12deg; }
+.qz-res-stage .card-spark { width: 2.8%; }
+/* why it's you, and the ticket */
+.qz-res-grid { display: grid; gap: clamp(36px, 4vw, 56px); margin-top: clamp(28px, 4vw, 52px); }
+@media (min-width: 960px) { .qz-res-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); column-gap: clamp(48px, 6.4vw, 110px); align-items: start; } }
+.qz-sub { display: inline-flex; align-items: center; gap: 10px; font: 800 11px/1 var(--ui); letter-spacing: .24em; text-transform: uppercase; color: var(--on-color); }
+.qz-sub svg { width: 11px; height: 11px; fill: currentColor; }
+.qz-why ol { list-style: none; margin-top: 18px; border-top: 1.5px solid rgba(255, 241, 231, .26); }
+.qz-why li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(16px, 2vw, 26px); padding: clamp(16px, 2vw, 22px) 0; border-bottom: 1.5px solid rgba(255, 241, 231, .26); }
+.qz-why-no { font: 900 clamp(42px, 4.4vw, 64px)/.8 var(--display); color: var(--c); -webkit-text-stroke: 3px var(--cream); paint-order: stroke fill; }
+.qz-why-said { display: flex; align-items: center; gap: 10px; font: 800 10px/1.4 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--on-color); }
+.qz-why-said svg { flex: none; width: 22px; height: 22px; color: var(--cream); --mi-a: var(--cd); --mi-bg: var(--c); overflow: visible; }
+.qz-why-said .qz-ico .f { fill: var(--cd); }
+.qz-why-t { margin-top: 8px; font: 600 clamp(16px, 1.3vw, 19px)/1.45 var(--ui); }
+.qz-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6); margin-top: clamp(22px, 2.6vw, 32px); }
+.qz-links .ui.again { rotate: 0deg; }
+/* the ticket: printed paper with a perforated top and bottom, torn off along the dashes */
+.qz-ticket { position: relative; padding: 24px clamp(20px, 2.4vw, 30px) 26px; color: var(--ink); background: var(--cream); rotate: -1.2deg; transition: rotate .6s var(--pop);
+  -webkit-mask: radial-gradient(circle at 50% 0, #0000 5px, #000 5.5px) 0 0 / 15px 51% repeat-x, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 15px 51% repeat-x;
+  mask: radial-gradient(circle at 50% 0, #0000 5px, #000 5.5px) 0 0 / 15px 51% repeat-x, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 15px 51% repeat-x; }
+.qz-ticket:hover { rotate: 0deg; }
+.qz-tk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 14px; border-bottom: 1.5px solid var(--line); font: 800 10px/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.qz-tk-head b { color: var(--red); font-weight: 800; }
+.qz-tk-bake { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: center; padding: 20px 0; }
+.qz-timer { width: 96px; aspect-ratio: 1; }
+.qz-timer svg { width: 100%; height: 100%; overflow: visible; }
+.qz-timer .t { stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; opacity: .35; }
+.qz-timer .t.mj { stroke-width: 2; opacity: .8; }
+.qz-timer .rim { fill: none; stroke: var(--ink); stroke-width: 2; }
+.qz-timer .pie { fill: none; stroke: var(--c); stroke-width: 32; stroke-dasharray: var(--pie) 100; transform: rotate(-90deg); transform-origin: 50px 50px; }
+.qz-timer .hub { fill: var(--cream); stroke: var(--ink); stroke-width: 2; }
+.qz-tk-k { font: 800 10px/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--red); }
+.qz-tk-bake b { display: block; margin-top: 7px; font: 900 clamp(24px, 2.3vw, 32px)/.95 var(--display); text-transform: uppercase; }
+.qz-tk-bake p { margin-top: 8px; font: 500 13.5px/1.5 var(--ui); color: var(--ink-2); }
+.qz-tk-tear { position: relative; margin: 2px calc(clamp(20px, 2.4vw, 30px) * -1); border-top: 2px dashed rgba(58, 30, 20, .24); }
+.qz-tk-tear::before, .qz-tk-tear::after { content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--c); }
+.qz-tk-tear::before { left: -10px; } .qz-tk-tear::after { right: -10px; }
+.qz-tk-buy { padding-top: 22px; }
+.qz-tk-save { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 14px; font: 800 10.5px/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+.qz-tk-save s { color: var(--ink-3); letter-spacing: .04em; font-weight: 700; }
+.qz-tk-buy .buy { display: flex; }
+.qz-tk-buy .add--pdp { width: 100%; }
+.qz-tk-buy .buy:hover .add--pdp { background: #0049AA; }
+.qz-tk-buy .buy:hover .add--pdp::before { left: 125%; }
+.qz-tk-buy .buy:hover .add--pdp i .bag { --mi-x: 3.5px; --mi-y: 3px; }
+.qz-tk-buy .buy:hover .add-price { animation: pop-in .45s var(--pop); }
+/* the close second: a stub torn off the same ticket */
+.qz-stub { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 16px; padding: 14px 20px 14px 16px; color: var(--cream); background: var(--cd); rotate: .8deg; transition: rotate .6s var(--pop);
+  -webkit-mask: radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px) 100% 0 / 51% 100% no-repeat; }
+.qz-stub img { width: 84px; height: auto; rotate: -8deg; transition: rotate .5s var(--pop), scale .5s var(--pop); }
+.qz-stub small { display: block; font: 800 9.5px/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--on-color); }
+.qz-stub b { display: block; margin-top: 7px; font: 900 19px/1 var(--display); text-transform: uppercase; }
+.qz-stub span.s { display: block; margin-top: 5px; font: 500 12.5px/1.4 var(--ui); color: var(--on-color); }
+.qz-stub .go { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--cream); color: var(--cd); transition: translate .45s var(--pop); }
+.qz-stub .go .ui { width: 16px; height: 16px; }
+.qz-stub:hover { rotate: 0deg; }
+.qz-stub:hover img { rotate: 4deg; scale: 1.06; }
+.qz-stub:hover .go { translate: 3px 0; }
+.qz-after { margin-top: calc(var(--drip-room) + 8px); padding: 0 var(--gutter) clamp(36px, 4vw, 60px); text-align: center; font: 600 13px/1.5 var(--ui); color: var(--ink-3); }
+.qz-after a { color: var(--red); font-weight: 800; }
+/* the reveal, in order: DING, the pour, the name, the box lands, the seal stamps, the ticket prints */
+.qz-result.is-on .qz-res { animation: qz-pour 1.1s cubic-bezier(.55, 0, .35, 1) .45s both; }
+@keyframes qz-pour { 0% { clip-path: inset(0 0 100% 0); } 85% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 -40% 0); } }
+.qz-result.is-on .qz-pour { animation: qz-pour-front 1.1s cubic-bezier(.55, 0, .35, 1) .45s both; }
+@keyframes qz-pour-front { 0% { top: 0; opacity: 1; } 85% { top: 100%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+.qz-result.is-on .qz-res-top > * { animation: qz-rise .8s var(--out) both; animation-delay: calc(.95s + var(--d, 0) * 110ms); }
+.qz-result.is-on :is(.qz-res-box, .qz-res-pile) { animation: qz-drop 1s var(--pop) 1.2s both; }
+@keyframes qz-drop { 0% { opacity: 0; transform: translateY(-42%) rotate(-7deg); } 55% { opacity: 1; transform: translateY(3%) scale(1.03, .95); } 100% { transform: none; } }
+.qz-result.is-on .qz-res-seal { animation: stamp 1s var(--pop) 1.85s both; }
+.qz-result.is-on .qz-res-grid > * { animation: qz-rise .8s var(--out) both; animation-delay: calc(1.6s + var(--d, 0) * 130ms); }
+.qz-result.is-on .qz-timer .pie { animation: qz-pie 1.3s var(--out) 2.1s both; }
+@keyframes qz-pie { from { stroke-dasharray: 0 100; } }
+.calm .qz-res { clip-path: none; }
+.calm .qz-pour, .calm .qz-ding, .calm .qz-snow { display: none; }
+@media (max-width: 759px) {
+  .qz-h1 { font-size: min(15.5vw, 12svh); }
+  .qz-h1 .ln { display: block; }
+  .qz-line { aspect-ratio: 2.3; margin-top: -3vw; }
+  .qz-c1 { left: -2%; top: 18%; width: 46%; }
+  .qz-c2 { left: 22%; top: 36%; width: 56%; }
+  .qz-c3 { right: -2%; top: 12%; width: 46%; }
+  .qz-start { flex-direction: column; gap: 14px; }
+  .qz-start-note { text-align: center; }
+  .qz-start-note span { margin-inline: auto; }
+  .qz-res-name { font-size: min(calc(130cqw / var(--len)), 19cqw); }
+  .qz-res-stage { margin-top: -5vw; aspect-ratio: 1.9; }
+  .qz-res-seal { width: 22%; top: 2%; right: -2%; }
+  .qz-tk-bake { grid-template-columns: 78px minmax(0, 1fr); gap: 14px; }
+  .qz-timer { width: 78px; }
+  .qz-stub { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; }
+  .qz-stub img { width: 64px; }
+}
+/* a phone: each screen is the height of the screen, with nothing left empty under it. The intro sets its title, the
+   line-up and the seal bigger and spreads them down the screen; a question sets the dial bigger and lets the four
+   answers share the height that's left, so they become big rows to tap */
+@media (max-width: 759px) {
+  .qz-intro.is-on { display: flex; flex-direction: column; min-height: 100svh; padding: 104px 0 max(26px, 3svh); }
+  .qz-intro .qz-in { flex: 1; display: flex; flex-direction: column; width: 100%; }
+  .qz-h1 { font-size: min(17vw, 9.4svh); }
+  /* the line-up takes the room between the title and the seal: big boxes, two behind at the top, one in front at
+     the bottom; on a short phone they pile up a little closer instead of shrinking */
+  .qz-line { flex: 1 1 auto; width: auto; aspect-ratio: auto; height: auto; min-height: 200px; max-height: 300px; margin: auto calc(var(--gutter) * -1); }
+  .qz-c1 { left: -8%; top: 10%; width: 62%; }
+  .qz-c3 { right: -8%; left: auto; top: 7%; width: 62%; }
+  .qz-c2 { left: 0; right: 0; top: auto; bottom: 2%; width: 80%; margin-inline: auto; }
+  .qz-start { margin-top: 0; }
+  .qz-seal { width: clamp(112px, 16svh, 138px); }
+  .qz-ask.is-on { display: flex; flex-direction: column; min-height: 100svh; padding: 104px 0 max(24px, 3svh); }
+  .qz-ask-grid { flex: 1; display: flex; flex-direction: column; width: 100%; }
+  .qz-ask-grid { gap: 18px; }
+  .qz-oven { grid-template-columns: clamp(118px, 17svh, 168px) minmax(0, 1fr); column-gap: 20px; }
+  .qz-dial { max-width: clamp(118px, 17svh, 168px); }
+  .qz-a { padding-block: 12px; }
+  .qz-count { font-size: 11.5px; }
+  .qz-main { flex: 1; display: flex; flex-direction: column; }
+  .qz-answers { flex: 1 1 auto; display: flex; flex-direction: column; max-height: 500px; }
+  .qz-a { flex: 1 1 auto; }
+}
+@media (max-width: 759px) and (max-height: 740px) { .qz-start-note span { display: none; } }
+/* a computer: the question screen is the height of the screen, and the four answers share the room under the
+   question, so every one of them is in view without scrolling, whatever the laptop */
+@media (min-width: 960px) {
+  .qz-ask.is-on { display: flex; flex-direction: column; height: 100svh; min-height: 600px; padding: calc(100px + 1vw) 0 max(20px, 3svh); }
+  .qz-ask-grid { flex: 1; min-height: 0; width: 100%; align-items: stretch; }
+  .qz-oven { align-self: start; }
+  .qz-main { display: flex; flex-direction: column; min-height: 0; }
+  .qz-q { font-size: clamp(34px, min(4.5vw, 7.4svh), 70px); }
+  .qz-hint { margin-top: 10px; }
+  .qz-answers { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: clamp(14px, 2.4svh, 34px); }
+  .qz-a { flex: 1 1 0; min-height: 0; max-height: 140px; padding-block: clamp(8px, 1.4svh, 20px); }
+}
+</style>
+<script data-run="sprite"></script>
+<div id="chrome-top"></div>
+
+<main class="qz" id="quiz">
+  <!-- act one: the freezer -->
+  <section class="qz-screen qz-intro is-on" id="qzIntro" aria-labelledby="qzTitle">
+    <span class="qz-snow" id="qzSnow" aria-hidden="true"></span>
+    <div class="qz-in">
+      <p class="eyebrow qz-up" style="--d:0"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Find your melt</p>
+      <h1 class="qz-h1 qz-up" id="qzTitle" style="--d:1"><span class="ln">Which</span> <span class="ln">melt</span> <span class="ln ln--red">are you<span class="qz-qm">?</span></span></h1>
+      <div class="qz-line" aria-hidden="true">
+        <span class="card-spark" style="left:2%;top:4%"></span><span class="card-spark" style="left:96%;top:0;animation-delay:-1.3s"></span><span class="card-spark" style="left:27%;top:92%;animation-delay:-2.2s"></span>
+        <img class="qz-c qz-c1" src="assets/box-toffee-sm.webp" width="720" height="292" alt="">
+        <img class="qz-c qz-c3" src="assets/box-kinder-sm.webp" width="720" height="302" alt="">
+        <img class="qz-c qz-c2" src="assets/box-nutella-sm.webp" width="720" height="285" alt="">
+      </div>
+      <div class="qz-start qz-up" style="--d:4">
+        <button class="qz-seal" id="qzStart" type="button" aria-label="Start the quiz"><span class="badge"><b><small>Press to</small><span>Start</span><small>the bake</small></b></span></button>
+        <p class="qz-start-note">Five questions · about a minute<span>Your flavor, your bake time and how many trays, straight out of the oven.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- act two: the bake -->
+  <section class="qz-screen qz-ask" id="qzAsk" aria-labelledby="qzQ">
+    <div class="qz-in qz-ask-grid">
+      <aside class="qz-oven">
+        <div class="qz-dial" id="qzDial" aria-hidden="true">
+          <div class="qz-read"><b id="qzDeg">−18°</b><small id="qzNote">Straight from the freezer</small></div>
+        </div>
+        <div class="qz-oven-foot">
+          <p class="qz-count" id="qzCount" aria-live="polite">Question 1 of 5</p>
+          <span class="qz-note" id="qzNote2" aria-hidden="true">Straight from the freezer</span>
+          <button class="qz-back" id="qzBack" type="button"><svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg>Back</button>
+        </div>
+      </aside>
+      <div class="qz-main">
+        <p class="qz-qno" id="qzNo" aria-hidden="true">Q.01</p>
+        <h2 class="qz-q" id="qzQ"></h2>
+        <p class="qz-hint" id="qzHint"></p>
+        <div class="qz-answers" id="qzAnswers" role="radiogroup" aria-labelledby="qzQ"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- act three: the DING -->
+  <section class="qz-screen qz-result" id="qzResult" aria-live="polite" aria-labelledby="qzName"></section>
+</main>
+
+<div id="chrome-foot"></div>
+<script data-run="melt"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, $$, F, esc, egp, ui, mi, productHref, addToCart, CALM, seals, byKey, Sections, dripMask } = MELT;
+  const K = ['nutella', 'kinder', 'toffee', 'bundle'];
+  const fl = k => F[byKey(k)];
+  const root = document.documentElement.style;
+  // the drips: under an answer you pick, and on the front of the colour as it pours over the page
+  root.setProperty('--qz-drip', dripMask(41, 158, 10, 30, 1.6));
+  root.setProperty('--qz-pour', dripMask(67, 34, 40, 150, 1.4));
+
+  // a few drawings in the house icon style (a cream-and-ink line over a red shape printed slightly off register)
+  const ic = (fill, line) => `<svg class="qz-ico" viewBox="0 0 32 32" aria-hidden="true"><path class="f" transform="translate(2 2)" d="${fill}"/><path class="l" d="${line || fill}"/></svg>`;
+  const DRAW = {
+    choc: ic('M9 5h14v22H9z', 'M9 5h14v22H9z M9 12.3h14 M9 19.6h14 M16 5v22'),
+    salt: ic('M10 13h12v13a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z', 'M10 13h12v13a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z M11 13l1.5-6h7l1.5 6 M14.2 9.6h.1 M17.8 9.6h.1 M16 7.9h.1'),
+    nut: ic('M16 8c6 0 9 5 9 10a9 8 0 0 1-18 0c0-5 3-10 9-10z', 'M16 8c6 0 9 5 9 10a9 8 0 0 1-18 0c0-5 3-10 9-10z M10.5 12.5c1.8-1.2 3.6-1.8 5.5-1.8s3.7.6 5.5 1.8 M16 4.5V8'),
+    wafer: ic('M5 10h22v12H5z', 'M5 10h22v12H5z M5 14h22 M5 18h22 M10.5 10v12 M16 10v12 M21.5 10v12'),
+    pretzel: ic('M16 26c-5-3-10-7.5-10-12.5a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 5-5 9.5-10 12.5z', 'M16 26c-5-3-10-7.5-10-12.5a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 5-5 9.5-10 12.5z M10.5 22l11-9.5 M21.5 22l-11-9.5'),
+    soft: ic('M9 24a5 5 0 0 1-.4-10A7.5 7.5 0 0 1 23 12.6 5.7 5.7 0 0 1 23 24z'),
+    tv: ic('M5 9h22v15H5z', 'M5 9h22v15H5z M12 4l4 5 4-5 M10 28h12'),
+    two: ic('M11 26s-7-4.3-7-9.4a4 4 0 0 1 7-2.6 4 4 0 0 1 7 2.6c0 5.1-7 9.4-7 9.4z', 'M11 26s-7-4.3-7-9.4a4 4 0 0 1 7-2.6 4 4 0 0 1 7 2.6c0 5.1-7 9.4-7 9.4z M21 21.5s5-3 5-6.7a2.9 2.9 0 0 0-5-1.9'),
+    spark: ic('M16 4l2.6 9.4L28 16l-9.4 2.6L16 28l-2.6-9.4L4 16l9.4-2.6z'),
+  };
+  const icon = id => DRAW[id] || mi(id);
+
+  /* five questions. Each answer leans toward flavours (p), and some say why (why), so the result can explain itself.
+     The second question also sets the bake time. Ties go nutella, kinder, toffee, bundle. */
+  const Q = [
+    { q: 'It’s 11:47 pm. What are you craving?', hint: 'Go with your gut. Your sweet tooth knows.', a: [
+      { t: 'Classic and chocolatey', s: 'Nothing fancy, just the good stuff.', i: 'choc', p: { nutella: 3 }, why: 'You went classic, and a gooey Nutella® center is as classic as it gets.' },
+      { t: 'Creamy and milky', s: 'Soft, smooth, a little nostalgic.', i: 'mi-drop', p: { kinder: 3 }, why: 'You’re after creamy, and the Kinder Bueno® filling is exactly that.' },
+      { t: 'Sweet with a salty kick', s: 'The best bites have a bit of both.', i: 'salt', p: { toffee: 3 }, why: 'Sweet with a salty kick: toffee and pretzel, in every bite.' },
+      { t: 'A bit of everything', s: 'Why pick just one?', i: 'mi-box', p: { bundle: 3 }, why: 'A bit of everything means all three flavors, one box of each.' } ] },
+    { q: 'How gooey do you like the middle?', hint: 'This one sets your bake time.', a: [
+      { t: 'Molten', s: 'It should pour off the spoon.', i: 'mi-drop', p: { nutella: 1, kinder: 1 }, min: '11', note: 'Eleven minutes keeps the middle at its most molten.' },
+      { t: 'Gooey, but holding', s: 'Soft in the middle, golden at the edge.', i: 'mi-cookie', p: { kinder: 1, bundle: 1 }, min: '12–13', note: 'Twelve or thirteen minutes: a gooey middle and a golden edge.' },
+      { t: 'Set, with a crisp edge', s: 'A little bite to it.', i: 'mi-tray', p: { toffee: 1 }, min: '14', note: 'The full fourteen minutes gives a firmer, crisper edge.' },
+      { t: 'Surprise me', s: 'Somewhere in between.', i: 'spark', p: { bundle: 1 }, min: '12', note: 'Start at twelve minutes, then find your favorite.' } ] },
+    { q: 'Who’s it for?', hint: 'Every box holds three trays of 140 g.', a: [
+      { t: 'Just me', s: 'No sharing. No questions.', i: 'mi-heart', p: { nutella: 1 } },
+      { t: 'Me and one more', s: 'Two spoons, one tray.', i: 'two', p: { kinder: 1, toffee: 1 } },
+      { t: 'Friends or family', s: 'The more the merrier.', i: 'mi-gift', p: { bundle: 3 }, why: 'Baking for a crowd? Nine trays go a long way.' },
+      { t: 'Guests to impress', s: 'Dessert, sorted.', i: 'mi-chef', p: { bundle: 2, nutella: 1 }, why: 'For guests, the bundle puts all three flavors on the table.' } ] },
+    { q: 'Pick a crunch.', hint: 'Something in every bite.', a: [
+      { t: 'Hazelnut', s: 'Toasty and nutty.', i: 'nut', p: { nutella: 2 }, why: 'Hazelnut is your thing, and it’s right there in the Nutella®.' },
+      { t: 'Wafer', s: 'Light and crisp.', i: 'wafer', p: { kinder: 2 }, why: 'You picked wafer, the crunch inside every Kinder Bueno®.' },
+      { t: 'Pretzel', s: 'Salty and snappy.', i: 'pretzel', p: { toffee: 2 }, why: 'You picked pretzel, and there are crunchy pretzel pieces all through the dough.' },
+      { t: 'No crunch, all soft', s: 'Gooey all the way through.', i: 'soft', p: { kinder: 1, nutella: 1 } } ] },
+    { q: 'What’s the plan?', hint: 'Last one.', a: [
+      { t: 'Cozy movie night', s: 'Blanket, screen, spoon.', i: 'tv', p: { nutella: 1, bundle: 1 }, why: 'It’s made for a movie night in.' },
+      { t: 'Sweet-tooth emergency', s: 'Needed it five minutes ago.', i: 'mi-timer', p: { nutella: 2 }, why: 'For a sweet-tooth emergency, the original never misses.' },
+      { t: 'Something new', s: 'Surprise my taste buds.', i: 'spark', p: { toffee: 2 }, why: 'You want something new, and sweet and salty is a fresh take.' },
+      { t: 'A celebration', s: 'There’s a reason to share.', i: 'mi-gift', p: { bundle: 2 }, why: 'Celebrating? One of each flavor, EGP 126 less than buying them separately.' } ] },
+  ];
+  // the flavour an answer leans toward most; its line pours in that colour
+  const lean = a => fl(Object.keys(a.p).sort((x, y) => a.p[y] - a.p[x] || K.indexOf(x) - K.indexOf(y))[0]);
+
+  const screens = { intro: $('#qzIntro'), ask: $('#qzAsk'), result: $('#qzResult') };
+  const answers = $('#qzAnswers'), dial = $('#qzDial');
+  const picks = [];
+  let step = 0, leaving = 0;
+
+  /* snow drifting past the freezer */
+  (() => {
+    let h = '';
+    for (let i = 0; i < 16; i++) {
+      const r = (Math.sin(i * 91.7) + 1) / 2, r2 = (Math.sin(i * 37.3) + 1) / 2;
+      h += `<i style="left:${(i * 6.3 + r * 4).toFixed(1)}%;--s:${(6 + r2 * 9).toFixed(1)}px;--t:${(9 + r * 7).toFixed(1)}s;--dl:${(-r2 * 14).toFixed(1)}s;--dx:${((r - .5) * 120).toFixed(0)}px"></i>`;
+    }
+    $('#qzSnow').innerHTML = h;
+  })();
+
+  /* the oven dial */
+  dial.insertAdjacentHTML('afterbegin', (() => {
+    const pt = (deg, r) => { const a = deg * Math.PI / 180; return [100 + r * Math.sin(a), 100 - r * Math.cos(a)]; };
+    const n = v => v.toFixed(2);
+    let ticks = '';
+    for (let i = 0; i <= 27; i++) {
+      const d = -135 + 270 * i / 27, mj = i % 3 === 0, [x1, y1] = pt(d, mj ? 84 : 88), [x2, y2] = pt(d, 94);
+      ticks += `<line class="tk${mj ? ' mj' : ''}" x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}"/>`;
+    }
+    const [sx, sy] = pt(-135, 72), [ex, ey] = pt(135, 72), arc = `M${n(sx)} ${n(sy)}A72 72 0 1 1 ${n(ex)} ${n(ey)}`;
+    return `<svg viewBox="0 0 200 200"><defs><linearGradient id="qzHeat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8DBDF2"/><stop offset=".34" stop-color="#0057C8"/><stop offset=".72" stop-color="#D71920"/><stop offset="1" stop-color="#FF7A2A"/></linearGradient></defs>
+      ${ticks}<circle class="face" cx="100" cy="100" r="60"/><path class="track" d="${arc}"/><path class="heat" pathLength="100" d="${arc}"/>
+      <g class="mark"><circle cx="100" cy="28" r="9"/></g>
+      <text class="lbl" x="${n(sx - 4)}" y="${n(sy + 24)}" text-anchor="middle">−18°</text><text class="lbl" x="${n(ex + 4)}" y="${n(ey + 24)}" text-anchor="middle">180°</text></svg>`;
+  })());
+  // the temperature climbs with the answers; the numbers count up to it. The knob and the hot part of the arc move
+  // together, from one value: the knob turns about the dial's own centre, so it never leaves the track
+  let degNow = -18, degTimer = 0, pNow = 0, pRun = 0;
+  const fmt = d => `${d < 0 ? '−' : ''}${Math.abs(d)}°`;
+  const mark = $('.mark', dial), heat = $('.heat', dial);
+  const needle = v => {
+    mark.setAttribute('transform', `rotate(${(-135 + 270 * v).toFixed(2)} 100 100)`);
+    heat.style.strokeDasharray = `${(v * 100).toFixed(2)} 100`;
+    pNow = v;
+  };
+  needle(0);
+  function temp(p, note) {
+    const to = Math.round(-18 + 198 * p), from = degNow, el = $('#qzDeg'), p0 = pNow, run = ++pRun;
+    degNow = to; clearTimeout(degTimer);
+    $('#qzNote').textContent = note; $('#qzNote2').textContent = note;
+    dial.classList.toggle('is-hot', p >= 1);
+    if (CALM || (from === to && p0 === p)) { el.textContent = fmt(to); needle(p); return; }
+    const t0 = performance.now();
+    const tick = now => {
+      if (run !== pRun) return;
+      const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      needle(p0 + (p - p0) * e);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    degTimer = setTimeout(() => { if (run === pRun) { el.textContent = fmt(to); needle(p); } }, 1000);
+  }
+  const NOTES = ['Straight from the freezer', 'Warming up', 'Warming up', 'Getting gooey', 'Almost there'];
+
+  function show(name) {
+    Object.entries(screens).forEach(([k, el]) => el.classList.toggle('is-on', k === name));
+    scrollTo({ top: 0, behavior: CALM || name === 'result' ? 'auto' : 'smooth' });
+    MELT.Nav.update();
+  }
+
+  function ask(n) {
+    step = n; clearTimeout(leaving);
+    const q = Q[n], cur = picks[n];
+    $('#qzCount').textContent = `Question ${n + 1} of ${Q.length}`;
+    $('#qzNo').textContent = `Q.${String(n + 1).padStart(2, '0')}`;
+    $('#qzQ').textContent = q.q; $('#qzHint').textContent = q.hint;
+    answers.classList.remove('is-leaving');
+    answers.innerHTML = q.a.map((a, k) => {
+      const g = lean(a);
+      return `<button class="qz-a" type="button" role="radio" aria-checked="${cur === k}" tabindex="${(cur ?? 0) === k ? 0 : -1}" data-k="${k}" style="--k:${k};--c:${g.band};--cd:${g.deep}">`
+        + `<span class="qz-a-fill" aria-hidden="true"></span><span class="qz-a-key" aria-hidden="true">${'ABCD'[k]}</span><span class="qz-a-ic">${icon(a.i)}</span>`
+        + `<span class="qz-a-t"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span>`
+        + `<span class="qz-a-end" aria-hidden="true"><span class="qz-a-arrow">${ui('ui-arrow')}</span><span class="qz-a-tick">${ui('ui-check')}</span></span></button>`;
+    }).join('');
+    temp(n / Q.length, NOTES[n]);
+    // restart the entrance
+    screens.ask.classList.remove('is-on'); void screens.ask.offsetWidth; show('ask');
+  }
+  function choose(k) {
+    picks[step] = k;
+    $$('.qz-a', answers).forEach(b => { const on = +b.dataset.k === k; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    answers.classList.add('is-leaving');
+    clearTimeout(leaving);
+    const last = step + 1 >= Q.length;
+    // the last answer turns the dial all the way: 180°, ding
+    if (last) temp(1, 'Ding!');
+    leaving = setTimeout(() => (last ? result() : ask(step + 1)), CALM ? 150 : last ? 1150 : 620);
+  }
+  answers.addEventListener('click', e => { const b = e.target.closest('.qz-a'); if (b) choose(+b.dataset.k); });
+  // arrows move between the answers, like any radio group
+  answers.addEventListener('keydown', e => {
+    const all = $$('.qz-a', answers), i = all.indexOf(document.activeElement);
+    if (i < 0) return;
+    const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const next = all[(i + dir + all.length) % all.length];
+    all.forEach(b => { b.tabIndex = b === next ? 0 : -1; }); next.focus();
+  });
+  const begin = () => { picks.length = 0; ask(0); setTimeout(() => { const first = $('.qz-a', answers); if (first) first.focus({ preventScroll: true }); }, 60); };
+  $('#qzStart').addEventListener('click', begin);
+  $('#qzBack').addEventListener('click', () => (step > 0 ? ask(step - 1) : (show('intro'), temp(0, NOTES[0]))));
+
+  // a starburst for the DING
+  const BURST = (() => { let d = ''; const n = 18; for (let i = 0; i < n * 2; i++) { const r = i % 2 ? 38 : 50, a = Math.PI * i / n; d += (i ? 'L' : 'M') + (50 + r * Math.sin(a)).toFixed(1) + ' ' + (50 - r * Math.cos(a)).toFixed(1); } return d + 'Z'; })();
+  // the kitchen timer on the ticket: a slice of the hour in the flavour's colour
+  function timerSVG(mins) {
+    let t = '';
+    for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, mj = i % 5 === 0, r1 = mj ? 38 : 41; t += `<line class="t${mj ? ' mj' : ''}" x1="${(50 + r1 * Math.sin(a)).toFixed(2)}" y1="${(50 - r1 * Math.cos(a)).toFixed(2)}" x2="${(50 + 45 * Math.sin(a)).toFixed(2)}" y2="${(50 - 45 * Math.cos(a)).toFixed(2)}"/>`; }
+    return `<svg viewBox="0 0 100 100" aria-hidden="true" style="--pie:${(mins / 60 * 100).toFixed(1)}"><circle class="pie" cx="50" cy="50" r="16" pathLength="100"/>${t}<circle class="rim" cx="50" cy="50" r="48"/><circle class="hub" cx="50" cy="50" r="5"/></svg>`;
+  }
+
+  function result() {
+    const score = { nutella: 0, kinder: 0, toffee: 0, bundle: 0 };
+    picks.forEach((k, n) => Object.entries(Q[n].a[k].p).forEach(([key, v]) => { score[key] += v; }));
+    const order = [...K].sort((a, b) => score[b] - score[a] || K.indexOf(a) - K.indexOf(b));
+    const f = fl(order[0]), g = fl(order[1]), isBundle = f.key === 'bundle';
+    // the reasons: the answers that leaned this way most, with what you said
+    const chosen = picks.map((k, n) => Q[n].a[k]);
+    const why = chosen.map((a, n) => ({ a, n })).filter(x => x.a.why && (x.a.p[f.key] || 0) > 0)
+      .sort((x, y) => y.a.p[f.key] - x.a.p[f.key] || x.n - y.n).slice(0, 3).map(x => ({ said: x.a.t, i: x.a.i, text: x.a.why }));
+    if (why.length < 2) why.push({ said: null, i: 'mi-cookie', text: f.desc });
+    const bake = chosen[1] || Q[1].a[1];
+    const mins = bake.min.split('–').map(Number), avg = mins.reduce((s, v) => s + v, 0) / mins.length;
+    // the name, on one line or two
+    const cut = f.name.includes(' & ') ? f.name.indexOf(' & ') + 2 : f.name.lastIndexOf(' ');
+    const lines = f.name.length > 11 && cut > 0 ? [f.name.slice(0, cut), f.name.slice(cut + 1)] : [f.name];
+    const len = Math.max(...lines.map(l => l.length));
+    const sizes = '(max-width: 960px) 90vw, 760px';
+    const art = isBundle
+      ? `<span class="qz-res-pile">${['toffee', 'kinder', 'nutella'].map(k => `<img src="assets/box-${k}-sm.webp" srcset="assets/box-${k}-sm.webp 720w, assets/box-${k}.webp 1400w" sizes="${sizes}" alt="">`).join('')}</span>`
+      : `<img class="qz-res-box" id="qzBox" src="assets/box-${f.key}-sm.webp" srcset="assets/box-${f.key}-sm.webp 720w, assets/box-${f.key}.webp 1400w" sizes="${sizes}" alt="The ${esc(f.name)} box">`;
+    const runner = g.key === 'bundle' ? 'assets/tray-bundle-lg.webp' : g.tray;
+    screens.result.style.setProperty('--c', f.band); screens.result.style.setProperty('--cd', f.deep);
+    screens.result.innerHTML = `
+      <div class="qz-ding" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="${BURST}"/></svg><b>Ding!</b></div>
+      <div class="qz-res-wrap">
+        <div class="qz-res" data-tone="color">
+          <div class="qz-in">
+            <div class="qz-res-top">
+              <p class="qz-res-kicker" style="--d:0"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg>Out of the oven, your melt is<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg></p>
+              <h2 class="qz-res-name" id="qzName" style="--d:1;--len:${len}">${lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>
+            </div>
+            <div class="qz-res-stage" aria-hidden="${isBundle}">
+              <span class="card-spark" style="left:3%;top:10%"></span><span class="card-spark" style="left:93%;top:76%;animation-delay:-1.6s"></span><span class="card-spark" style="left:12%;top:86%;animation-delay:-2.4s"></span>
+              ${art}
+              <span class="badge qz-res-seal"><b><small>Your melt</small><span>✦</span><small>✦ Melt ✦</small></b></span>
+            </div>
+            <div class="qz-res-grid">
+              <div class="qz-why" style="--d:0">
+                <p class="qz-sub"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg>Why it’s you</p>
+                <ol>${why.map((w, k) => `<li><span class="qz-why-no" aria-hidden="true">${String(k + 1).padStart(2, '0')}</span><div><p class="qz-why-said">${icon(w.i)}${w.said ? `You said “${esc(w.said)}”` : 'And inside'}</p><p class="qz-why-t">${esc(w.text)}</p></div></li>`).join('')}</ol>
+                <p class="qz-links"><a class="more more--cream" href="${productHref(f)}">See ${esc(f.name)}${ui('ui-arrow')}</a><button class="more more--cream" id="qzAgain" type="button">Take it again${ui('ui-arrow')}</button></p>
+              </div>
+              <div style="--d:1">
+                <div class="qz-ticket">
+                  <p class="qz-tk-head"><span>MELT ✦ Bake ticket</span><b>${esc(f.tag)}</b></p>
+                  <div class="qz-tk-bake">
+                    <div class="qz-timer">${timerSVG(avg)}</div>
+                    <div><p class="qz-tk-k">Your bake</p><b>${esc(bake.min)} min · 180°C</b><p>From frozen, in its own tray, in the oven or an air fryer. ${esc(bake.note)}</p></div>
+                  </div>
+                  <div class="qz-tk-tear" aria-hidden="true"></div>
+                  <div class="qz-tk-buy">
+                    ${f.was ? `<p class="qz-tk-save"><s>${egp(f.was)}</s><span>You save ${egp(f.was - f.price)}</span></p>` : ''}
+                    <div class="buy"><button class="add add--pdp" id="qzAdd" type="button" aria-label="Add ${esc(f.name)} to cart, ${egp(f.price)}"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add to cart</span><span>Added</span></span><span class="add-price">${egp(f.price)}</span></button></div>
+                  </div>
+                </div>
+                <a class="qz-stub" href="${productHref(g)}"><img src="${runner}" alt="" loading="lazy"><span><small>Close second</small><b>${esc(g.name)}</b><span class="s">${esc(g.short)}</span></span><span class="go" aria-hidden="true">${ui('ui-arrow')}</span></a>
+              </div>
+            </div>
+          </div>
+          <svg class="edge" data-drip="${23 + byKey(f.key)}" data-len="70" aria-hidden="true"></svg>
+        </div>
+        <span class="qz-pour" aria-hidden="true"></span>
+      </div>
+      <p class="qz-after">Not quite you? <a href="#/shop">See every flavor</a></p>`;
+    seals(screens.result);
+    show('result');
+    Sections.layout(); Sections.reveal(screens.result);
+    $('#qzAdd').addEventListener('click', e => {
+      const src = $('#qzBox') || $('.qz-res-pile img:last-child');
+      addToCart(e, byKey(f.key), src, $('#qzAdd'), $('.qz-res-seal'));
+    });
+    $('#qzAgain').addEventListener('click', begin);
+  }
+
+  temp(0, NOTES[0]);
+})();
+</script>
+</template>
+
+<!-- ========================= PAGE: Not fully baked (any address that is not a page) ========================= -->
+<template id="page-lost" data-page="lost" data-title="Not fully baked · MELT" data-desc="" data-theme="#0057C8" data-robots="noindex">
+<style>
+  /* a page that isn't there: still frozen */
+  .lost { --c: var(--blue); --cd: var(--blue-deep); position: relative; min-height: 100svh; display: grid; place-items: center; padding: 140px var(--gutter) var(--drip-room); color: var(--cream); text-align: center;
+    background: radial-gradient(80% 70% at 50% 40%, #2F74DA, #0A4FB8 55%, #063B8C); overflow: hidden; }
+  .lost .edge { top: calc(100% - 1px); }
+  .lost-num { font: 900 clamp(120px, 26vw, 320px)/.8 var(--display); color: rgba(255, 241, 231, .16); letter-spacing: -.02em; }
+  .lost-box { width: min(60vw, 360px); margin: -12% auto 0; rotate: -6deg; filter: saturate(.8) brightness(1.05); animation: bob 4s ease-in-out infinite; }
+  .lost h1 { margin-top: var(--s6); font: 900 var(--fs-h1)/.92 var(--display); text-transform: uppercase; }
+  .lost p { margin: var(--s4) auto 0; max-width: 40ch; font: 500 var(--fs-lead)/1.6 var(--ui); color: var(--on-color); }
+  .lost-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s4) var(--s6); align-items: center; margin-top: var(--s6); }
+  .lost .ms-frost { position: absolute; inset: 0; pointer-events: none; }
+</style>
+<script data-run="sprite"></script>
+<div id="chrome-top"></div>
+<main>
+  <section class="lost" data-tone="color" aria-labelledby="lostTitle">
+    <span class="ms-frost" aria-hidden="true"></span>
+    <div>
+      <p class="lost-num" aria-hidden="true">404</p>
+      <img class="lost-box" src="assets/box-nutella-sm.webp" alt="">
+      <h1 id="lostTitle">This page isn't<br>fully baked<span class="dot"></span></h1>
+      <p>It's still in the freezer. Give it 11–14 minutes, or head somewhere that's ready now.</p>
+      <div class="lost-row">
+        <a class="btn btn--cream" href="#/shop">Shop the flavors<i><svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></i></a>
+        <a class="more more--cream" href="#/">Back to home<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+      </div>
+    </div>
+    <svg class="edge" data-drip="404" data-len="70" aria-hidden="true"></svg>
+  </section>
+</main>
+<div id="chrome-foot"></div>
+<script data-run="melt"></script>
+</template>
+</head>
+<body>
+<noscript><p style="padding:40px 24px;font:600 16px/1.5 Montserrat,system-ui,sans-serif;color:#3A1E14">MELT needs JavaScript switched on to open its pages.</p></noscript>
+<script>
+/* ───────── The one-page site ─────────
+   Every page of MELT lives above in <head>, one <template> each. The address says which one is open: #/ is home,
+   then #/shop, #/product?f=kinder, #/story and #/quiz (anything else is the "not fully baked" page), and a second #
+   names a spot on the page, as in #/#faq or #/product?f=kinder#reviews.
+   Opening a page clears the body, puts that page's template in, and runs its scripts in order, the way loading it as
+   its own file used to: MELT_SPRITE() and MELT_BOOT() (assets/melt-sprite.js and assets/melt.js) where the page had
+   those files, and the page's own scripts. Before that, everything the last page left running is stopped: its
+   timers and animation frames, its observers, and the listeners it put on the window, the document, <html>, <body>
+   or anything else that outlives a page, so nothing doubles up from page to page. Back and Forward land where you
+   were on that page. */
+(() => {
+  'use strict';
+  const ROUTES = { '': 'home', index: 'home', home: 'home', shop: 'shop', product: 'product', story: 'story', quiz: 'quiz' };
+  const html = document.documentElement, body = document.body;
+  const meta = name => document.querySelector(`meta[name="${name}"]`);
+
+  /* ── what a page leaves running, kept so it can all be stopped when you leave ── */
+  const timers = new Set(), frames = new Set(), observers = [], listeners = [];
+  const st = setTimeout, si = setInterval, ct = clearTimeout, raf = requestAnimationFrame, caf = cancelAnimationFrame;
+  window.setTimeout = (fn, ...a) => { const id = st.call(window, typeof fn === 'function' ? (...x) => { timers.delete(id); fn(...x); } : fn, ...a); timers.add(id); return id; };
+  window.setInterval = (...a) => { const id = si.call(window, ...a); timers.add(id); return id; };
+  window.clearTimeout = window.clearInterval = id => { timers.delete(id); ct.call(window, id); };
+  window.requestAnimationFrame = fn => { const id = raf.call(window, t => { frames.delete(id); fn(t); }); frames.add(id); return id; };
+  window.cancelAnimationFrame = id => { frames.delete(id); caf.call(window, id); };
+  ['IntersectionObserver', 'ResizeObserver', 'MutationObserver'].forEach(name => {
+    const Base = window[name];
+    if (Base) window[name] = class extends Base { constructor(...a) { super(...a); observers.push(this); } };
+  });
+  const ET = EventTarget.prototype, on = ET.addEventListener, off = ET.removeEventListener;
+  const outlives = t => t === window || t === document || t === html || t === body || !(t instanceof Node);
+  ET.addEventListener = function (type, fn, opts) {
+    if (fn && outlives(this)) listeners.push([this, type, fn, opts]);
+    return on.call(this, type, fn, opts);
+  };
+  function stop() {
+    timers.forEach(id => ct.call(window, id)); timers.clear();
+    frames.forEach(id => caf.call(window, id)); frames.clear();
+    observers.splice(0).forEach(o => o.disconnect());
+    listeners.splice(0).forEach(([t, type, fn, opts]) => off.call(t, type, fn, opts));
+  }
+
+  /* ── the address: '#/product?f=kinder#reviews' → { page: 'product', query: 'f=kinder', at: 'reviews' } ── */
+  function parse(hash) {
+    const h = String(hash || '').replace(/^#/, '');
+    if (!h.startsWith('/')) return { page: 'home', query: '', at: h };   // an old-style spot (#faq) is on the home page
+    const m = /^\/([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(h);
+    const name = m[1].replace(/\/$/, '').replace(/\.html$/, '').toLowerCase();
+    return { page: ROUTES[name] || 'lost', query: m[2] || '', at: m[3] || '' };
+  }
+  const toSpot = (id, smooth) => {
+    const el = id && document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
+    return !!el;
+  };
+
+  /* ── opening a page ── */
+  let first = true;
+  function render(r) {
+    const tpl = document.getElementById('page-' + r.page), d = tpl.dataset;
+    stop();
+    // a clean slate, as a fresh load would give
+    html.className = 'js'; html.removeAttribute('style');
+    [...body.attributes].forEach(a => body.removeAttribute(a.name));
+    body.replaceChildren();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.title = d.title;
+    if (d.desc) meta('description').content = d.desc;
+    meta('theme-color').content = d.theme;
+    meta('robots').content = d.robots || 'index, follow';
+    body.dataset.page = d.page;
+    if (d.flavor) body.dataset.flavor = d.flavor;
+    if (d.class) body.className = d.class;
+    window.MELT_ROUTE = { page: r.page, query: r.query, at: r.at, first };
+    first = false;
+    const page = tpl.content.cloneNode(true), scripts = [...page.querySelectorAll('script')];
+    scripts.forEach(s => s.remove());
+    body.append(page);
+    for (const s of scripts) {
+      try {
+        if (s.dataset.run === 'sprite') MELT_SPRITE();
+        else if (s.dataset.run === 'melt') window.MELT = MELT_BOOT();
+        else { const run = document.createElement('script'); run.textContent = s.textContent; body.append(run); }
+      } catch (err) { console.error(err); }
+    }
+  }
+  // how far down each visit was, so Back and Forward land where you left that page
+  const spots = {};
+  let here = null;
+  on.call(window, 'scroll', () => { if (here) spots[here] = scrollY; }, { passive: true });
+  function open(r) {
+    here = null;
+    render(r);
+    if (!history.state || !history.state.melt) history.replaceState({ melt: Math.random().toString(36).slice(2) }, '');
+    here = history.state.melt;
+    const y = spots[here];
+    const go = r.at ? () => toSpot(r.at, false) : y ? () => window.scrollTo({ top: y, left: 0, behavior: 'instant' }) : null;
+    if (go) { go(); raf.call(window, () => raf.call(window, go)); }
+  }
+
+  /* ── moving around: links, Back and Forward ── */
+  on.call(window, 'hashchange', e => {
+    const a = parse(new URL(e.oldURL).hash), b = parse(location.hash);
+    if (a.page === b.page && a.query === b.query) { if (b.at) toSpot(b.at, true); return; }   // only a spot on this page
+    open(b);
+  });
+  // on the window, so it hears a click after the page's own handlers (which may have taken it already)
+  on.call(window, 'click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const href = a.getAttribute('href');
+    if (href.startsWith('#/')) {
+      e.preventDefault();
+      if (href !== location.hash) { location.hash = href; return; }   // the hashchange above opens it
+      const r = parse(href);
+      if (!(r.at && toSpot(r.at, true))) open(r);                     // the page you're on: open it afresh, as a click always did
+    } else if (/^#[\w-]+$/.test(href) && toSpot(href.slice(1), true)) e.preventDefault();   // a spot on this page; the address keeps the page
+  });
+
+  open(parse(location.hash));
+})();
+</script>
+</body>
 </html>
