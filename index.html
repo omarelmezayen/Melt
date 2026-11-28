@@ -12,9 +12,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@144,900,100&family=Montserrat:wght@500..800&display=swap">
 <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
-<link rel="stylesheet" href="assets/melt.css">
-<script src="assets/melt-sprite.js"></script>
-<script src="assets/melt.js"></script>
+<!-- ?v= is the release: change it (here and in SHARED_V in the router) whenever these files change, so a browser or
+     GitHub Pages' cache can never pair this page with an older melt.js -->
+<link rel="stylesheet" href="assets/melt.css?v=20261128">
+<script src="assets/melt-sprite.js?v=20261128"></script>
+<script src="assets/melt.js?v=20261128"></script>
 <!--
   MELT, the whole site in one file. Every page is a <template> below, and the router at the end of <body> opens the
   one the address asks for: #/ (home), #/shop, #/product?f=kinder, #/story, #/quiz. Shared styles and scripts live in
@@ -3943,6 +3945,16 @@
   const ROUTES = { '': 'home', index: 'home', home: 'home', shop: 'shop', product: 'product', story: 'story', quiz: 'quiz' };
   const html = document.documentElement, body = document.body;
   const meta = name => document.querySelector(`meta[name="${name}"]`);
+  const SHARED_V = '20261128';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
+
+  // if something breaks while a page starts, the page shows anyway instead of sitting behind the preloader for good
+  function reveal() {
+    const loader = document.getElementById('loader');
+    if (!loader) return;
+    loader.remove();
+    body.classList.remove('is-loading'); body.classList.add('logo-in', 'is-in', 'nav-in');
+  }
+  const report = err => { console.error(err); reveal(); };
 
   /* ── what a page leaves running, kept so it can all be stopped when you leave ── */
   const timers = new Set(), frames = new Set(), observers = [], listeners = [];
@@ -3968,6 +3980,7 @@
     observers.splice(0).forEach(o => o.disconnect());
     listeners.splice(0).forEach(([t, type, fn, opts]) => off.call(t, type, fn, opts));
   }
+  on.call(window, 'error', reveal);   // an error anywhere while the preloader is up (see reveal above)
 
   /* ── the address: '#/product?f=kinder#reviews' → { page: 'product', query: 'f=kinder', at: 'reviews' } ── */
   function parse(hash) {
@@ -4010,7 +4023,7 @@
         if (s.dataset.run === 'sprite') MELT_SPRITE();
         else if (s.dataset.run === 'melt') window.MELT = MELT_BOOT();
         else { const run = document.createElement('script'); run.textContent = s.textContent; body.append(run); }
-      } catch (err) { console.error(err); }
+      } catch (err) { report(err); }
     }
   }
   // how far down each visit was, so Back and Forward land where you left that page
@@ -4047,7 +4060,42 @@
     } else if (/^#[\w-]+$/.test(href) && toSpot(href.slice(1), true)) e.preventDefault();   // a spot on this page; the address keeps the page
   });
 
-  open(parse(location.hash));
+  /* ── starting up: the shared files have to be this release's, and there ──
+     A browser can hand back an older melt.js than this page was made with (GitHub Pages lets browsers keep files for
+     10 minutes), and a file uploaded to the wrong place doesn't load at all; either way no page could start. So if
+     anything is off, fetch the three files afresh, and if they still aren't there, say which are missing instead of
+     hanging on the preloader. */
+  const have = () => ({
+    'assets/melt.css': !!getComputedStyle(html).getPropertyValue('--red').trim(),
+    'assets/melt-sprite.js': typeof window.MELT_SPRITE === 'function',
+    'assets/melt.js': typeof window.MELT_BOOT === 'function'
+  });
+  const fetchAfresh = path => new Promise(done => {
+    const css = path.endsWith('.css'), el = document.createElement(css ? 'link' : 'script');
+    el.onload = () => done(true); el.onerror = () => done(false);
+    if (css) { el.rel = 'stylesheet'; el.href = `${path}?v=${SHARED_V}&fresh=${Date.now()}`; }
+    else el.src = `${path}?v=${SHARED_V}&fresh=${Date.now()}`;
+    document.head.append(el);
+  });
+  async function start() {
+    let got = have();
+    if (Object.values(got).every(Boolean)) return open(parse(location.hash));
+    await Promise.all(Object.keys(got).filter(p => !got[p]).map(fetchAfresh));
+    got = have();
+    if (Object.values(got).every(Boolean)) return open(parse(location.hash));
+    const missing = Object.keys(got).filter(p => !got[p]);
+    console.error('MELT: these files did not load:', missing.join(', '));
+    document.title = 'MELT · files missing';
+    body.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:32px 24px;background:#FFF1E7;color:#3A1E14;font:500 16px/1.6 Montserrat,system-ui,sans-serif">
+      <div style="max-width:580px">
+        <p style="margin:0;font:800 12px/1 Montserrat,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#D71920">MELT can't open yet</p>
+        <h1 style="margin:14px 0 0;font:900 34px/1.05 Fraunces,Georgia,serif">Some of the site's files didn't load.</h1>
+        <p style="margin:16px 0 0">Missing or out of date: ${missing.map(p => `<code style="font:600 14px/1 ui-monospace,Consolas,monospace;background:#fff;padding:3px 6px;border-radius:6px">${p}</code>`).join(' ')}</p>
+        <p style="margin:12px 0 0">They have to be in a folder called <b>assets</b>, right next to index.html, with their names exactly as they are (capital letters count). Upload the whole assets folder from this release, not only the files inside it. On GitHub Pages, give it a minute after uploading, then reload.</p>
+      </div>
+    </div>`;
+  }
+  start();
 })();
 </script>
 </body>
