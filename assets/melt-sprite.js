@@ -1,5 +1,6 @@
-/* MELT · the shared SVG sprite: logo letters, the wax seal, the icon set. Loaded first thing in <body>,
-   so every <use> on the page resolves before anything paints. */
+/* MELT · the shared SVG sprite: logo letters, the wax seal, the icon set. Loaded once in index.html's <head>; each time
+   a page of the one-page site opens, the router calls MELT_SPRITE() first thing, so every <use> on the page resolves
+   before anything paints. */
 
 /* The brand's wax seal (MELT_Website_Wax_Seal.png), drawn as a vector so it works at every size: an irregular
    eight-lobed drop of wax, a thick glossy rim, a recessed disc with a fine embossed edge, two short arcs either side
@@ -14,7 +15,7 @@ window.MELT_SEAL = (cx, cy, r) => {
   }
   return 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z';
 };
-document.body.insertAdjacentHTML('afterbegin', String.raw`<svg class="sprite" aria-hidden="true" focusable="false">
+window.MELT_SPRITE = () => document.body.insertAdjacentHTML('afterbegin', String.raw`<svg class="sprite" aria-hidden="true" focusable="false">
   <defs>
     <path id="sealOutline" d="${MELT_SEAL(50, 50, 46.5)}"/>
     <radialGradient id="gSealBody" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#EC3D43"/><stop offset=".5" stop-color="#CC151D"/><stop offset="1" stop-color="#930B12"/></radialGradient>

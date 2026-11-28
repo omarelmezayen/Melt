@@ -1,8 +1,10 @@
 /* MELT · the shared runtime for every page.
    Product data, the site chrome (nav, phone menu, cart drawer, footer), search, the cart, product cards,
    and the section behaviours (melting edges, reveals, questions). Pages add their own script after this one
-   and reach everything through window.MELT. */
-window.MELT = (() => {
+   and reach everything through window.MELT.
+   The site is one page (index.html): every time a page of it opens, the router there runs MELT_BOOT() afresh, the
+   way a page load used to run this file, and keeps what it returns as window.MELT. */
+window.MELT_BOOT = () => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,7 +13,9 @@ window.MELT = (() => {
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
+  // the page's options: the address's own (?still, ?skip) plus the route's (#/product?f=kinder)
   const params = new URLSearchParams(location.search);
+  if (window.MELT_ROUTE) new URLSearchParams(MELT_ROUTE.query).forEach((v, k) => params.set(k, v));
   // calm: the system asks for less motion, the address says ?still, or the footer's motion switch is off
   const MOTION_OFF = (() => { try { return localStorage.getItem('melt-motion') === 'off'; } catch (err) { return false; } })();
   const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches || params.has('still') || MOTION_OFF;
@@ -19,12 +23,11 @@ window.MELT = (() => {
   if (CALM) document.documentElement.classList.add('calm');
   const PAGE = document.body.dataset.page || 'home';
   const HOME = PAGE === 'home' ? '' : 'index.html';
-  // every page but the home one keeps a link's ?still / ?skip, so review modes carry across pages
-  const keep = ['still', 'skip'].filter(k => params.has(k)).join('&');
+  // every page is a route of the one-page site: shop.html?cat=x → #/shop?cat=x, index.html#faq (or #faq) → #/#faq.
+  // The address's own ?still / ?skip stay put as you move around, so review modes carry across pages by themselves.
   const link = (href) => {
-    if (!keep || /^(mailto:|https?:|#)/.test(href)) return href;
-    const [path, hash] = href.split('#');
-    return path + (path.includes('?') ? '&' : '?') + keep + (hash ? '#' + hash : '');
+    const m = /^([\w-]+)\.html(\?[^#]*)?(#.*)?$/.exec(href) || /^()()(#[\w-]+)$/.exec(href);
+    return m ? '#/' + (m[1] === 'index' ? '' : m[1]) + (m[2] || '') + (m[3] || '') : href;
   };
 
   /* ───────── The catalog ─────────
@@ -1218,4 +1221,4 @@ window.MELT = (() => {
   if (document.fonts) document.fonts.ready.then(relayout);
 
   return { $, $$, clamp, lerp, rng, esc, egp, scallop, sealSvg, ui, mi, link, productHref, CALM, FINE, PAGE, params, F, N, ING, BOX_H, CATS, PACKS, NOTES, TAGS, REVIEWS, DIST, seals, sealSVG, photoArtHTML, meltArtHTML, thumbHTML, dripMask, dropdown, mountReviews, drops, AVG, TOTAL, byKey, ranked, pick, Cart, addToCart, toast, Sections, Nav, cardHTML, soonHTML, artHTML, boxArtHTML, plateSVG, boxImg, renderCards, flip };
-})();
+};
