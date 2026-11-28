@@ -915,8 +915,9 @@ window.MELT_BOOT = () => {
     const icon = (name, extra = '') => `<span class="cr-pic cr-pic--icon" aria-hidden="true">${mi(name)}${extra}</span>`;
     const list = [
       ...CATS.filter(c => c.live).map(c => ({ href: link('shop.html?cat=' + c.id), name: c.name, sub: `${live(c)} products`, c: c.color || F[0].band, cd: F[0].deep, pic: icon(c.id === 'cookie-dough' ? 'mi-cookie' : c.icon) })),
+      // the saving is in its line already ("Save EGP 126"), so the tile has no seal
       { href: link('shop.html?pack=bundle'), name: 'Bundles', sub: '<span class="cr-long">One of each · </span>Save EGP 126', c: bundle.band, cd: bundle.deep,
-        pic: icon('mi-gift', '<span class="badge"><b><small>Save</small><span>126</span><small>EGP</small></b></span>') },
+        pic: icon('mi-gift') },
       ...CATS.filter(c => !c.live).map(c => ({ name: c.name, sub: `${mi('mi-snow')}Coming soon`, soon: true, pic: icon(c.icon) })),
     ];
     rows.innerHTML = list.map((x, k) => {
