@@ -1,0 +1,1832 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MELT · Filled cookie dough, made to melt</title>
+<meta name="description" content="Restaurant-worthy filled cookie dough, frozen and ready to bake in minutes. OG Nutella, Kinder and Pretzel & Toffee, delivered across Greater Cairo and Giza.">
+<meta name="theme-color" content="#3A1E14">
+<link rel="icon" href="assets/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@144,900,100&family=Montserrat:wght@500..800&display=swap">
+<script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+<link rel="stylesheet" href="assets/melt.css">
+<style>
+/* the home page only: the hero and the preloader (shared styles live in assets/melt.css) */
+/* ───────── The hero: one screen; the flavours change when you pick one (coin, side box, arrow key, swipe) ───────── */
+.flavors { position: relative; }
+.hero {
+  position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; isolation: isolate;
+  --prod-x: 50%; --prod-y: 50%; --box-w: 92vw;
+}
+/* the boxes can be pulled sideways with a mouse or a finger; up and down stays the page's */
+.hero { touch-action: pan-y; }
+@media (hover: hover) and (pointer: fine) { .hero { cursor: grab; } .hero.is-dragging, .hero.is-dragging * { cursor: grabbing !important; } }
+.hero.is-grab { user-select: none; -webkit-user-select: none; }
+.band { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
+.band-shine { fill: #fff; opacity: .2; }
+
+.glow {
+  position: absolute; left: var(--prod-x); top: var(--prod-y); width: calc(var(--box-w) * 1.35); height: calc(var(--box-w) * .9);
+  transform: translate(-50%, -58%); z-index: 1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--glow), transparent 72%); transition: background .9s;
+}
+/* giant flavour name behind the box: one clean outline of the whole word, cut off where the band melts into cream */
+.ghost { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; will-change: transform, opacity; }
+.ghost text { font-family: var(--display); font-weight: 900; fill: #000; text-anchor: middle; letter-spacing: .01em; }.sparkle { position: absolute; z-index: 1; width: 14px; height: 14px; color: var(--cream); pointer-events: none; animation: twinkle 3.4s ease-in-out infinite; }
+.sparkle svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+
+/* ───────── Lettering ───────── */
+.copy { position: absolute; z-index: 4; left: 0; right: 0; top: 102px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+/* the chapter line is an eyebrow like every other on the site: the sparkle, then small spaced capitals */
+.chapter { color: var(--cream); white-space: nowrap; }
+.chapter > span, .chapter > b { display: inline-block; }
+.chapter b { font: inherit; }
+.chapter .chap-sep { opacity: .6; }
+.h1 {
+  margin-top: 12px; color: var(--cream); text-align: center; text-transform: uppercase;
+  font: 900 var(--h1, 62px)/.86 var(--display); letter-spacing: -.005em;
+  --h1: min(16.5vw, 8.4svh);
+}
+.h1 .line { display: block; white-space: nowrap; }
+.ch { display: inline-block; transform-origin: 50% 100%; }
+.sp { display: inline-block; width: .26em; }
+
+
+/* ───────── Floating ingredients ─────────
+   three depth planes: back (small, soft), mid (sharp), front (big, out of focus) */
+.garnish { position: absolute; inset: 0; pointer-events: none; }
+.garnish.z0 { z-index: 2; } .garnish.z1 { z-index: 5; } .garnish.z2 { z-index: 6; }
+.gp { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+.gp-in { width: 100%; height: 100%; will-change: transform; }
+.gp img { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.z0 .gp { filter: blur(1px); opacity: .92; }
+.z2 .gp { filter: blur(4px); }
+
+/* ───────── The products ─────────
+   Like the approved reference: the hero box centre stage, its neighbours big and sharp, pinned to the screen edges
+   and half cropped, sitting lower and tilted. A change glides every box to its new spot in one eased move;
+   a box that has to cross to the other side slides out and comes back in from that side. */
+.stage { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.product {
+  --io: cubic-bezier(.65, 0, .25, 1);
+  /* centred with `translate`, which applies before the tilt; a centring transform would slide along the tilted axis and sit the box low */
+  position: absolute; left: 50%; top: 50%; width: 40%; translate: -50% -50%; rotate: -5deg; visibility: hidden; pointer-events: none;
+  transition: left .95s var(--io), top .95s var(--io), width .95s var(--io), rotate .95s var(--io), opacity .5s ease;
+}
+.product.no-tr { transition: none !important; }
+.product.is-on { visibility: visible; }
+.product.is-on .box-w { pointer-events: auto; cursor: pointer; }
+.product.is-on .box-w.has-cursor { cursor: none; }
+.product.is-side .box-w > img { transition: filter .35s ease; }
+.product.is-side:hover .box-w > img { filter: brightness(1.07) saturate(1.06); }
+.product-in { position: relative; will-change: transform; transform-origin: 50% 90%; }
+.box-w { position: relative; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.box-w > img { width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.crumbs { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.crumb { position: absolute; border-radius: 45% 55% 50% 40%; pointer-events: none; }
+/* the bundle: all three boxes in one pile */
+.product--bundle { width: 34%; }
+.product--bundle .box-w { aspect-ratio: 2.05; }
+.product--bundle .box-w > img { position: absolute; width: 70%; }
+.product--bundle .box-w > img:nth-child(1) { left: 30%; top: 0; transform: rotate(5deg); }
+.product--bundle .box-w > img:nth-child(2) { left: 0; top: 17%; transform: rotate(-4deg); }
+.product--bundle .box-w > img:nth-child(3) { left: 15%; top: 36%; width: 72%; transform: rotate(-1deg); }
+.save { right: 0; top: -11%; width: 24%; rotate: 12deg; }
+
+/* custom cursor over the box: the house wax seal, "Explore this melt" set inside its rim, the M of the logo in the middle */
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 30; width: 108px; height: 108px; margin: -54px 0 0 -54px;
+  pointer-events: none; opacity: 0; transform: scale(.4); transition: opacity .25s, transform .35s var(--pop);
+}
+.cursor.on { opacity: 1; transform: scale(1); }
+.cursor.press .cursor-in { transform: scale(.86); }
+.cursor-in { width: 100%; height: 100%; transition: transform .2s var(--pop); }
+.cursor .seal-svg { position: static; display: block; width: 100%; height: 100%; }
+.cursor .seal-arc { font-size: 8px; letter-spacing: 1.2px; }
+.cursor-m { fill: var(--cream); }
+.cursor.on .cursor-in { animation: cursor-wobble 3.2s ease-in-out infinite; }
+
+@keyframes cursor-wobble { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ───────── Dock ───────── */
+/* the button is the product page's: a rounded block, the bag in the house icon style, the call, the price beside it */
+.dock .buy { width: min(100%, 420px); }
+.dock .add--pdp { width: 100%; }
+.dock .add--pdp .add-txt { flex: none; white-space: nowrap; }
+.add-price b { font: inherit; }
+.dock .buy:hover .add--pdp { background: #0049AA; }
+.dock .buy:hover .add--pdp::before { left: 125%; }
+.dock .buy:hover .add--pdp i .bag { animation: none; --mi-x: 3.5px; --mi-y: 3px; }
+.dock {
+  position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; padding: 0 20px calc(18px + env(safe-area-inset-bottom));
+  display: grid; gap: 16px; justify-items: center; text-align: center;
+  transition: opacity .8s var(--out), transform .9s var(--out);
+}
+/* the flavours, as the baked trays; tap one to scroll to it */
+.picker { display: flex; gap: 8px; justify-content: center; align-items: flex-start; }
+.coin { display: grid; justify-items: center; align-content: start; gap: 8px; width: 76px; -webkit-tap-highlight-color: transparent; }
+.coin-face { position: relative; width: 58px; height: 58px; display: grid; place-items: center; }
+.coin-face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(58, 30, 20, .055); transition: transform .5s var(--pop); }
+.coin-face::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; box-shadow: inset 0 0 0 2.2px var(--band); opacity: 0; transform: scale(.85); transition: opacity .3s, transform .5s var(--pop), box-shadow .9s var(--out); }
+.coin[aria-selected="true"] .coin-face::after { opacity: 1; transform: none; }
+.coin-face .tray { position: relative; width: 88%; height: auto; transform: rotate(-10deg) scale(.9); transition: transform .6s var(--pop); }
+.coin[aria-selected="true"] .coin-face .tray { transform: rotate(0) scale(1.08); }
+.coin[aria-selected="true"] .coin-face::before { transform: scale(.82); }
+.coin:hover .coin-face .tray { transform: rotate(10deg) scale(1.08); }
+.coin-name { font: 700 9.5px/1.25 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: rgba(58, 30, 20, .5); text-align: center; text-wrap: balance; transition: color .3s; }
+.coin[aria-selected="true"] .coin-name, .coin:hover .coin-name { color: var(--cocoa); }
+.coin:hover .trio, .coin[aria-selected="true"] .trio { transform: scale(1.06) rotate(-4deg); }
+.info { display: grid; gap: 6px; justify-items: center; }
+.meta { font: 700 10px/1.3 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
+.desc { font: 500 14px/1.5 var(--ui); color: rgba(58, 30, 20, .78); max-width: 36ch; }
+
+/* ───────── Hero entrance ───────── */
+.js body:not(.is-in) .chapter { opacity: 0; }
+.js body:not(.is-in) .h1 { visibility: hidden; }
+.js body:not(.is-in) .dock { opacity: 0; transform: translateY(24px); }
+.js body:not(.is-in) .gp { opacity: 0; }
+.js body:not(.is-in) .product { visibility: hidden; }
+.chapter { transition: opacity .8s var(--out), transform .9s var(--out); }
+
+/* ───────── Preloader: out of the freezer, into the heat, melted ───────── */
+.loader { display: none; }
+.js .loader { display: grid; position: fixed; inset: 0; z-index: 40; place-items: center; overflow: hidden; }
+.ld-warm { position: absolute; inset: 0; background: var(--cream); }
+.ld-cold { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 42%, #2F74DA 0%, #0A4FB8 48%, #063B8C 100%); }
+.ld-cold::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 160px 30px rgba(210, 232, 255, .38); }
+.ld-heat {
+  position: absolute; left: 50%; bottom: -34vh; width: 150vw; height: 86vh; transform: translateX(-50%); opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 128, 32, .55), rgba(255, 170, 70, .18) 55%, transparent);
+}
+.ld-run {
+  position: absolute; top: 50%; left: 0; display: flex; white-space: nowrap; pointer-events: none;
+  font: 900 34vh/1 var(--display); color: rgba(0, 0, 0, .055); transform: translateY(-52%);
+  animation: run 18s linear infinite;
+}
+@keyframes run { to { transform: translate(-50%, -52%); } }
+.ld-snow { position: absolute; inset: 0; pointer-events: none; }
+.ld-snow i { position: absolute; top: -10px; border-radius: 50%; background: #fff; animation: snow linear infinite; }
+@keyframes snow { to { transform: translate(var(--drift, 20px), 110vh); } }
+.ld-stage { position: relative; display: grid; justify-items: center; gap: clamp(10px, 2.4vh, 22px); width: min(82vw, 600px); }
+.ld-shake { position: relative; width: 100%; }
+.ld-logo { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 0 0; }
+.ld-logo #ldWarm { transition: fill .7s var(--out); }
+.ld-logo.to-cream #ldWarm { fill: #FFF1E7; }
+.ld-pop { transform-box: fill-box; transform-origin: 50% 60%; }
+.ld-letter { transform-box: fill-box; transform-origin: 50% 100%; }
+.ld-frost { position: absolute; inset: -16% -4% 0; pointer-events: none; transition: opacity .4s; }
+.ld-frost .sparkle { color: #fff; filter: drop-shadow(0 0 6px rgba(160, 205, 255, .9)); }
+/* the oven dial */
+.ld-dial { --ink: #FFF1E7; position: relative; width: clamp(112px, 17vh, 150px); aspect-ratio: 1; color: var(--ink); }
+.ld-dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dial-track { fill: none; stroke: currentColor; stroke-opacity: .22; stroke-width: 5; stroke-linecap: round; }
+.dial-run { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.dial-ticks line { stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; opacity: .45; }
+.dial-ticks line.major { stroke-width: 2.2; opacity: .8; }
+#ldKnob { fill: var(--red); stroke: var(--ink); stroke-width: 2.5; }
+.dial-icon { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.dial-read { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; padding-top: 6%; }
+.dial-num { display: flex; align-items: flex-start; font: 900 clamp(30px, 4.6vh, 40px)/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.dial-num small { font: 800 .36em/1 var(--ui); margin: .25em 0 0 .12em; letter-spacing: 0; }
+.dial-label { margin-top: 6px; font: 700 8.5px/1 var(--ui); letter-spacing: .3em; text-transform: uppercase; opacity: .75; }
+.ld-ding { position: absolute; left: calc(50% + clamp(56px, 9vh, 78px)); bottom: clamp(70px, 11vh, 100px); width: 0; height: 0; pointer-events: none; opacity: 0; }
+.ld-ding b { position: absolute; left: 0; top: 0; transform: translate(-10%, -50%) rotate(-10deg); white-space: nowrap; font: 900 clamp(26px, 4.4vh, 38px)/1 var(--display); color: var(--red); text-shadow: 3px 3px 0 var(--cocoa); }
+.ld-ding svg { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; overflow: visible; }
+.ld-ding line { stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+.ld-fade { transition: opacity .7s var(--out); }
+.loader.is-leaving .ld-fade { opacity: 0 !important; }
+/* smoothness: the full-screen layers only change opacity, so the compositor fades them without repainting
+   (the cold layer's 160px inner glow and the heat gradient were being repainted every frame) */
+.ld-warm, .ld-cold, .ld-snow, .ld-heat, .ld-run { will-change: opacity; }
+.ld-logo { will-change: transform; }
+/* the ice shards fly on one canvas, drawn from a picture of the ice taken once */
+.ld-ice { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@media (min-width: 760px) {
+  .copy { top: max(124px, 14.5vh); }
+  .h1 { margin-top: 16px; --h1: min(8.2vw, 12.2vh); }
+  .sparkle { width: 18px; height: 18px; }
+  .dock { padding: 0 40px 28px; max-width: 640px; margin: 0 auto; }
+  .coin { width: 84px; }
+  .coin-face { width: 62px; height: 62px; }
+}
+@media (min-width: 1100px) {
+  .dock { grid-template-columns: 1fr auto 1fr; align-items: end; justify-items: stretch; text-align: left; gap: 32px; max-width: none; }
+  .info { order: 1; justify-items: start; align-self: end; padding-bottom: 4px; }
+  .picker { order: 2; gap: 6px; }
+  .dock .buy { order: 3; justify-self: end; width: auto; max-width: none; }
+  .dock .add { flex: none; min-width: 300px; }
+  .desc { max-width: 34ch; }
+}
+@media (max-width: 759px) {
+  .garnish.z2 { display: none; }
+  .coin-name { font-size: 10.5px; letter-spacing: .08em; }
+  .meta { font-size: 11px; letter-spacing: .14em; }
+  /* room to breathe: the headline clear of the nav, the dock off the bottom edge, and its three parts spaced alike
+     (the box sits itself midway between the two) */
+  .copy { top: 118px; }
+  .dock { gap: 20px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  .info { gap: 8px; }
+}
+@media (max-width: 759px) and (max-height: 720px) {
+  /* a short phone keeps the box big: the one-line description steps aside */
+  .desc { display: none; }
+  .dock { gap: 16px; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body class="is-loading" data-page="home">
+
+<script src="assets/melt-sprite.js"></script>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="outline" x="-3%" y="-15%" width="106%" height="130%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="fat"/>
+      <feComposite in="fat" in2="SourceAlpha" operator="out" result="ring"/>
+      <feFlood flood-color="#FFF1E7" flood-opacity=".34"/>
+      <feComposite in2="ring" operator="in"/>
+    </filter>
+    <filter id="goo" x="-20%" y="-20%" width="140%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12"/>
+    </filter>
+    <!-- ice -->
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#E1EEFC"/><stop offset=".85" stop-color="#A8CBF1"/><stop offset="1" stop-color="#C6DFF8"/>
+    </linearGradient>
+    <linearGradient id="iceShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="frostDots" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="8" r="1.6" fill="#fff"/><circle cx="27" cy="4" r="1" fill="#fff"/><circle cx="38" cy="19" r="2.1" fill="#fff" opacity=".8"/>
+      <circle cx="15" cy="27" r="1.2" fill="#fff"/><circle cx="31" cy="35" r="1.6" fill="#7FB0E8" opacity=".7"/><circle cx="4" cy="39" r="1" fill="#fff"/>
+      <circle cx="22" cy="17" r=".9" fill="#7FB0E8" opacity=".6"/>
+    </pattern>
+    <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="iceLetters"><use href="#lg-m"/><use href="#lg-e"/><use href="#lg-l"/><use href="#lg-t"/><use href="#lg-tm1"/><use href="#lg-tm2"/></g>
+    <g id="iceAll">
+      <use href="#iceLetters" fill="url(#ice)"/>
+      <use href="#iceLetters" fill="url(#frostDots)"/>
+      <use href="#iceLetters" fill="url(#iceShine)"/>
+      <use href="#iceLetters" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+      <use href="#iceLetters" fill="none" stroke="#86B7EC" stroke-width="2"/>
+    </g>
+    <clipPath id="ldLettersClip"><use href="#lg-m"/><use href="#lg-e"/><use href="#lg-l"/><use href="#lg-t"/></clipPath>
+    <clipPath id="ldBottom"><rect x="-60" y="226" width="1240" height="600"/></clipPath>
+  </defs>
+</svg>
+
+<!-- ───────── Preloader ───────── -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-warm ld-fade"></div>
+  <div class="ld-cold ld-fade" id="ldCold"></div>
+  <div class="ld-run ld-fade" aria-hidden="true"><span>MADE TO MELT ✦ MADE TO MELT ✦&nbsp;</span><span>MADE TO MELT ✦ MADE TO MELT ✦&nbsp;</span></div>
+  <div class="ld-snow ld-fade" id="ldSnow"></div>
+  <div class="ld-heat ld-fade" id="ldHeat"></div>
+  <div class="ld-stage" id="ldStage">
+    <div class="ld-shake" id="ldShake">
+      <div class="ld-frost" id="ldFrost"></div>
+      <svg class="ld-logo" id="ldLogo" viewBox="-20 -20 1126 300" overflow="visible">
+        <defs id="ldDefs"></defs>
+        <g class="ld-pop" id="ldPop">
+          <g id="ldWarm" fill="#D71920">
+            <g class="ld-letter" data-k="m"><g filter="url(#goo)"><use href="#lg-m" clip-path="url(#ldBottom)"/><g class="ld-drips"></g></g><use href="#lg-m"/></g>
+            <g class="ld-letter" data-k="e"><g filter="url(#goo)"><use href="#lg-e" clip-path="url(#ldBottom)"/><g class="ld-drips"></g></g><use href="#lg-e"/></g>
+            <g class="ld-letter" data-k="l"><g filter="url(#goo)"><use href="#lg-l" clip-path="url(#ldBottom)"/><g class="ld-drips"></g></g><use href="#lg-l"/></g>
+            <g class="ld-letter" data-k="t"><g filter="url(#goo)"><use href="#lg-t" clip-path="url(#ldBottom)"/><g class="ld-drips"></g></g><use href="#lg-t"/></g>
+            <use href="#lg-tm1"/><use href="#lg-tm2"/>
+          </g>
+          <g id="ldHl" fill="#fff" opacity=".4"></g>
+          <g clip-path="url(#ldLettersClip)"><rect id="ldSweep" x="-320" y="-60" width="180" height="420" fill="url(#sweepGrad)" opacity="0"/></g>
+          <g id="ldIceWhole"><use href="#iceAll"/></g>
+          <g id="ldShards" style="display:none"></g>
+          <g clip-path="url(#ldLettersClip)"><path id="ldCrackGlow" fill="none" stroke="#9CC6F2" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path id="ldCrack" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></g>
+        </g>
+      </svg>
+    </div>
+    <div class="ld-dial ld-fade" id="ldDial">
+      <svg viewBox="0 0 160 160">
+        <g class="dial-ticks" id="ldTicks"></g>
+        <path class="dial-track" d="M33.33 126.67A66 66 0 1 1 126.67 126.67"/>
+        <path class="dial-run" id="ldRunArc" d="M33.33 126.67A66 66 0 1 1 126.67 126.67" pathLength="1"/>
+        <circle id="ldKnob" r="5.5" cx="33.33" cy="126.67"/>
+        <g class="dial-icon" transform="translate(26 150)"><path d="M0-7V7M-6-3.5 6 3.5M-6 3.5 6-3.5M-2-5.5 0-3.5 2-5.5M-2 5.5 0 3.5 2 5.5"/></g>
+        <g class="dial-icon" transform="translate(134 150)"><path d="M0-8C3.5-4 6-1.4 5.2 2.4 4.5 5.8 2.2 7.6 0 7.6-3 7.6-5.4 5.6-5.4 2.4-5.4.2-4-1.8-3-3.2-2.4-.6-1.4.6 0 1.2.8-1.6.9-4.4 0-8Z"/></g>
+      </svg>
+      <div class="dial-read"><span class="dial-num"><span id="ldNum">−18</span><small>°C</small></span><span class="dial-label" id="ldLabel">Frozen</span></div>
+    </div>
+    <div class="ld-ding" id="ldDing">
+      <svg viewBox="-70 -70 140 140"><g id="ldDingRays"></g></svg>
+      <b>DING!</b>
+    </div>
+  </div>
+  <canvas class="ld-ice" id="ldIce" aria-hidden="true"></canvas>
+</div>
+
+<div id="chrome-top"></div>
+
+<main>
+<section class="flavors" id="flavors" aria-label="Flavors">
+  <div class="hero" id="hero" data-flavor="nutella" data-tone="color">
+    <svg class="band" id="band" preserveAspectRatio="none" aria-hidden="true">
+      <path id="bandDeep"/><path id="bandMain"/><path class="band-shine" id="bandShine"/>
+      <path id="pourDeep"/><path id="pourMain"/><path class="band-shine" id="pourShine"/>
+    </svg>
+    <div class="glow" aria-hidden="true"></div>
+    <svg class="ghost" id="ghost" aria-hidden="true"><text id="ghostText" filter="url(#outline)" font-size="100">NUTELLA</text></svg>
+    <div id="sparkles" aria-hidden="true"></div>
+    <div class="garnish z0" id="gz0" aria-hidden="true"></div>
+
+    <div class="copy" id="copy">
+      <p class="eyebrow chapter" id="chapter"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg><b id="chapNum">01 / 04</b><span class="chap-sep" aria-hidden="true">·</span><span id="chapName">OG Nutella</span></p>
+      <h1 class="h1" id="h1" aria-label="Made to melt."><span class="line"></span><span class="line"></span></h1>
+    </div>
+
+    <div class="garnish z1" id="gz1" aria-hidden="true"></div>
+
+    <div class="stage" id="stage">
+      <div class="product" data-i="0"><div class="product-in"><div class="box-w"><img src="assets/box-nutella.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(max-width: 760px) 92vw, 54vw" width="1400" height="555" alt="MELT OG Nutella filled cookie dough, box of 3 trays"></div></div></div>
+      <div class="product" data-i="1"><div class="product-in"><div class="box-w"><img src="assets/box-kinder.webp" srcset="assets/box-kinder-sm.webp 720w, assets/box-kinder.webp 1400w" sizes="(max-width: 760px) 92vw, 54vw" width="1400" height="588" alt="MELT Kinder filled cookie dough, box of 3 trays"></div></div></div>
+      <div class="product" data-i="2"><div class="product-in"><div class="box-w"><img src="assets/box-toffee.webp" srcset="assets/box-toffee-sm.webp 720w, assets/box-toffee.webp 1400w" sizes="(max-width: 760px) 92vw, 54vw" width="1400" height="568" alt="MELT Pretzel and Toffee filled cookie dough, box of 3 trays"></div></div></div>
+      <div class="product product--bundle" data-i="3"><div class="product-in"><div class="box-w">
+        <img src="assets/box-toffee-sm.webp" srcset="assets/box-toffee-sm.webp 720w, assets/box-toffee.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="568" alt="">
+        <img src="assets/box-kinder-sm.webp" srcset="assets/box-kinder-sm.webp 720w, assets/box-kinder.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="588" alt="">
+        <img src="assets/box-nutella-sm.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="555" alt="The MELT Bundle: one box of each flavor">
+        <span class="badge save"><svg viewBox="0 0 100 100"><path class="wax js-wax"/><circle class="ring" cx="50" cy="50" r="35"/></svg><b><small>Save</small><span>126</span><small>EGP</small></b></span>
+      </div></div></div>
+    </div>
+
+    <div class="crumbs" id="crumbs" aria-hidden="true"></div>
+    <div class="garnish z2" id="gz2" aria-hidden="true"></div>
+
+    <div class="dock" id="dock">
+      <div class="picker" role="tablist" aria-label="Flavors" id="picker">
+        <button class="coin" role="tab" aria-selected="true" data-i="0"><span class="coin-face"><img class="tray" src="assets/tray-nutella.webp" alt=""></span><span class="coin-name">OG Nutella</span></button>
+        <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="1"><span class="coin-face"><img class="tray" src="assets/tray-kinder.webp" alt=""></span><span class="coin-name">Kinder</span></button>
+        <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="2"><span class="coin-face"><img class="tray" src="assets/tray-toffee.webp" alt=""></span><span class="coin-name">Pretzel &amp; Toffee</span></button>
+        <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="3"><span class="coin-face"><span class="trio"><img src="assets/tray-toffee.webp" alt=""><img src="assets/tray-kinder.webp" alt=""><img src="assets/tray-nutella.webp" alt=""></span></span><span class="coin-name">The Bundle</span></button>
+      </div>
+      <div class="info" id="info">
+        <p class="meta" id="meta">3 trays · 140 g each · Bake 11–14 min</p>
+        <p class="desc" id="desc">Chocolate-chip cookie dough with a gooey Nutella® center.</p>
+      </div>
+      <div class="buy" id="buy">
+        <button class="add add--pdp" id="add" type="button"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add to cart</span><span>Added</span></span><span class="add-price">EGP <b id="priceNum">375</b></span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Perks: two ribbons crossing under the hero, running opposite ways. The red one carries what people ask
+     before they buy (and drips onto the page); the blue one behind says the steps from the box ───────── -->
+<div class="ribbons rv" aria-label="Delivery, baking and payment">
+  <div class="rb rb--back" aria-hidden="true"><div class="rb-run"><div><span>Made to melt</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Pop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Bake</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Scoop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Enjoy</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Made to melt</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Pop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Bake</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Scoop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Enjoy</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></div><div><span>Made to melt</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Pop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Bake</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Scoop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Enjoy</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Made to melt</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Pop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Bake</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Scoop</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg><span>Enjoy</span><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></div></div></div>
+  <div class="rb rb--front" data-tone="color">
+    <div class="rb-clip"><ul class="rb-run"><li class="rb-set"><ul><li class="perk"><svg class="mi" aria-hidden="true"><use href="#mi-truck"/></svg><b>Delivered in 3 days</b><span>Across Greater Cairo &amp; Giza</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li><li class="perk"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg><b>Bake from frozen</b><span>Ready in 11–14 minutes</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li><li class="perk"><svg class="mi" aria-hidden="true"><use href="#mi-cash"/></svg><b>InstaPay or cash</b><span>Pay when it arrives</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li><li class="perk"><svg class="mi" aria-hidden="true"><use href="#mi-noegg"/></svg><b>No eggs added</b><span>And no added preservatives</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li></ul></li><li class="rb-set" aria-hidden="true"><ul><li class="perk" aria-hidden="true"><svg class="mi" aria-hidden="true"><use href="#mi-truck"/></svg><b>Delivered in 3 days</b><span>Across Greater Cairo &amp; Giza</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li><li class="perk" aria-hidden="true"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg><b>Bake from frozen</b><span>Ready in 11–14 minutes</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li><li class="perk" aria-hidden="true"><svg class="mi" aria-hidden="true"><use href="#mi-cash"/></svg><b>InstaPay or cash</b><span>Pay when it arrives</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li><li class="perk" aria-hidden="true"><svg class="mi" aria-hidden="true"><use href="#mi-noegg"/></svg><b>No eggs added</b><span>And no added preservatives</span></li><li class="rb-sep" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg></li></ul></li></ul></div>
+    <svg class="edge" data-drip="64" data-len="40" aria-hidden="true"></svg>
+  </div>
+</div>
+<!-- ───────── Best sellers (from the catalog; it grows with it) ───────── -->
+<section class="sec shop" id="shop" aria-labelledby="shopTitle">
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Best sellers</p>
+        <h2 class="title rv" style="--d:1" id="shopTitle">Pick your<br><em>melt<span class="dot"></span></em></h2>
+      </div>
+      <div class="head-side rv" style="--d:2">
+        <p class="lead">The ones the freezer runs out of first. Every box holds three 140 g trays, ready to bake from frozen.</p>
+        <a class="more" href="shop.html">Shop all<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+      </div>
+    </header>
+    <div class="tabs best-tabs rv" role="tablist" aria-label="Show">
+      <button class="tab" role="tab" aria-selected="true" data-show="best">Best sellers</button>
+      <button class="tab" role="tab" aria-selected="false" data-show="box">Boxes</button>
+      <button class="tab" role="tab" aria-selected="false" data-show="bundle">Bundles</button>
+    </div>
+    <ul class="grid grid--wave grid--row" id="bestGrid" data-cards="best"></ul>
+  </div>
+</section>
+
+<!-- ───────── Freezer to fork: drag from −18° to 180° ───────── -->
+<section class="sec reveal" id="melt-reveal" aria-labelledby="revealTitle">
+  <div class="wrap reveal-grid reveal-grid--wide">
+    <div class="reveal-copy">
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Freezer to fork</p>
+      <h2 class="title rv" style="--d:1" id="revealTitle">From −18°<br>to <em>180°<span class="dot"></span></em></h2>
+      <p class="lead rv" style="--d:2">It goes into the oven frozen, in its own tray. Twelve minutes later, this. Drag the line to watch it melt.</p>
+      <a class="more rv" style="--d:3" href="quiz.html">Find your melt<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+    </div>
+    <div class="melt-slider rv" style="--d:1;--x:50%">
+      <div class="ms-after"><img src="assets/story-melt.webp" alt="A baked OG Nutella tray, its Nutella center molten" loading="lazy"><span class="ms-steam" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ms-tag ms-tag--hot"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg><span>180°C<span class="ms-long"> · 12 min later</span></span></span></div>
+      <div class="ms-before" aria-hidden="true">
+        <span class="ms-frost"></span><span class="ms-snow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <img class="ms-box" src="assets/box-nutella.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(min-width: 960px) 64vw, 72vw" alt="" loading="lazy">
+        <span class="ms-tag"><svg class="mi" aria-hidden="true"><use href="#mi-snow"/></svg><span>−18°C<span class="ms-long"> · straight from the freezer</span></span></span>
+      </div>
+      <div class="ms-handle" aria-hidden="true"><span class="ms-knob"><svg viewBox="0 0 100 100"><use href="#seal"/></svg><b class="ms-temp">81°</b><i class="ms-arrows"><svg class="ui"><use href="#ui-chev"/></svg><svg class="ui"><use href="#ui-chev"/></svg></i></span></div>
+      <input class="ms-range" type="range" min="0" max="100" step="0.5" value="50" aria-label="Drag from frozen to baked">
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Shop by category (the coming ones already have a place) ───────── -->
+<section class="sec cats" id="categories" aria-labelledby="catsTitle">
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Shop by category</p>
+        <h2 class="title rv" style="--d:1" id="catsTitle">More in the<br><em>freezer soon<span class="dot"></span></em></h2>
+      </div>
+      <p class="lead rv" style="--d:2">We're starting with filled cookie dough. Sweet and savory frozen favorites are on the way.</p>
+    </header>
+    <ol class="cat-tiles" id="catRows"></ol>
+  </div>
+</section>
+
+<!-- ───────── The bundle, sold properly ───────── -->
+<section class="deal" id="bundle" aria-labelledby="dealTitle">
+  <div class="deal-panel rv">
+    <div class="deal-copy">
+      <p class="eyebrow"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>The MELT Bundle</p>
+      <h2 class="deal-title" id="dealTitle">Can't pick?<br>Take all three<span class="dot"></span></h2>
+      <p class="deal-text">One box of each flavor, nine trays in total. Made for movie nights, guests, and anyone who refuses to choose.</p>
+      <div class="deal-buy">
+        <p class="deal-price"><s>EGP 1,125</s><span>bought separately &middot; you save EGP 126</span></p>
+        <div class="buy"><button class="add add--pdp add--pdp-cream" id="dealAdd" type="button" aria-label="Add the MELT Bundle to cart, EGP 999"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add the bundle</span><span>Added</span></span><span class="add-price">EGP 999</span></button></div>
+      </div>
+    </div>
+    <div class="deal-art" aria-hidden="true">
+      <img class="deal-ing" src="assets/ing-kinder.webp" alt="" style="left:0;top:8%;--z:1.2" loading="lazy">
+      <img class="deal-ing deal-ing--sm" src="assets/ing-hazel.webp" alt="" style="left:44%;top:-4%;--z:.6;animation-delay:-1s" loading="lazy">
+      <img class="deal-ing deal-ing--sm" src="assets/ing-chunk.webp" alt="" style="right:-2%;top:30%;--z:1.6;animation-delay:-3s" loading="lazy">
+      <img class="deal-ing deal-ing--sm" src="assets/ing-toffee.webp" alt="" style="left:8%;bottom:6%;--z:.9;animation-delay:-1.6s" loading="lazy">
+      <img class="deal-ing" src="assets/ing-pretzel.webp" alt="" style="right:6%;bottom:2%;--z:1.4;animation-delay:-2s" loading="lazy">
+      <div class="deal-pile">
+        <img src="assets/box-toffee-sm.webp" srcset="assets/box-toffee-sm.webp 720w, assets/box-toffee.webp 1400w" sizes="(max-width: 900px) 64vw, 32vw" width="1400" height="568" alt="" loading="lazy">
+        <img src="assets/box-kinder-sm.webp" srcset="assets/box-kinder-sm.webp 720w, assets/box-kinder.webp 1400w" sizes="(max-width: 900px) 64vw, 32vw" width="1400" height="588" alt="" loading="lazy">
+        <img id="dealImg" src="assets/box-nutella-sm.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(max-width: 900px) 64vw, 32vw" width="1400" height="555" alt="" loading="lazy">
+      </div>
+      <span class="badge deal-save" id="dealSeal"><svg viewBox="0 0 100 100"><path class="wax js-wax"/><circle class="ring" cx="50" cy="50" r="35"/></svg><b><small>Save</small><span>126</span><small>EGP</small></b></span>
+    </div>
+    <svg class="edge" data-drip="58" data-len="68" aria-hidden="true"></svg>
+  </div>
+</section>
+
+<!-- ───────── How it works: scroll, and the oven does the four steps (the same oven as on a product page) ───────── -->
+<section class="pb pb--home" id="how-it-works" aria-labelledby="howTitle">
+  <div class="pb-pin">
+    <div class="wrap pb-grid">
+      <div class="pb-oven" aria-hidden="true">
+        <span class="pb-handle"></span>
+        <div class="pb-window">
+          <span class="pb-glow"></span>
+          <svg class="pb-coil pb-coil--top" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M8 10h24l8-7 8 14 8-14 8 14 8-14 8 14 8-7h220l8-7 8 14 8-14 8 14 8-14 8 14 8-7h24"/></svg>
+          <span class="pb-snow"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="pb-steam"><i></i><i></i><i></i></span>
+          <span class="pb-tray-w"><img class="pb-tray" id="pbTray" src="assets/hero-nutella-sm.webp" alt=""><span class="pb-frost" id="pbFrost"></span></span>
+          <span class="pb-spoon" aria-hidden="true"><img class="sp-empty" src="assets/spoon-empty.webp" alt="" width="640" height="622"><img class="sp-full" src="assets/spoon-nutella.webp" alt="" width="640" height="622"><img class="sp-drip" src="assets/spoon-nutella.webp" alt="" width="640" height="622"></span>
+          <span class="pb-rack"></span>
+          <svg class="pb-coil" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M8 10h24l8-7 8 14 8-14 8 14 8-14 8 14 8-7h220l8-7 8 14 8-14 8 14 8-14 8 14 8-7h24"/></svg>
+          <span class="pb-ding"><svg viewBox="0 0 100 100"><use href="#sealOutline"/></svg><b>Ready</b></span>
+        </div>
+        <div class="pb-controls">
+          <span class="pb-knob"><i></i></span>
+          <span class="pb-display"><b id="pbDisp">OFF</b></span>
+          <span class="pb-knob"><i></i></span>
+        </div>
+      </div>
+      <div class="pb-copy">
+        <p class="eyebrow"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>How it works</p>
+        <h2 class="title" id="howTitle">Pop. Bake.<br><em>Scoop. Enjoy<span class="dot"></span></em></h2>
+        <div class="pb-clock" aria-hidden="true"><b id="pbTime">00:00</b><span><small>The tray</small><em id="pbTemp">−18°C</em></span></div>
+        <span class="pb-bar" aria-hidden="true"><i id="pbBar"></i></span>
+        <ol class="pb-steps" id="pbSteps">
+          <li data-s="0"><small>01 · Straight from −18°C</small><b>Pop.</b><span>Take a tray out of the freezer. No thawing and no prep.</span></li>
+          <li data-s="1"><small>02 · 180°C · 11–14 min</small><b>Bake.</b><span>Into the oven or air fryer, in its own tray. Less time for a gooier middle.</span></li>
+          <li data-s="2"><small>03 · While it's warm</small><b>Scoop.</b><span>Dig a spoon into the middle. The center pours.</span></li>
+          <li data-s="3"><small>04 · Right away</small><b>Enjoy.</b><span>Straight from the tray, with nothing to wash up.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── About ───────── -->
+<section class="about os" id="about" aria-labelledby="aboutTitle">
+  <svg class="edge edge--in" data-drip="12" data-len="54" aria-hidden="true"></svg>
+  <!-- our story, the story page's night on the clock. The page holds still while the clock runs from 11:47 pm to
+       12:01 am and the moments go by one at a time, each a printed card on a line that fills as the night goes on -->
+  <div class="os-pin" id="osPin">
+    <div class="os-sticky" data-tone="color">
+      <span class="os-glow" aria-hidden="true"></span>
+      <div class="wrap os-head">
+        <div>
+          <p class="eyebrow"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Our story</p>
+          <h2 class="title" id="aboutTitle">It starts at<br><em>11:47 pm<span class="dot"></span></em></h2>
+        </div>
+        <div class="os-side">
+          <p class="os-clock" aria-hidden="true"><b id="osTime">11:47</b><small id="osMer">pm</small></p>
+          <a class="more more--cream" href="story.html"><span>Read the<span class="os-long"> whole</span> story</span><svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="os-rail">
+        <ol class="ab-chapters os-track" id="osTrack">
+          <li class="chap" style="--k:0"><span class="chap-time">11:47 pm</span><span class="chap-card"><span class="chap-pic"><img src="assets/story-melt.webp" alt="" loading="lazy"></span><b>The craving hits.</b><span>Every bakery in town closed hours ago. The craving doesn't care.</span></span></li>
+          <li class="chap" style="--k:1"><span class="chap-time">11:48 pm</span><span class="chap-card"><span class="chap-pic"><img src="assets/story-freezer.webp" width="960" height="738" alt="" loading="lazy"></span><b>So you open the freezer.</b><span>A box of MELT has been waiting there, ready whenever you are.</span></span></li>
+          <li class="chap" style="--k:2"><span class="chap-time">11:49 pm</span><span class="chap-card"><span class="chap-pic"><img src="assets/story-oven.webp" alt="" loading="lazy"></span><b>Pop it in.</b><span>Straight from frozen, in its own tray. No thawing, no prep.</span></span></li>
+          <li class="chap" style="--k:3"><span class="chap-time">12:01 am</span><span class="chap-card"><span class="chap-pic"><img src="assets/pull-nutella.webp" alt="" loading="lazy"></span><b>This.</b><span>Golden at the edge, molten in the middle. Twelve minutes, start to spoon.</span></span></li>
+          <li class="chap" style="--k:4"><span class="chap-time">The next night</span><span class="chap-card"><span class="chap-pic"><img src="assets/story-share.webp" alt="" loading="lazy"></span><b>Made to be shared.</b><span>Spoons in the middle, nothing to wash up.</span></span></li>
+          <li class="chap chap--soon" style="--k:5"><span class="chap-time">Soon</span><span class="chap-card"><span class="chap-pic chap-pic--soon"><svg class="mi" aria-hidden="true"><use href="#mi-cupcake"/></svg><svg class="mi" aria-hidden="true"><use href="#mi-pie"/></svg></span><b>To be continued.</b><span>We're starting with filled cookie dough. Sweet and savory are on the way.</span></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="wrap os-after">
+    <ul class="ab-strip facts" aria-label="MELT in numbers">
+      <li style="--k:0"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg><b>11–14</b><span>Min, freezer to fork</span></li>
+      <li style="--k:1"><svg class="mi" aria-hidden="true"><use href="#mi-snow"/></svg><b>9</b><span>Months at −18°C</span></li>
+      <li style="--k:2"><svg class="mi" aria-hidden="true"><use href="#mi-noegg"/></svg><b>0</b><span>Eggs added</span></li>
+      <li style="--k:3"><svg class="mi" aria-hidden="true"><use href="#mi-seal"/></svg><b>0</b><span>Added preservatives</span></li>
+    </ul>
+  </div>
+  <svg class="edge" data-drip="21" data-len="72" aria-hidden="true"></svg>
+</section>
+
+<!-- ───────── MELT Points (launch checklist: loyalty) ───────── -->
+<section class="sec points" id="points" aria-labelledby="ptsTitle">
+  <div class="wrap points-grid">
+    <div class="stamp-card rv" id="stampCard" role="button" tabindex="0" aria-label="Try the points card: add a stamp">
+      <div class="sc-top"><svg viewBox="0 0 1086 300"><use href="#lg-m"/><use href="#lg-e"/><use href="#lg-l"/><use href="#lg-t"/><use href="#lg-tm1"/><use href="#lg-tm2"/></svg><span>Points card</span></div>
+      <ol class="stamps" id="stamps"></ol>
+      <div class="sc-foot" aria-live="polite"><span><b id="scPts">70</b> / 100 points</span><span id="scLeft">30 more for EGP 5 off</span></div>
+      <span class="badge sc-reward" aria-hidden="true"><b><small>Unlocked</small><span>−5</span><small>EGP off</small></b></span>
+      <span class="sc-hint" aria-hidden="true">Tap the card to stamp it</span>
+    </div>
+    <div>
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>MELT Points</p>
+      <h2 class="title rv" style="--d:1" id="ptsTitle">Bake. Earn.<br><em>Repeat<span class="dot"></span></em></h2>
+      <p class="lead rv" style="--d:2">Every order earns points toward the next one, so the freezer never stays empty for long.</p>
+      <ul class="pts rv" style="--d:3">
+        <li><b>EGP 1 = 1 point</b><span>On everything you spend on cookie dough. Delivery doesn't count.</span></li>
+        <li><b>100 points = EGP 5</b><span>Taken off a future order, whenever you like.</span></li>
+        <li><b>One at a time</b><span>Points can't be combined with the bundle or other offers.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Reviews (sample content for the design preview): the score in the seal, the reviews drifting by ───────── -->
+<section class="sec rshow" id="reviews" aria-labelledby="loveTitle">
+  <div class="wrap rs-head">
+    <div>
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Reviews</p>
+      <h2 class="title rv" style="--d:1" id="loveTitle">Once the timer<br><em>goes off<span class="dot"></span></em></h2>
+    </div>
+    <div class="rs-score rv" style="--d:2">
+      <b class="rs-avg" id="rsAvg">4.9</b>
+      <div class="rs-of"><span id="rsDrops"></span><small id="rsCount">from 128 reviews</small></div>
+      <span class="badge rs-seal" aria-label="97% would buy it again"><b><small>Would buy</small><span>97%</span><small>it again</small></b></span>
+    </div>
+  </div>
+  <!-- the reviews, running past in two rows the opposite way; pointing at a row holds it -->
+  <div class="rs-rows rv" style="--d:2" aria-label="What people say">
+    <div class="rs-row"><ul class="rs-track"></ul></div>
+    <div class="rs-row rs-row--rev"><ul class="rs-track"></ul></div>
+  </div>
+
+</section>
+
+<!-- ───────── Good to know (launch checklist) ───────── -->
+<section class="sec faq" id="faq" aria-labelledby="faqTitle">
+  <div class="wrap faq-grid">
+    <header class="faq-head">
+      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>Delivery, storage &amp; more</p>
+      <h2 class="title rv" style="--d:1" id="faqTitle">Good to<br><em>know<span class="dot"></span></em></h2>
+      <p class="lead rv" style="--d:2">Still hungry for answers? Email <a href="mailto:support@meltcai.com">support@meltcai.com</a> and we'll get back to you.</p>
+    </header>
+    <div class="faq-list rv" style="--d:1">
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-pin"/></svg>Where do you deliver?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Across Greater Cairo and Giza, with MELT's own delivery fleet. Your order arrives within 3 business days.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-truck"/></svg>How much is delivery?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>EGP 80 per order. The minimum order is one box.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-cash"/></svg>How can I pay?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>InstaPay or cash on delivery. Card payments are coming soon.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-snow"/></svg>How do I store it?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Keep it frozen at −18°C or below and enjoy it within 9 months. Bake it straight from frozen, and don't refreeze it once it has thawed.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg>Can I use the microwave?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Only to reheat a cookie you've already baked, and only after taking it out of its aluminum tray. To bake it, use the oven or an air fryer at 180°C for 11–14 minutes.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-shield"/></svg>What about allergens?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>OG Nutella contains wheat (gluten), milk, hazelnuts and soy. Kinder contains wheat (gluten), milk and soy. Pretzel &amp; Toffee contains wheat (gluten) and milk. All three are made without eggs and with no added preservatives.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-coin"/></svg>How do MELT points work?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Every EGP 1 you spend on cookies earns 1 point (delivery doesn't count). 100 points take EGP 5 off a future order. You can use one discount per order, so points can't be combined with the bundle or other offers.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-box"/></svg>What if something's wrong with my order?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Frozen food can't be returned for a change of mind. If your order arrives damaged, incorrect or compromised, we'll refund or replace it.</p></div></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="chrome-foot"></div>
+
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="cursor-in">
+    <svg class="seal-svg" viewBox="0 0 100 100">
+      <use href="#seal"/>
+      <text class="seal-arc"><textPath href="#sealTop" startOffset="50%" text-anchor="middle">Explore</textPath></text>
+      <use class="cursor-m" href="#lg-m" transform="translate(35.8 39.4) scale(.068)"/>
+      <text class="seal-arc"><textPath href="#sealBot" startOffset="50%" text-anchor="middle">This melt</textPath></text>
+    </svg>
+  </div>
+</div>
+
+<noscript><style>.loader{display:none}</style></noscript>
+<script src="assets/melt.js"></script>
+
+<script>
+(() => {
+  'use strict';
+  // shared helpers, data, cart and sections come from assets/melt.js
+  const { $, $$, clamp, lerp, rng, scallop, F, N, CALM, FINE, params, Sections } = MELT;
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = tag => document.createElementNS(NS, tag);
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const easeOutBack = (t, s = 1.35) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+  const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeIn = t => t * t * t;
+  const now = () => performance.now() / 1000;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const mixHex = (a, b, k) => { const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16)); return '#' + pa.map((v, i) => Math.round(lerp(v, pb[i], k)).toString(16).padStart(2, '0')).join(''); };
+  let cur = 0;
+
+  const hero = $('#hero'), section = $('#flavors'), copy = $('#copy'), dock = $('#dock');
+  const view = { W: 0, H: 0, mobile: false, px: 0, py: 0, bw: 0, bh: 0, base: 0 };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, cx: -200, cy: -200, ccx: -200, ccy: -200 };
+  let entered = false;
+
+
+  // the nav logo sits on colour over the hero down to its melt line
+  const Nav = MELT.Nav;
+  Nav.zone(() => { const r = hero.getBoundingClientRect(); return { top: r.top, bottom: r.top + view.base }; });
+
+  /* ───────── The melting band ─────────
+     The colour field melts down into the cream; scrolling into a flavour lets it run a little longer.
+     A new flavour pours over the old one from the top and settles into exactly the same edge. */
+  const Band = (() => {
+    const svg = $('#band');
+    const L1 = { main: $('#bandMain'), deep: $('#bandDeep'), shine: $('#bandShine') };
+    const L2 = { main: $('#pourMain'), deep: $('#pourDeep'), shine: $('#pourShine') };
+    let W = 0, H = 0, B = 0, s = 1, drips = [], maxL = 0;
+    const moves = [], drops = [];
+    let pour = null, mainOn = false, nextDrop = 0, lastT = 0;
+
+    function resize(w, h, base) {
+      W = w; H = h; B = base; s = clamp(w / 1440, .62, 1.1);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const r = rng(11); drips = []; let x = 8 + r() * 26 * s;
+      while (x < W + 10) {
+        const n = (6.5 + r() * 8.5) * s * (view.mobile ? 1.1 : 1);
+        const long = r() < .24;
+        const L = (long ? 70 + r() * 95 : 14 + r() * 42) * s;
+        drips.push({ x, n, b: n * 1.32, sh: n * .95, L, ph: r() * 6.28, sp: .35 + r() * .45, k: 1, grow: null });
+        x += (54 + r() * 80) * s;
+      }
+      drips.sort((a, b) => b.x - a.x);
+      maxL = Math.max(...drips.map(d => d.L));
+    }
+    const paint = (L, f) => { L.main.style.fill = f.band; L.deep.style.fill = f.deep; };
+    const clear = L => { L.main.setAttribute('d', ''); L.deep.setAttribute('d', ''); L.shine.setAttribute('d', ''); };
+    function set(f) { paint(L1, f); mainOn = true; pour = null; clear(L2); }
+    function pourIn(f, t) { if (pour) { paint(L1, pour.f); mainOn = true; } pour = { t0: t, f }; paint(L2, f); }
+    const kick = (dir, t) => { moves.push({ t0: t, dir }); if (moves.length > 3) moves.shift(); };
+
+    function shape(t, base, lenMul, withDrops) {
+      const by = x => base + 3 * s * Math.sin(x * .0045 + t * .7) + 2 * s * Math.sin(x * .011 - t * .5);
+      let d = `M-4 -4H${W + 4}V${by(W + 4).toFixed(1)}`, sh = '', xPos = W + 4;
+      const edgeTo = x1 => { for (let x = xPos - 26; x > x1; x -= 26) d += `L${x.toFixed(1)} ${by(x).toFixed(1)}`; d += `L${x1.toFixed(1)} ${by(x1).toFixed(1)}`; xPos = x1; };
+      for (const dr of drips) {
+        let m = 1 + .07 * Math.sin(t * dr.sp + dr.ph);
+        for (const mv of moves) {
+          const u = t - mv.t0 - (mv.dir > 0 ? 1 - dr.x / W : dr.x / W) * .3;
+          if (u > 0 && u < 3.2) m += -.5 * Math.exp(-2.8 * u) * Math.cos(u * 6.2);
+        }
+        const L = Math.max(1, dr.L * Math.max(.04, m) * dr.k * lenMul);
+        const be = Math.min(dr.b, Math.max(1.5, (L - dr.sh) * .45));
+        const n = Math.min(dr.n, be * .86), shd = Math.min(dr.sh, L * .5);
+        const cx = dr.x, y0 = by(cx), yb = y0 + L - be, yf = Math.max(y0 + shd, yb - be * 1.25);
+        edgeTo(cx + n + shd);
+        d += `Q${(cx + n).toFixed(1)} ${y0.toFixed(1)} ${(cx + n).toFixed(1)} ${(y0 + shd).toFixed(1)}`
+          + `L${(cx + n).toFixed(1)} ${yf.toFixed(1)}`
+          + `C${(cx + n).toFixed(1)} ${(yf + be * .5).toFixed(1)} ${(cx + be).toFixed(1)} ${(yb - be * .5).toFixed(1)} ${(cx + be).toFixed(1)} ${yb.toFixed(1)}`
+          + `A${be.toFixed(1)} ${be.toFixed(1)} 0 0 1 ${(cx - be).toFixed(1)} ${yb.toFixed(1)}`
+          + `C${(cx - be).toFixed(1)} ${(yb - be * .5).toFixed(1)} ${(cx - n).toFixed(1)} ${(yf + be * .5).toFixed(1)} ${(cx - n).toFixed(1)} ${yf.toFixed(1)}`
+          + `L${(cx - n).toFixed(1)} ${(y0 + shd).toFixed(1)}Q${(cx - n).toFixed(1)} ${y0.toFixed(1)} ${(cx - n - shd).toFixed(1)} ${y0.toFixed(1)}`;
+        xPos = cx - n - shd;
+        if (L > 22 * s) {
+          const rx = be * .2, ry = be * .36, ex = cx - be * .42, ey = yb - be * .18;
+          sh += `M${(ex - rx).toFixed(1)} ${ey.toFixed(1)}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0`;
+        }
+      }
+      edgeTo(-4); d += 'L-4 -4Z';
+      if (withDrops) for (const o of drops) {
+        const k = o.splat < 0 ? 0 : Math.min(1, o.splat);
+        const rx = o.splat < 0 ? o.r * (1 - Math.min(o.vy / 4200, .22)) : o.r * (1.1 + 1.5 * k);
+        const ry = o.splat < 0 ? o.r * (1 + Math.min(o.vy / 2200, .5)) : o.r * .42 * (1 - k);
+        const cy = o.splat < 0 ? o.y : o.land + o.r * .4;
+        d += `M${(o.x - rx).toFixed(1)} ${cy.toFixed(1)}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0Z`;
+      }
+      return { d, sh };
+    }
+    function draw(L, r) {
+      L.main.setAttribute('d', r.d); L.deep.setAttribute('d', r.d); L.shine.setAttribute('d', r.sh);
+      L.deep.setAttribute('transform', `translate(0 ${(6 * s).toFixed(1)})`);
+    }
+
+    function frame(t, heat) {
+      if (!drips.length || !W) return;
+      const dt = Math.min(.05, t - lastT || .016); lastT = t;
+      let bounce = 0;
+      for (const m of moves) { const u = t - m.t0; if (u < 3) bounce += -14 * s * Math.exp(-3 * u) * Math.sin(u * 7); }
+      const lenMul = 1 + .3 * heat;
+
+      if (mainOn && !pour && !CALM && t > nextDrop) {
+        nextDrop = t + 4.5 + Math.random() * 4;
+        const free = drips.filter(d => d.L > 34 * s && !d.grow && Math.abs(d.x - view.px) > view.bw * .58 && d.x > 24 && d.x < W - 24);
+        if (free.length) free[Math.floor(Math.random() * free.length)].grow = { t0: t, phase: 0 };
+      }
+      const by0 = x => B + bounce + 3 * s * Math.sin(x * .0045 + t * .7) + 2 * s * Math.sin(x * .011 - t * .5);
+      for (const dr of drips) {
+        if (!dr.grow) continue;
+        const u = t - dr.grow.t0;
+        if (dr.grow.phase === 0) {
+          dr.k = 1 + .55 * easeIn(clamp(u / 1.5, 0, 1));
+          if (u >= 1.5) {
+            const y0 = by0(dr.x), L = dr.L * dr.k * lenMul, be = Math.min(dr.b, Math.max(1.5, (L - dr.sh) * .45));
+            drops.push({ x: dr.x, y: y0 + L - be, r: be * .92, vy: 40, land: y0 + L + (50 + Math.random() * 70) * s, splat: -1 });
+            dr.grow = { t0: t, phase: 1 };
+          }
+        } else {
+          dr.k = 1 - .38 * Math.exp(-4.5 * u) * Math.cos(u * 9);
+          if (u > 1.6) { dr.k = 1; dr.grow = null; }
+        }
+      }
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const o = drops[i];
+        if (o.splat < 0) { o.vy += 2100 * dt; o.y += o.vy * dt; if (o.y >= o.land) o.splat = 0; }
+        else { o.splat += dt / .45; if (o.splat >= 1) drops.splice(i, 1); }
+      }
+      if (mainOn) draw(L1, shape(t, B + bounce, lenMul, true)); else clear(L1);
+      if (pour) {
+        const p = clamp((t - pour.t0) / 1.15, 0, 1);
+        const base = lerp(-maxL * 2.4 - 60, B + bounce, easeOutBack(p, 1.05));
+        draw(L2, shape(t, base, lenMul * (1 + (1 - p) * 1.5), false));
+        if (p >= 1) { paint(L1, pour.f); mainOn = true; pour = null; clear(L2); }
+      }
+    }
+    return { resize, kick, pourIn, set, frame };
+  })();
+
+  /* ───────── Floating ingredients (generated cut-outs) ───────── */
+  const ING = { chunk: 'assets/ing-chunk.webp', hazel: 'assets/ing-hazel.webp', kinder: 'assets/ing-kinder.webp', toffee: 'assets/ing-toffee.webp', pretzel: 'assets/ing-pretzel.webp' };
+  const Garnish = (() => {
+    // [plane, dx, dy, size, rotation]: dx/dy in box widths/heights from the box centre
+    const SLOTS = {
+      desk: [[0, -.8, -1.12, 42, 20], [0, .8, -1.2, 38, -30], [0, -.7, -.22, 46, -10], [0, .74, .02, 44, 40],
+             [1, -.58, .5, 86, -18], [1, .6, -.62, 80, 24], [1, .5, .6, 64, 12], [1, -.62, -.66, 72, -30],
+             [2, -1.02, .22, 150, -22], [2, 1.0, -.88, 130, 30], [1, -.3, .84, 30, 0], [1, .27, .9, 26, 40]],
+      mob:  [[0, -.4, -1.2, 30, 20], [0, .42, -1.35, 28, -30], [0, -.46, -.45, 32, -10], [0, .46, -.2, 32, 40],
+             [1, -.34, .64, 52, -18], [1, .4, -.8, 50, 24], [1, .34, .7, 42, 12], [1, -.42, -.78, 46, -30],
+             [2, -.55, 1.55, 118, -22], [2, .58, -1.5, 92, 30], [1, -.12, .8, 22, 0], [1, .16, .84, 18, 40]],
+    };
+    const DEPTH = [.35, .8, 1.7];
+    const pieces = [];
+    const r = rng(5);
+    for (let i = 0; i < 12; i++) {
+      const el = document.createElement('div'); el.className = 'gp';
+      el.innerHTML = '<div class="gp-in"><img alt="" decoding="async"></div>';
+      const z = SLOTS.desk[i][0];
+      $('#gz' + z).appendChild(el);
+      pieces.push({ el, inner: el.firstChild, img: el.querySelector('img'), z, flip: r() < .5 ? -1 : 1, ph: r() * 6.28, sp: .6 + r() * .6, rot: 0 });
+    }
+    const setPiece = (p, type) => { p.img.src = ING[type]; };
+    function setTypes(f) { pieces.forEach((p, i) => setPiece(p, f.set[i])); }
+    function layout() {
+      const set = view.mobile ? SLOTS.mob : SLOTS.desk, ref = view.mobile ? 350 : 780, k = clamp(view.bw / ref, .7, 1.25);
+      pieces.forEach((p, i) => {
+        const [, dx, dy, size, rot] = set[i], sz = size * k, y = view.py + dy * view.bh;
+        Object.assign(p.el.style, { left: (view.px + dx * view.bw) + 'px', top: y + 'px', width: sz + 'px', height: sz + 'px', margin: `${-sz / 2}px 0 0 ${-sz / 2}px` });
+        // on a short phone there's little room under the box: a piece that would land on the flavours stays out
+        p.el.style.visibility = view.mobile && y + sz / 2 > dock.offsetTop - 6 ? 'hidden' : '';
+        p.rot = rot;
+      });
+    }
+    // as in the reference: the pieces are pulled back into the box that leaves, and burst out of the box that lands
+    const toCentre = (p, k) => {
+      const x = parseFloat(p.el.style.left) || 0, y = parseFloat(p.el.style.top) || 0;
+      return [(view.px - x) * k, (view.py - y) * k];
+    };
+    function burst(p, k, delay, dir) {
+      if (p.z === 2) {   // the big out-of-focus front pieces sweep in from the side the boxes come from
+        return p.el.animate([{ transform: `translate(${-dir * 340}px, 60px) rotate(${-dir * 40}deg) scale(.8)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 1100, delay: delay + 120 + k * 90, easing: 'cubic-bezier(.16,.9,.25,1)', fill: 'backwards' });
+      }
+      const [tx, ty] = toCentre(p, .82);
+      return p.el.animate([
+        { transform: `translate(${tx}px, ${ty}px) scale(.15) rotate(${(k % 2 ? 1 : -1) * 70}deg)`, opacity: 0 },
+        { opacity: 1, offset: .3 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 860, delay: delay + k * 38, easing: 'cubic-bezier(.18,1.25,.4,1)', fill: 'backwards' });
+    }
+    function swap(dir, f) {
+      pieces.forEach((p, k) => {
+        p.el.getAnimations().forEach(a => a.cancel());
+        const out = p.z === 2
+          ? p.el.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dir * 380}px, 30px) rotate(${dir * 35}deg)`, opacity: 0 }], { duration: 650, delay: k * 20, easing: 'cubic-bezier(.55,0,.75,.3)', fill: 'forwards' })
+          : (() => { const [tx, ty] = toCentre(p, .45); return p.el.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${tx}px, ${ty}px) scale(.35) rotate(${(k % 2 ? -1 : 1) * 40}deg)`, opacity: 0 }], { duration: 380, delay: k * 14, easing: 'cubic-bezier(.55,0,.8,.35)', fill: 'forwards' }); })();
+        // the new set bursts out as the new box arrives; it is started before the exit is cancelled,
+        // so its first frame (hidden, at the box) takes over without a flash
+        const outEnd = p.z === 2 ? 650 + k * 20 : 380 + k * 14;
+        out.onfinish = () => { setPiece(p, f.set[k]); burst(p, k, Math.max(0, 440 - outEnd), dir); out.cancel(); };
+      });
+    }
+    function intro(delay) { pieces.forEach((p, k) => burst(p, k, delay, 1)); }
+    function frame(t) {
+      for (const p of pieces) {
+        const dp = DEPTH[p.z];
+        const x = pointer.x * 28 * dp;
+        const y = pointer.y * 18 * dp + (CALM ? 0 : Math.sin(t * p.sp + p.ph) * 7 * dp);
+        const rot = p.rot + (CALM ? 0 : Math.sin(t * .45 + p.ph) * 8);
+        p.inner.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(${p.flip})`;
+      }
+    }
+    return { setTypes, layout, swap, intro, frame };
+  })();
+
+  /* ───────── Lettering ───────── */
+  const Lettering = (() => {
+    const h1 = $('#h1'), lines = $$('.line', h1);
+    function fill(el, text) {
+      el.textContent = '';
+      [...text].forEach((c, i) => {
+        const s = document.createElement('span');
+        if (c === ' ') s.className = 'sp';
+        else if (c === '.' && i === text.length - 1) s.className = 'dot ch';
+        else { s.className = 'ch'; s.textContent = c; }
+        el.appendChild(s);
+      });
+    }
+    const arrive = (c, dir, delay) => c.animate([
+      { transform: `translateY(${dir > 0 ? .9 : -1.2}em)`, opacity: 0, easing: 'cubic-bezier(.4,0,.8,.5)' },
+      { transform: `translateY(${dir > 0 ? -.06 : .05}em) scale(1.06, .88)`, opacity: 1, offset: .62, easing: 'cubic-bezier(.3,.8,.4,1)' },
+      { transform: 'translateY(0) scale(.98, 1.04)', offset: .82 },
+      { transform: 'none', opacity: 1 }
+    ], { duration: 760, delay, fill: 'backwards' });
+    const swapText = (el, text) => {
+      el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(6px)' }], { duration: 200, fill: 'forwards' }).onfinish = () => {
+        el.textContent = text;
+        el.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 200, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'both' });
+      };
+    };
+    const chapter = i => String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+    /* the giant outlined flavour name behind the box */
+    const ghostSvg = $('#ghost'), ghost = $('#ghostText');
+    const GHOST = { nutella: 'NUTELLA', kinder: 'KINDER', toffee: 'TOFFEE', bundle: 'BUNDLE' };
+    function fitGhost() {
+      if (!view.W) return;
+      ghost.setAttribute('font-size', 100);
+      const len = ghost.getComputedTextLength() || 1;
+      const size = Math.min(view.W * (view.mobile ? 1.02 : .94) / len * 100, view.H * (view.mobile ? .2 : .34));
+      ghost.setAttribute('font-size', size.toFixed(1));
+      ghost.setAttribute('x', (view.W / 2).toFixed(1));
+      // centred on the box, its feet running into the melt line where the cream takes them; on a phone the box
+      // fills the width, so the word peeks out above it instead
+      ghost.setAttribute('y', (view.mobile ? view.py - view.bh * .62 + size * .3 : view.base - view.bh * .26 + size * .36).toFixed(1));
+      ghostSvg.setAttribute('viewBox', `0 0 ${view.W} ${view.H}`);
+    }
+    function setGhost(f, dir, mode) {
+      const word = GHOST[f.key] || f.name.toUpperCase();
+      if (mode === 'instant' || CALM) { ghost.textContent = word; fitGhost(); return; }
+      if (mode === 'intro') { ghostSvg.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 1200, delay: 200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); return; }
+      ghostSvg.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 70}px)` }], { duration: 300, easing: 'cubic-bezier(.55,0,.8,.5)', fill: 'forwards' }).onfinish = () => {
+        ghost.textContent = word; fitGhost();
+        ghostSvg.animate([{ opacity: 0, transform: `translateX(${dir * 90}px)` }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+      };
+    }
+    function set(f, i, dir, mode) {
+      h1.setAttribute('aria-label', f.lines.join(' '));
+      setGhost(f, dir, mode);
+      if (mode === 'instant') { lines.forEach((l, k) => fill(l, f.lines[k])); $('#chapNum').textContent = chapter(i); $('#chapName').textContent = f.name; return; }
+      if (mode === 'intro') { lines.forEach((l, li) => [...l.children].forEach((c, k) => arrive(c, 1, 260 + li * 160 + k * 42))); return; }
+      // the old letters melt down and run off; the new ones come in from the side the scroll comes from
+      lines.forEach((l, li) => {
+        const old = [...l.children];
+        old.forEach((c, k) => c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(.35em) scale(.92, 1.45)', opacity: 0 }],
+          { duration: 280, delay: li * 50 + k * 16, easing: 'cubic-bezier(.55,0,.8,.5)', fill: 'forwards' }));
+        setTimeout(() => { fill(l, f.lines[li]); [...l.children].forEach((c, k) => arrive(c, dir, li * 100 + k * 30)); }, 280 + li * 50 + old.length * 16);
+      });
+      swapText($('#chapNum'), chapter(i)); swapText($('#chapName'), f.name);
+    }
+    return { set, fitGhost };
+  })();
+
+  /* ───────── The products (moving like the reference) ───────── */
+  const Products = (() => {
+    const els = $$('.product').sort((a, b) => a.dataset.i - b.dataset.i);
+    const inners = els.map(el => el.querySelector('.product-in'));
+    const boxes = els.map(el => el.querySelector('.box-w'));
+    let front = 0;
+    boxes.forEach((b, i) => {
+      // the box in the middle opens its page; a box at the edge brings you to it (unless the click ended a drag)
+      b.addEventListener('click', e => { if (Drag.moved()) return; if (i === front) location.href = MELT.productHref(F[i]); else go(i); });
+      if (FINE) {
+        b.addEventListener('pointerenter', () => { if (i === front) Cursor.show(true); });
+        b.addEventListener('pointerleave', () => Cursor.show(false));
+      }
+    });
+    // the first box lands on the band when the page opens
+    function intro(delay) {
+      inners[front].animate([
+        { transform: 'translateY(-110vh) rotate(-9deg)', easing: 'cubic-bezier(.55,0,.92,.5)' },
+        { transform: 'translateY(0) rotate(0) scale(1.05, .9)', offset: .58, easing: 'cubic-bezier(.25,.8,.35,1)' },
+        { transform: 'translateY(-6%) scale(.98, 1.04)', offset: .78, easing: 'cubic-bezier(.4,0,.6,1)' },
+        { transform: 'none' }
+      ], { duration: 1080, delay, fill: 'backwards' });
+      setTimeout(() => Band.kick(1, now()), delay + 1080 * .58);
+    }
+    // where a box sits: centre stage, big and half cropped at an edge (tilted), or waiting just off screen
+    const AS = [555 / 1400, 588 / 1400, 568 / 1400, .5];      // box height ÷ width; the bundle pile is taller
+    const offSide = els.map(() => 1);                         // which side a waiting box sits off (−1 left, 1 right)
+    const slotOf = (i, c) => { const rel = ((i - c) % N + N) % N; return rel === 0 ? 'c' : rel === 1 ? 'r' : rel === N - 1 ? 'l' : 'h'; };
+    function geom(i, slot) {
+      const k = i === 3 ? .86 : 1;
+      if (slot === 'c') return { x: view.px, y: view.py, w: view.bw * k, r: -5, o: 1 };
+      const sw = view.bw * (view.mobile ? .5 : .64) * k, show = view.mobile ? .3 : .56;   // share of a side box on screen
+      const left = slot === 'l' || (slot === 'h' && offSide[i] < 0);
+      const y = view.py + view.bh * (view.mobile ? .04 : .12);
+      if (slot === 'h') return { x: left ? -sw * .8 : view.W + sw * .8, y, w: sw * .9, r: left ? -12 : 12, o: 0 };
+      return { x: left ? sw * (show - .5) : view.W - sw * (show - .5), y, w: sw, r: left ? -6 : 6, o: 1 };
+    }
+    function apply(i, g, slot, instant) {
+      const el = els[i];
+      if (instant) el.classList.add('no-tr');
+      Object.assign(el.style, { left: g.x.toFixed(1) + 'px', top: g.y.toFixed(1) + 'px', width: g.w.toFixed(1) + 'px', rotate: g.r + 'deg', opacity: g.o, zIndex: slot === 'c' ? 3 : slot === 'h' ? 1 : 2 });
+      el.classList.toggle('is-on', slot !== 'h');
+      el.classList.toggle('is-side', slot === 'l' || slot === 'r');
+      el.setAttribute('aria-hidden', slot === 'c' ? 'false' : 'true');
+      if (instant) { void el.offsetWidth; el.classList.remove('no-tr'); }
+    }
+    const place = (i, instant) => { const s = slotOf(i, front); apply(i, geom(i, s), s, instant); };
+    const layoutAll = () => els.forEach((_, i) => place(i, true));
+    // a box that has to cross to the other side, or leave, slides out first, then comes back in from the other side
+    function wrap(i, outDir, comeBack) {
+      const el = els[i], dx = outDir * view.W * .3;
+      el.style.zIndex = 1;
+      const a1 = el.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${dx}px) scale(.88)`, opacity: 0 }],
+        { duration: 430, easing: 'cubic-bezier(.55,0,.8,.3)', fill: 'forwards' });
+      el._wrap = a1;
+      a1.finished.then(() => {
+        el._wrap = null; place(i, true);
+        if (comeBack) el.animate([{ transform: `translateX(${-dx}px) scale(.88)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.85,.25,1)' });
+        a1.cancel();
+      }, () => {});
+    }
+    // the landing: the box squashes, cookie crumbs jump off it, the headline flinches, the band dips
+    function smash(i, dir) {
+      if (CALM) return;
+      inners[i].animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.05,.93)', offset: .28 }, { transform: 'scale(.988,1.022)', offset: .62 }, { transform: 'scale(1,1)' }], { duration: 600, easing: 'ease-out' });
+      $$('#h1 .line').forEach((l, k) => l.animate([{ transform: 'none' }, { transform: 'scale(1.02,.88)', offset: .28 }, { transform: 'scale(.994,1.04)', offset: .62 }, { transform: 'none' }], { duration: 560, delay: k ? 0 : 50, easing: 'ease-out' }));
+      Band.kick(dir, now());
+      const host = $('#crumbs'), g = geom(i, 'c'), base = g.y + g.w * AS[i] * .42;
+      const COLORS = ['#C48D55', '#A86A35', '#E0A262', '#7A4A2A', '#D9B07A'];
+      for (let k = 0; k < 14; k++) {
+        const s = 4 + Math.random() * 7, d = Math.random() < .5 ? -1 : 1, c = document.createElement('i');
+        c.className = 'crumb';
+        c.style.cssText = `left:${(g.x - g.w * .3 + Math.random() * g.w * .6).toFixed(1)}px;top:${base.toFixed(1)}px;width:${s.toFixed(1)}px;height:${(s * .78).toFixed(1)}px;background:${COLORS[k % 5]}`;
+        host.append(c);
+        const dx = d * (50 + Math.random() * 190), up = 35 + Math.random() * 120, spin = d * (180 + Math.random() * 360);
+        c.animate([
+          { transform: 'translate(0,0) rotate(0deg)', opacity: 1, easing: 'cubic-bezier(.2,.7,.4,1)' },
+          { transform: `translate(${(dx * .55).toFixed(1)}px, ${(-up).toFixed(1)}px) rotate(${spin / 2}deg)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.5,0,.9,.6)' },
+          { transform: `translate(${dx.toFixed(1)}px, ${(up * .3).toFixed(1)}px) rotate(${spin}deg)`, opacity: 0 }
+        ], { duration: 750 + Math.random() * 450 }).finished.then(() => c.remove(), () => c.remove());
+      }
+    }
+    // one eased move for every box (.95 s), like the reference; the new centre lands with the smash
+    function move(from, to, dir) {
+      if (Cursor.on) Cursor.show(false);
+      front = to;
+      els.forEach((el, i) => {
+        if (el._wrap) { el._wrap.cancel(); el._wrap = null; }
+        const s0 = slotOf(i, from), s1 = slotOf(i, to);
+        if (CALM || s0 === s1) return place(i, CALM);
+        if (s0 === 'h') {
+          // waiting off screen: start just off the side it enters from, then glide in
+          offSide[i] = s1 === 'l' ? -1 : s1 === 'r' ? 1 : dir;
+          apply(i, geom(i, 'h'), 'h', true);
+          requestAnimationFrame(() => place(i, false));
+          return;
+        }
+        const cross = (s0 === 'l' && s1 === 'r') || (s0 === 'r' && s1 === 'l');
+        if (cross || s1 === 'h') {
+          const out = s0 === 'l' ? -1 : s0 === 'r' ? 1 : -dir;
+          if (s1 === 'h') offSide[i] = out;
+          wrap(i, out, s1 !== 'h');
+          return;
+        }
+        place(i, false);
+      });
+      setTimeout(() => smash(to, dir), CALM ? 0 : 860);
+    }
+    // the centre box breathes and leans toward the pointer; the side boxes bob a little
+    function frame(t) {
+      if (CALM) return;
+      boxes.forEach((b, i) => {
+        b.style.transform = i === front
+          ? `perspective(1400px) translateY(${(Math.sin(t * 1.2) * 6).toFixed(1)}px) rotateY(${(pointer.x * 9).toFixed(2)}deg) rotateX(${(-pointer.y * 6).toFixed(2)}deg)`
+          : `translateY(${(Math.sin(t * 1.1 + i * 1.7) * 5).toFixed(1)}px)`;
+      });
+    }
+    function introSides(delay) {
+      els.forEach((el, i) => {
+        const s = slotOf(i, front);
+        if (s === 'l' || s === 'r') inners[i].animate([{ transform: `translateX(${s === 'l' ? -40 : 40}vw) rotate(${s === 'l' ? -14 : 14}deg)` }, { transform: 'none' }], { duration: 1100, delay, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' });
+      });
+    }
+    return { intro: d => { intro(d); introSides(d + 300); }, frame, move, layoutAll, els, boxes, get front() { return front; } };
+  })();
+
+  /* ───────── Cursor seal ───────── */
+  const Cursor = (() => {
+    const el = $('#cursor');
+    let on = false;
+    function show(v) { on = v && FINE; el.classList.toggle('on', on); Products.boxes.forEach((b, i) => b.classList.toggle('has-cursor', on && i === Products.front)); }
+    if (FINE) {
+      addEventListener('pointermove', e => { pointer.cx = e.clientX; pointer.cy = e.clientY; }, { passive: true });
+      addEventListener('pointerdown', () => on && el.classList.add('press'));
+      addEventListener('pointerup', () => el.classList.remove('press'));
+      addEventListener('scroll', () => on && show(false), { passive: true });
+    }
+    function frame() {
+      if (!FINE) return;
+      pointer.ccx = lerp(pointer.ccx, pointer.cx, CALM ? 1 : .22); pointer.ccy = lerp(pointer.ccy, pointer.cy, CALM ? 1 : .22);
+      el.style.left = pointer.ccx.toFixed(1) + 'px'; el.style.top = pointer.ccy.toFixed(1) + 'px';
+    }
+    return { show, frame, get on() { return on; } };
+  })();
+
+  /* ───────── Dock ───────── */
+  const coins = $$('.coin');
+  coins.forEach(coin => {
+    const i = +coin.dataset.i;
+    coin.setAttribute('aria-label', F[i].name);
+    coin.addEventListener('click', () => go(i));
+    coin.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); e.stopPropagation();
+      const k = clamp(cur + (e.key === 'ArrowRight' ? 1 : -1), 0, N - 1);
+      go(k); coins[k].focus();
+    });
+  });
+  function setInfo(f, animate) {
+    const apply = () => {
+      $('#meta').textContent = f.meta; $('#desc').textContent = f.desc; $('#priceNum').textContent = f.price;
+      $('#add').setAttribute('aria-label', `Add ${f.name}${f.key === 'bundle' ? '' : ' box'} to cart, EGP ${f.price}`);
+    };
+    if (!animate) return apply();
+    const info = $('#info'), price = $('#add .add-price');
+    info.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(6px)' }], { duration: 180, fill: 'forwards' });
+    // the price seal spins away and stamps back down with the new price
+    price.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40%)' }], { duration: 220, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+    setTimeout(() => {
+      apply();
+      info.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
+      price.animate([{ opacity: 0, transform: 'translateY(-50%) scale(1.1)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
+    }, 300);
+  }
+  $('#add').addEventListener('click', e => addToCart(e));
+
+  /* ───────── Cart: the shared cart (assets/melt.js); from the hero, the box on stage is what flies ───────── */
+  function addToCart(e, i = cur, src = null, add = $('#add'), seal = null) {
+    MELT.addToCart(e, i, src || Products.els[Products.front].querySelector('.box-w > img:last-of-type'), add, seal);
+  }
+
+  /* ───────── Moving between flavours ─────────
+     A coin, a side box, an arrow key or a swipe picks the flavour; the move plays out like the reference
+     (about a second, eased), and a move asked for while one is playing waits its turn. */
+  let busy = false, queued = null;
+  function go(to, dir) {
+    if (busy) { queued = to === cur ? null : to; return; }
+    if (to === cur) return;
+    busy = true;
+    const from = cur; cur = to;
+    // the row is a loop: the neighbour to the right is always "next", even from the last flavour back to the first
+    if (dir == null) { const rel = ((to - from) % N + N) % N; dir = rel === 1 ? 1 : rel === N - 1 ? -1 : to > from ? 1 : -1; }
+    const f = F[cur];
+    hero.dataset.flavor = f.key; document.body.dataset.flavor = f.key;
+    coins.forEach((c, i) => { c.setAttribute('aria-selected', i === cur); c.tabIndex = i === cur ? 0 : -1; });
+    Products.move(from, to, dir);
+    if (CALM) { Band.set(f); Lettering.set(f, cur, dir, 'instant'); Garnish.setTypes(f); setInfo(f, false); }
+    else {
+      Band.pourIn(f, now());
+      Lettering.set(f, cur, dir, 'swap');
+      Garnish.swap(dir, f);
+      setInfo(f, true);
+    }
+    setTimeout(() => { busy = false; if (queued != null) { const q = queued; queued = null; go(q); } }, CALM ? 300 : 1050);
+  }
+  const step = d => go((cur + d + N) % N, d);
+  // arrow keys, while the hero is on screen
+  addEventListener('keydown', e => {
+    if (!entered || scrollY > hero.offsetHeight * .5 || (e.target.closest && e.target.closest('input, textarea, select, summary'))) return;
+    if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+  });
+  /* ───────── Dragging between the boxes ─────────
+     Grab the hero anywhere (a mouse or a finger) and pull sideways: the boxes follow your hand, and letting go past a
+     short distance moves one flavour that way; up and down still scroll the page. A plain click still opens the box
+     in the middle or picks one at the edge. */
+  const Drag = (() => {
+    const stage = $('#stage');
+    let id = null, sx = 0, sy = 0, dx = 0, lock = null, ended = -1e4;
+    const skip = el => el.closest('.dock, .nav, .abar, a, button, input');
+    const reset = () => { id = null; lock = null; hero.classList.remove('is-grab', 'is-dragging'); };
+    hero.addEventListener('pointerdown', e => {
+      if (!entered || e.button > 0 || skip(e.target)) return;
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; lock = null;
+      hero.classList.add('is-grab');
+      if (e.pointerType === 'mouse') e.preventDefault();   // no text selection while pulling
+    });
+    addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      const mx = e.clientX - sx, my = e.clientY - sy;
+      if (!lock) {
+        if (Math.hypot(mx, my) < 7) return;
+        lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+        if (lock === 'y') return reset();
+        hero.classList.add('is-dragging');
+        if (Cursor.on) Cursor.show(false);
+      }
+      dx = mx;
+      // the boxes follow the hand, a little less the further it goes
+      if (!CALM) stage.style.translate = `${(Math.sign(dx) * Math.pow(Math.abs(dx), .82) * .9).toFixed(1)}px 0`;
+    }, { passive: true });
+    const end = e => {
+      if (e.pointerId !== id) return;
+      const pulled = lock === 'x' ? dx : 0;
+      reset();
+      if (!pulled) return;
+      ended = performance.now();
+      if (Math.abs(pulled) > 60) step(pulled < 0 ? 1 : -1);
+      // whatever happens, the stage springs back under the boxes
+      const from = stage.style.translate;
+      stage.style.translate = '';
+      if (!CALM && from) stage.animate([{ translate: from }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+    };
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+    // a click that only ends a drag doesn't count as a click
+    return { moved: () => performance.now() - ended < 350 };
+  })();
+
+  /* ───────── Layout ───────── */
+  const ASPECT = 555 / 1400;                                   // the box render: height ÷ width
+  const TILT = 5 * Math.PI / 180;                              // the centre box leans 5°
+  const ON_SCREEN = ASPECT * Math.cos(TILT) + Math.sin(TILT);  // height of the leaning box, per unit of width
+  function layout() {
+    const hr = hero.getBoundingClientRect();
+    view.W = hr.width; view.H = hr.height; view.mobile = view.W < 760;
+    let pw = view.mobile ? view.W * .92 : Math.min(view.W * .54, 820);
+    // offsets, not rects: the dock and lettering may still be mid-entrance (transformed)
+    const top = copy.offsetTop + copy.offsetHeight, bottom = dock.offsetTop;
+    const avail = bottom - top;
+    const fit = avail * (view.mobile ? .8 : .86);
+    if (pw * ON_SCREEN > fit) pw = fit / ON_SCREEN;
+    const ph = pw * ASPECT;
+    view.bw = pw; view.bh = ph; view.px = view.W / 2;
+    // the box sits exactly midway between the headline and the dock
+    view.py = top + avail / 2;
+    // on a phone the box spans the screen, so the melt line sits near its bottom and the drips run out below it
+    view.base = view.py + ph * (view.mobile ? .36 : .1);
+    hero.style.setProperty('--box-w', pw + 'px');
+    hero.style.setProperty('--prod-x', view.px + 'px');
+    hero.style.setProperty('--prod-y', view.py + 'px');
+    Band.resize(view.W, view.H, view.base);
+    Lettering.fitGhost();
+    Garnish.layout();
+    Products.layoutAll();
+    placeSparkles();
+    Sections.layout();
+  }
+  function placeSparkles() {
+    const box = $('#sparkles'); box.textContent = '';
+    const r = rng(9), n = view.mobile ? 7 : 12;
+    const cTop = copy.offsetTop - 10, cBot = copy.offsetTop + copy.offsetHeight + 6, cHalf = Math.min(view.W, $('#h1').offsetWidth + 40) / 2;
+    for (let i = 0; i < n; i++) {
+      let x, y, tries = 0, clash;
+      do {
+        x = 12 + r() * (view.W - 24); y = 96 + r() * (view.base - 130); tries++;
+        clash = (y > cTop && y < cBot && Math.abs(x - view.W / 2) < cHalf) || (Math.abs(x - view.px) < view.bw * .56 && Math.abs(y - view.py) < view.bh * .7);
+      } while (tries < 40 && clash);
+      if (clash) continue;
+      const s = document.createElement('span'); s.className = 'sparkle';
+      s.innerHTML = '<svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>';
+      const size = (view.mobile ? 9 : 12) + r() * (view.mobile ? 8 : 12);
+      Object.assign(s.style, { left: x + 'px', top: y + 'px', width: size + 'px', height: size + 'px', animationDelay: (-r() * 3.4).toFixed(2) + 's' });
+      box.appendChild(s);
+    }
+  }
+  let rq = 0;
+  addEventListener('resize', () => { clearTimeout(rq); rq = setTimeout(layout, 80); });
+
+  /* ───────── Pointer parallax ───────── */
+  if (FINE && !CALM) hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    pointer.tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1);
+    pointer.ty = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => { pointer.tx = 0; pointer.ty = 0; });
+
+  /* ───────── Main loop ───────── */
+  function loop() {
+    const t = now();
+    pointer.x = lerp(pointer.x, pointer.tx, .06); pointer.y = lerp(pointer.y, pointer.ty, .06);
+    // nothing in the hero needs drawing while it's scrolled away, or while the preloader still covers it
+    // (drawing it underneath was taking frame time away from the preloader)
+    if (heroOn && entered) {
+      Band.frame(t, .5);
+      Garnish.frame(t);
+      Products.frame(t);
+    }
+    Cursor.frame();
+    requestAnimationFrame(loop);
+  }
+  let heroOn = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { heroOn = en.isIntersecting; }).observe(hero);
+
+  /* ───────── Hero entrance ───────── */
+  function enter() {
+    Band.pourIn(F[cur], now());
+    document.body.classList.add('is-in', 'nav-in');
+    Lettering.set(F[cur], cur, 1, 'intro');
+    Products.intro(280);
+    Garnish.intro(420);
+    entered = true;
+  }
+
+  /* ───────── Preloader ─────────
+     POP: the frozen logo cracks and its ice shell shatters off.
+     BAKE: the oven dial sweeps from −18°C to 180°C; the room warms from freezer blue to cream, the letters rise like dough.
+     DING: the letters slump and drip, a few drops let go, and the colour pours down into the page.
+     Everything runs on one fixed clock, so nothing can stall halfway: only the very end waits, and only for the fonts and the first box. */
+  const Loader = (() => {
+    const el = $('#loader'), cold = $('#ldCold'), snow = $('#ldSnow'), heat = $('#ldHeat'), frost = $('#ldFrost'), shake = $('#ldShake');
+    const logo = $('#ldLogo'), popG = $('#ldPop'), iceWhole = $('#ldIceWhole'), shardsG = $('#ldShards'), crack = $('#ldCrack'), crackGlow = $('#ldCrackGlow'), sweep = $('#ldSweep');
+    const dial = $('#ldDial'), num = $('#ldNum'), label = $('#ldLabel'), runArc = $('#ldRunArc'), knob = $('#ldKnob'), ding = $('#ldDing');
+    const letters = $$('.ld-letter', logo);
+    const r = rng(31);
+    // the clock, in seconds
+    const T = { crack: .75, pop: 1.05, baked: 2.35, melted: 3.1 };
+
+    // dial ticks: −18 → 180 over a 270° sweep
+    const ticks = $('#ldTicks');
+    for (let i = 0; i <= 27; i++) {
+      const a = (135 + i * 10) * Math.PI / 180, major = i % 3 === 0, r0 = major ? 50 : 54, r1 = 59;
+      const l = mk('line'); l.setAttribute('x1', (80 + Math.cos(a) * r0).toFixed(2)); l.setAttribute('y1', (80 + Math.sin(a) * r0).toFixed(2));
+      l.setAttribute('x2', (80 + Math.cos(a) * r1).toFixed(2)); l.setAttribute('y2', (80 + Math.sin(a) * r1).toFixed(2));
+      if (major) l.setAttribute('class', 'major'); ticks.append(l);
+    }
+    const rays = $('#ldDingRays');
+    for (let i = 0; i < 9; i++) {
+      const a = (-160 + i * 25) * Math.PI / 180, l = mk('line');
+      l.setAttribute('x1', (Math.cos(a) * 44).toFixed(1)); l.setAttribute('y1', (Math.sin(a) * 44).toFixed(1));
+      l.setAttribute('x2', (Math.cos(a) * 60).toFixed(1)); l.setAttribute('y2', (Math.sin(a) * 60).toFixed(1)); rays.append(l);
+    }
+    function setDial(k, temp) {
+      runArc.style.strokeDashoffset = (1 - k).toFixed(4);
+      const a = (135 + 270 * k) * Math.PI / 180;
+      knob.setAttribute('cx', (80 + Math.cos(a) * 66).toFixed(2)); knob.setAttribute('cy', (80 + Math.sin(a) * 66).toFixed(2));
+      const t = (temp < 0 ? '−' : '') + Math.abs(Math.round(temp));
+      if (num.textContent !== t) num.textContent = t;
+    }
+
+    // drips hang from the lowest points of each letter (logo units), and merge with it through the goo filter
+    const SPOTS = { m: [[58, 284, 20, 118, 1], [205, 274, 13, 58], [352, 282, 17, 92]], e: [[478, 289, 22, 150, 1], [545, 289, 12, 46]], l: [[698, 289, 19, 112, 1], [775, 280, 12, 52]], t: [[884, 287, 21, 134, 1]] };
+    const drips = [];
+    letters.forEach(g => {
+      const host = g.querySelector('.ld-drips');
+      for (const [x, y, rad, L, falls] of SPOTS[g.dataset.k]) {
+        const neck = mk('rect'), bulb = mk('circle'), hl = mk('ellipse');
+        host.append(neck, bulb); $('#ldHl').append(hl);
+        drips.push({ x, y, r: rad, L, neck, bulb, hl, falls: !!falls });
+      }
+    });
+    // g: how far the drips have run (0…1); fallT: seconds since the falling drops let go
+    function drawDrips(g, fallT, t) {
+      for (const d of drips) {
+        const falling = d.falls && fallT > 0;
+        let rr = d.r * (.6 + .4 * Math.min(1, g * 1.5));
+        let cy = d.y - rr * .7 + d.L * g * (falling ? 1 : (.84 + .16 * Math.sin(t * 2.6 + d.x)));
+        let neckBottom = cy;
+        if (falling) {
+          const y0 = cy, fy = y0 + 90 * fallT + 1200 * fallT * fallT;
+          rr *= clamp(1 - (fy - y0) / 220, 0, 1);       // shrinks away as it falls
+          cy = fy; neckBottom = d.y - 6 + d.L * Math.max(0, g - fallT * 2) * .3;
+        }
+        d.bulb.setAttribute('cx', d.x); d.bulb.setAttribute('cy', cy.toFixed(1)); d.bulb.setAttribute('r', Math.max(0, rr).toFixed(1));
+        d.neck.setAttribute('x', (d.x - rr * .48).toFixed(1)); d.neck.setAttribute('width', Math.max(0, rr * .96).toFixed(1)); d.neck.setAttribute('rx', Math.max(0, rr * .48).toFixed(1));
+        d.neck.setAttribute('y', d.y - 16); d.neck.setAttribute('height', Math.max(0, neckBottom - (d.y - 16)).toFixed(1));
+        const show = g > .12 && rr > 2;
+        d.hl.setAttribute('cx', (d.x - rr * .34).toFixed(1)); d.hl.setAttribute('cy', (cy - rr * .28).toFixed(1));
+        d.hl.setAttribute('rx', show ? (rr * .2).toFixed(1) : 0); d.hl.setAttribute('ry', show ? (rr * .32).toFixed(1) : 0);
+      }
+    }
+
+    // the ice shell is cut into shards along a jittered triangle grid; the same edges are the crack lines
+    const BX0 = -16, BY0 = -16, BX1 = 1102, BY1 = 316, COLS = 8, ROWS = 3, pts = [];
+    for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
+      const ex = i === 0 || i === COLS, ey = j === 0 || j === ROWS;
+      pts.push([BX0 + (BX1 - BX0) * i / COLS + (ex ? 0 : (r() - .5) * 96), BY0 + (BY1 - BY0) * j / ROWS + (ey ? 0 : (r() - .5) * 64)]);
+    }
+    const Pt = (i, j) => j * (COLS + 1) + i, tris = [];
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+      const a = Pt(i, j), b = Pt(i + 1, j), c = Pt(i, j + 1), d = Pt(i + 1, j + 1);
+      if ((i + j) % 2) tris.push([a, b, d], [a, d, c]); else tris.push([a, b, c], [b, d, c]);
+    }
+    const defs = $('#ldDefs');
+    const shards = tris.map((t, k) => {
+      const cx = (pts[t[0]][0] + pts[t[1]][0] + pts[t[2]][0]) / 3, cy = (pts[t[0]][1] + pts[t[1]][1] + pts[t[2]][1]) / 3;
+      // each shard is grown a little past its edges so neighbours overlap: no seams before they fly apart
+      const grown = t.map(i => { const [x, y] = pts[i], dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1; return [x + dx / l * 3, y + dy / l * 3]; });
+      const cp = mk('clipPath'); cp.id = 'ldShard' + k;
+      const poly = mk('polygon'); poly.setAttribute('points', grown.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')); cp.append(poly); defs.append(cp);
+      const g = mk('g'); g.setAttribute('clip-path', `url(#ldShard${k})`);
+      const u = mk('use'); u.setAttribute('href', '#iceAll'); g.append(u); shardsG.append(g);
+      g.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+      return { g, cx, cy, poly: grown };
+    });
+
+    /* A picture of the ice shell, taken once at the start. The shatter draws its 48 pieces from it on one
+       canvas: flying 48 clipped copies of the vector ice (five layers of the whole logo each) is what made
+       the preloader stall at the POP. */
+    const iceCv = $('#ldIce');
+    let iceBmp = null, ice = null;
+    function prepareIce() {
+      const w = shake.offsetWidth; if (!w) return;
+      const S = w / 1126 * Math.min(devicePixelRatio || 1, 2), W = Math.ceil(1126 * S), H = Math.ceil(340 * S);
+      const ser = new XMLSerializer();
+      const defsXML = ['lg-m', 'lg-e', 'lg-l', 'lg-t', 'lg-tm1', 'lg-tm2', 'ice', 'iceShine', 'frostDots', 'iceLetters', 'iceAll']
+        .map(id => { const n = document.getElementById(id); return n ? ser.serializeToString(n) : ''; }).join('');
+      const src = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 1126 340" width="${W}" height="${H}"><defs>${defsXML}</defs><use href="#iceAll"/></svg>`;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        c.getContext('2d').drawImage(img, 0, 0, W, H);
+        iceBmp = c; URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(new Blob([src], { type: 'image/svg+xml' }));
+    }
+    // the same timing curve the shards used before: cubic-bezier(.3,.1,.75,1)
+    const bez = (() => {
+      const cx = .9, bx = 3 * (.75 - .3) - cx, ax = 1 - cx - bx, cy = .3, by = 3 * (1 - .1) - cy, ay = 1 - cy - by;
+      const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+      return x => { let t = x; for (let i = 0; i < 8; i++) { const e = X(t) - x, d = dX(t); if (Math.abs(e) < 1e-5 || !d) break; t -= e / d; } return Y(clamp(t, 0, 1)); };
+    })();
+    function drawIce() {
+      const ctx = iceCv.getContext('2d'), el = (now() - ice.t0) * 1000, { ox, oy, S } = ice;
+      ctx.clearRect(0, 0, iceCv.width, iceCv.height);
+      let alive = false;
+      for (const p of ice.list) {
+        const u = (el - p.delay) / p.dur;
+        if (u >= 1) continue;
+        alive = true;
+        let tx = 0, ty = 0, rot = 0, op = 1;
+        if (u > 0) {
+          const e = bez(u);
+          if (e < .28) { const q = e / .28; tx = p.vx * .45 * q; ty = p.vy * .45 * q; rot = p.rot * .35 * q; }
+          else { const q = (e - .28) / .72; tx = lerp(p.vx * .45, p.vx, q); ty = lerp(p.vy * .45, p.vy + 900, q); rot = lerp(p.rot * .35, p.rot, q); op = 1 - q; }
+        }
+        ctx.save();
+        ctx.globalAlpha = op;
+        ctx.translate(ox + (p.cx + 20 + tx) * S, oy + (p.cy + 20 + ty) * S);
+        ctx.rotate(rot * Math.PI / 180);
+        ctx.beginPath();
+        p.poly.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo']((x - p.cx) * S, (y - p.cy) * S));
+        ctx.closePath(); ctx.clip();
+        ctx.drawImage(iceBmp, (-20 - p.cx) * S, (-20 - p.cy) * S, 1126 * S, 340 * S);
+        ctx.restore();
+      }
+      if (!alive) { ice = null; iceCv.remove(); }
+    }
+    const IMPACT = [512, 150];
+    {
+      const seen = new Set(), edges = [];
+      tris.forEach(t => [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]].forEach(([a, b]) => {
+        const key = Math.min(a, b) + '-' + Math.max(a, b); if (seen.has(key)) return; seen.add(key);
+        const A = pts[a], B = pts[b];
+        if ((A[0] === BX0 && B[0] === BX0) || (A[0] === BX1 && B[0] === BX1) || (A[1] === BY0 && B[1] === BY0) || (A[1] === BY1 && B[1] === BY1)) return;
+        const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+        edges.push({ A, B, mx, my, dist: Math.hypot(mx - IMPACT[0], my - IMPACT[1]) });
+      }));
+      edges.sort((p, q) => p.dist - q.dist);
+      const d = edges.map(({ A, B, mx, my }) => {
+        const [S, E] = Math.hypot(A[0] - IMPACT[0], A[1] - IMPACT[1]) < Math.hypot(B[0] - IMPACT[0], B[1] - IMPACT[1]) ? [A, B] : [B, A];
+        const nx = -(E[1] - S[1]), ny = E[0] - S[0], nl = Math.hypot(nx, ny) || 1, j = (r() - .5) * 18;
+        return `M${S[0].toFixed(1)} ${S[1].toFixed(1)}L${(mx + nx / nl * j).toFixed(1)} ${(my + ny / nl * j).toFixed(1)}L${E[0].toFixed(1)} ${E[1].toFixed(1)}`;
+      }).join('');
+      crack.setAttribute('d', d); crackGlow.setAttribute('d', d);
+    }
+
+    // freezer weather: light snow and a few glints on the ice
+    for (let i = 0; i < 30; i++) {
+      const f = document.createElement('i'), sz = 1.5 + r() * 3;
+      Object.assign(f.style, { left: (r() * 100) + '%', width: sz + 'px', height: sz + 'px', opacity: (.3 + r() * .5).toFixed(2), animationDuration: (5 + r() * 6).toFixed(2) + 's', animationDelay: (-r() * 10).toFixed(2) + 's' });
+      f.style.setProperty('--drift', ((r() - .5) * 80).toFixed(0) + 'px');
+      snow.append(f);
+    }
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('span'); s.className = 'sparkle';
+      s.innerHTML = '<svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>';
+      const sz = 10 + r() * 12;
+      Object.assign(s.style, { left: (6 + r() * 88) + '%', top: (8 + r() * 60) + '%', width: sz + 'px', height: sz + 'px', animationDelay: (-r() * 3) + 's', animationDuration: (1.6 + r() * 1.6) + 's' });
+      frost.append(s);
+    }
+
+    function run() {
+      scrollTo(0, 0);
+      prepareIce();
+      if (document.fonts) ['900 40px Fraunces', '700 12px Montserrat'].forEach(f => document.fonts.load(f).catch(() => {}));
+      // the only thing the ending waits for: the fonts and the first box (and never for long)
+      let ready = false;
+      const first = $('.product[data-i="0"] img');
+      Promise.all([
+        document.fonts ? document.fonts.ready : Promise.resolve(),
+        (first.complete ? Promise.resolve() : first.decode ? first.decode() : new Promise(res => first.onload = res)).catch(() => {})
+      ]).then(() => { ready = true; });
+
+      const t0 = now();
+      const did = {};
+      const once = (k, fn) => { if (!did[k]) { did[k] = true; fn(); } };
+      // the frozen logo drops in and lands, settling with a small bounce
+      logo.animate([
+        { transform: 'translateY(-48px)', opacity: 0, easing: 'cubic-bezier(.5,0,.85,.45)' },
+        { transform: 'translateY(7px)', opacity: 1, offset: .58, easing: 'cubic-bezier(.3,.8,.4,1)' },
+        { transform: 'translateY(-3px)', opacity: 1, offset: .8, easing: 'ease-in-out' },
+        { transform: 'none', opacity: 1 }], { duration: 760 });
+      dial.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 180, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+      setDial(0, -18);
+
+      // only touch the page when a value actually changes: every write costs a style pass
+      const memo = new Map();
+      const put = (key, v, fn) => { if (memo.get(key) !== v) { memo.set(key, v); fn(v); } };
+      function frame() {
+        const s = now() - t0;
+        if (s >= T.crack) once('crack', crackUp);
+        if (s >= T.pop) once('pop', shatter);
+        if (ice) drawIce();
+        // BAKE: one fixed sweep of the dial; the room goes from freezer blue to cream and the oven glow comes up
+        const k = easeInOut(clamp((s - T.pop) / (T.baked - T.pop), 0, 1));
+        const temp = -18 + 198 * k, warm = clamp(k * 1.15, 0, 1);
+        put('k', k.toFixed(4), () => setDial(k, temp));
+        if (did.pop && !did.ding) put('label', temp < 0 ? 'Thawing' : 'Baking', v => label.textContent = v);
+        put('cold', (1 - warm).toFixed(3), v => cold.style.opacity = v);
+        put('snow', (1 - clamp(k * 1.6, 0, 1)).toFixed(3), v => snow.style.opacity = v);
+        put('heat', (clamp((k - .2) / .8, 0, 1) * .9).toFixed(3), v => heat.style.opacity = v);
+        put('ink', mixHex('FFF1E7', '3A1E14', clamp(warm * 1.3, 0, 1)), v => dial.style.setProperty('--ink', v));
+        // the dough rises in the oven, then slumps when it melts
+        const rise = clamp((k - .3) / .7, 0, 1);
+        if (!did.ding && rise > 0) letters.forEach((g, i) => g.style.transform = `scale(${(1 + .025 * rise).toFixed(4)}, ${(1 + .05 * rise * (1 + .15 * Math.sin(s * 3 + i))).toFixed(4)})`);
+        if (s >= T.baked) once('ding', dingIt);
+        const g = s < T.baked ? clamp((k - .7) / .3, 0, 1) * .36 : .36 + .64 * easeIn(clamp((s - T.baked) / .65, 0, 1));
+        const leaving = did.leave ? clamp((s - did.leaveAt) / .5, 0, 1) : 0;
+        const gg = g * (1 - leaving * .85), fallT = s - (T.baked + .5);
+        if (gg > 0 || fallT > 0 || !did.idleDrips) { drawDrips(gg, fallT, s); did.idleDrips = true; }
+        // leave on time: a late font or picture simply arrives in the hero, the loader never sits and waits
+        if (s >= T.melted && (ready || s > T.melted + .45)) once('leave', () => { did.leaveAt = s; leave(); });
+        if (!did.done) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      function crackUp() {
+        label.textContent = 'Frozen';
+        [crackGlow, crack].forEach(p => p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 240, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }));
+        // the shell gives: a short, sharp shiver as the crack runs through it
+        shake.animate([{ transform: 'none' }, { transform: 'translate(-3px, 1px) rotate(-.5deg)' }, { transform: 'translate(3px, -1px) rotate(.5deg)' }, { transform: 'translate(-2px, 0) rotate(-.2deg)' }, { transform: 'translate(1px, 0)' }, { transform: 'none' }], { duration: 280, easing: 'ease-out' });
+      }
+      function shatter() {   // POP
+        crack.parentNode.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+        frost.style.opacity = 0;
+        if (iceBmp) {
+          // the fast way: every piece drawn from the one picture of the ice, on one canvas
+          const dpr = Math.min(devicePixelRatio || 1, 2), lr = logo.getBoundingClientRect();
+          iceCv.width = Math.round(innerWidth * dpr); iceCv.height = Math.round(innerHeight * dpr);
+          ice = { t0: now(), ox: lr.left * dpr, oy: lr.top * dpr, S: lr.width / 1126 * dpr, list: shards.map(sh => {
+            const dx = sh.cx - IMPACT[0], dy = sh.cy - IMPACT[1], dist = Math.hypot(dx, dy) || 1;
+            const sp = 160 + r() * 240, vx = dx / dist * sp, vy = dy / dist * sp * .5 - 120 - r() * 140, rot = (r() - .5) * 200;
+            return { cx: sh.cx, cy: sh.cy, poly: sh.poly, vx, vy, rot, dur: 820 + r() * 380, delay: dist * .18 };
+          }) };
+          drawIce();                       // the pieces are on screen in the same frame the whole shell goes
+          iceWhole.style.display = 'none';
+          popG.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(.985)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+          return;
+        }
+        iceWhole.style.display = 'none'; shardsG.style.display = '';
+        iceCv.remove();
+        shards.forEach(sh => {
+          const dx = sh.cx - IMPACT[0], dy = sh.cy - IMPACT[1], dist = Math.hypot(dx, dy) || 1;
+          const sp = 160 + r() * 240, vx = dx / dist * sp, vy = dy / dist * sp * .5 - 120 - r() * 140, rot = (r() - .5) * 200;
+          sh.g.animate([
+            { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+            { transform: `translate(${(vx * .45).toFixed(1)}px, ${(vy * .45).toFixed(1)}px) rotate(${(rot * .35).toFixed(1)}deg)`, opacity: 1, offset: .28 },
+            { transform: `translate(${vx.toFixed(1)}px, ${(vy + 900).toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`, opacity: 0 }
+          ], { duration: 820 + r() * 380, delay: dist * .18, easing: 'cubic-bezier(.3,.1,.75,1)', fill: 'forwards' });
+        });
+        popG.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(.985)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+      }
+      function dingIt() {   // DING: done baking
+        setDial(1, 180); label.textContent = 'Ready';
+        document.body.classList.add('nav-in');         // the nav slides in behind the loader, so the logo has a fixed spot to land on
+        letters.forEach((g, i) => g.animate(
+          [{ transform: g.style.transform || 'none' }, { transform: 'scale(1.05, .88)' }, { transform: 'scale(.99, 1.03)' }, { transform: 'scale(1.015, .96)' }],
+          { duration: 900, delay: i * 45, easing: 'ease-out', fill: 'forwards' }));
+        sweep.animate([{ transform: 'translateX(0) skewX(-18deg)', opacity: 1 }, { transform: 'translateX(1500px) skewX(-18deg)', opacity: 1 }], { duration: 900, delay: 100, easing: 'cubic-bezier(.4,0,.2,1)' });
+        ding.animate([
+          { opacity: 0, transform: 'scale(.2) rotate(-20deg)' }, { opacity: 1, transform: 'scale(1.18) rotate(4deg)', offset: .25 },
+          { opacity: 1, transform: 'scale(1) rotate(0)', offset: .45 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(.9) translateY(-8px)' }
+        ], { duration: 1000, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+        dial.animate([{ transform: 'none' }, { transform: 'rotate(-6deg) scale(1.06)' }, { transform: 'rotate(4deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+      }
+      function leave() {
+        logo.getAnimations().forEach(a => a.finish());   // measure the logo at rest, not mid-entrance
+        // let the page scroll again now, not after the reveal: on Windows the scrollbar takes ~15px, and if it
+        // appears after the hero is showing, the whole hero jumps sideways. The logo is held where it was.
+        const before = logo.getBoundingClientRect().left;
+        document.body.classList.remove('is-loading');
+        layout();
+        const shift = before - logo.getBoundingClientRect().left;
+        if (Math.abs(shift) > .5) $('#ldStage').style.translate = `${shift.toFixed(1)}px 0`;
+        const navSvg = $('#navLogo');
+        const lr = logo.getBoundingClientRect(), nr = navSvg.getBoundingClientRect();
+        const k = lr.width / 1126;                      // px per logo unit; the viewBox starts at −20
+        const lx = lr.left + 20 * k, ly = lr.top + 20 * k;
+        const s = nr.width / (1086 * k);                 // transform-origin is the svg's top-left corner
+        const tx = nr.left - lr.left - (lx - lr.left) * s, ty = nr.top - lr.top - (ly - lr.top) * s;
+        logo.classList.add('to-cream');
+        $('#ldHl').style.opacity = 0;
+        const fly = logo.animate([{ transform: 'none' }, { transform: `translate(${tx}px, ${ty}px) scale(${s})` }], { duration: 950, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' });
+        el.classList.add('is-leaving');
+        // the hero's own entrance is heavy work; start it a frame later so the logo's flight is already running
+        requestAnimationFrame(() => requestAnimationFrame(enter));
+        // finish on the animation, with a timer as a safety net so the loader can never stay on screen
+        const finish = () => { if (did.done) return; did.done = true; document.body.classList.add('logo-in'); el.remove(); document.body.classList.remove('is-loading'); };
+        fly.finished.then(finish, finish);
+        setTimeout(finish, 1400);
+      }
+    }
+    function skip() { el.remove(); document.body.classList.remove('is-loading'); document.body.classList.add('logo-in'); }
+    return { run, skip };
+  })();
+
+  /* ───────── Start ───────── */
+  Lettering.set(F[cur], cur, 1, 'instant');
+  Garnish.setTypes(F[cur]);
+  setInfo(F[cur], false);
+  document.body.dataset.flavor = F[cur].key;
+  layout();
+  Nav.update();
+  if (document.fonts) document.fonts.ready.then(layout);
+  requestAnimationFrame(loop);
+  if (CALM) { Loader.skip(); Band.set(F[cur]); document.body.classList.add('is-in', 'nav-in'); entered = true; }
+  else if (params.has('skip')) { Loader.skip(); enter(); }   // ?skip: straight to the hero, motion kept (handy while reviewing)
+  else Loader.run();
+})();
+</script>
+<script>
+/* ───────── Home sections in motion ─────────
+   The bundle's three boxes fan out as it scrolls in, with what's inside them floating past at different depths; the
+   About numbers count up (the zero counts down to nothing); the points card can be stamped by hand, and at ten
+   stamps it pays out. Calm mode shows everything as it stands. */
+(() => {
+  'use strict';
+  const { $, $$, clamp, CALM } = MELT;
+
+  // one scroll reading for the sections that move with it: how far each is through the screen (0 as it enters, 1 as
+  // it leaves), or for the bundle how far it has come in
+  const panel = $('.deal-panel'), about = $('#about');
+  if (!CALM) {
+    let queued = false;
+    const through = el => { const r = el.getBoundingClientRect(), vh = innerHeight; return r.bottom < -200 || r.top > vh + 200 ? null : clamp((vh - r.top) / (vh + r.height), 0, 1); };
+    const tick = () => {
+      queued = false;
+      const vh = innerHeight;
+      if (panel) {
+        const r = panel.getBoundingClientRect();
+        if (r.bottom > -100 && r.top < vh + 100) {
+          panel.style.setProperty('--dp', clamp((vh - r.top) / (vh * .8), 0, 1).toFixed(3));
+          panel.style.setProperty('--dz', ((r.top + r.height / 2 - vh / 2) / vh).toFixed(3));
+        }
+      }
+      const pa = about && through(about); if (pa != null) about.style.setProperty('--ap', pa.toFixed(3));
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(tick); } }, { passive: true });
+    addEventListener('resize', tick);
+    tick();
+  }
+
+  /* how it works: the product page's oven. The section holds still while you scroll, and the oven runs the four steps:
+     the tray slides in frosted, the coils glow, the frost goes, the clock runs to 12:00, a spoon dips in, and it's ready */
+  const pb = $('#how-it-works');
+  if (pb && pb.classList.contains('pb')) {
+    pb.style.setProperty('--fill', '#68361B');
+    $('#pbFrost').style.setProperty('--src', `url("${new URL('assets/hero-nutella-sm.webp', location.href).href}")`); // whole address: a url in a custom property resolves against the stylesheet
+    const pbSteps = $$('#pbSteps li'), pbTime = $('#pbTime'), pbTemp = $('#pbTemp'), pbDisp = $('#pbDisp');
+    const sm = (a, b, v) => clamp((v - a) / (b - a), 0, 1);
+    let pbStep = -1;
+    const bake = p => {
+      const b = sm(.18, .6, p), done = sm(.8, .92, p), set = (k, v) => pb.style.setProperty(k, v.toFixed(3));
+      set('--in', sm(0, .14, p)); set('--heat', sm(.15, .4, p) * (1 - done * .5)); set('--frost', 1 - sm(.22, .52, p));
+      set('--on', sm(.14, .2, p)); set('--sp', sm(.62, .69, p)); set('--dip', sm(.67, .72, p) - sm(.73, .79, p)); set('--full', sm(.715, .735, p)); set('--stretch', 1 + sm(.73, .79, p) * 1.9 * (1 - sm(.79, .87, p))); set('--done', done); set('--b', b);
+      const sec = Math.round(b * 720);
+      pbTime.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      const tc = Math.round(-18 + 198 * b); pbTemp.textContent = `${tc < 0 ? '−' : ''}${Math.abs(tc)}°C`;
+      pbDisp.textContent = p < .15 ? 'OFF' : done > .5 ? 'DONE' : '180°';
+      const st = p < .17 ? 0 : p < .62 ? 1 : p < .8 ? 2 : 3;
+      if (st !== pbStep) { pbStep = st; pb.dataset.step = st; pbSteps.forEach((li, k) => { li.classList.toggle('on', k === st); li.classList.toggle('past', k < st); }); }
+    };
+    let ticking = false;
+    const frame = () => {
+      ticking = false;
+      const r = pb.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) bake(clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1));
+    };
+    if (CALM) bake(1);
+    else { addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true }); addEventListener('resize', frame); bake(0); frame(); }
+  }
+  /* our story: the section holds still while the night goes by. How far you are through it moves the moments along,
+     lights the one you're on, fills the line, runs the clock (11:47 pm to 12:01 am; the bake is the minutes ticking by)
+     and warms the light behind */
+  const osPin = $('#osPin'), osTrack = $('#osTrack');
+  if (osPin && osTrack) {
+    const sticky = osPin.firstElementChild, chaps = $$('.chap', osTrack), time = $('#osTime'), mer = $('#osMer');
+    const GLOW = ['#2F74DA', '#8FC4FF', '#FF7A2A', '#D71920', '#C46A21', '#FFF1E7'];
+    const MIN = [23 * 60 + 47, 23 * 60 + 48, 23 * 60 + 49, 24 * 60 + 1];
+    let at = -1, q = false;
+    const phone = matchMedia('(max-width: 759px)');
+    const read = () => {
+      q = false;
+      const r = osPin.getBoundingClientRect(), span = Math.max(1, osPin.offsetHeight - innerHeight);
+      if (r.bottom < -50 || r.top > innerHeight + 50) return;
+      const p = clamp(-r.top / span, 0, 1), n = chaps.length;
+      let x = p * (n - 1);
+      const rail = osTrack.parentElement, rs = getComputedStyle(rail);
+      const inner = rail.clientWidth - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight);
+      if (phone.matches) {
+        // a phone: the moment you're on sits in the middle of the screen and rests there a little before the next
+        // one slides over; the red line fills up to its dot
+        const i = Math.min(n - 2, Math.floor(x)), f = x - i, s = clamp((f - .22) / .56, 0, 1);
+        x = i + s * s * (3 - 2 * s);
+        const w = chaps[0].offsetWidth, gap = parseFloat(getComputedStyle(osTrack).columnGap) || 16, step = w + gap;
+        osTrack.style.transform = `translate3d(${((inner - w) / 2 - x * step).toFixed(1)}px,0,0)`;
+        osTrack.style.setProperty('--tp', ((w / 2 + x * step) / osTrack.offsetWidth).toFixed(3));
+      } else {
+        const shift = Math.max(0, osTrack.offsetWidth - inner);
+        osTrack.style.transform = `translate3d(${(-p * shift).toFixed(1)}px,0,0)`;
+        osTrack.style.setProperty('--tp', p.toFixed(3));
+      }
+      // the clock: a minute a moment, then the twelve minutes in the oven tick by between "Pop it in" and "This"
+      const m = x <= 2 ? MIN[0] + Math.round(x) : x < 3 ? Math.round(MIN[2] + (MIN[3] - MIN[2]) * (x - 2)) : MIN[3];
+      const hh = Math.floor(m / 60) % 24, mm = m % 60;
+      time.textContent = `${hh % 12 || 12}:${String(mm).padStart(2, '0')}`; mer.textContent = hh >= 12 ? 'pm' : 'am';
+      const k = Math.min(n - 1, Math.round(x));
+      // a phone has no times under the dots, so once the clock has stopped it names the moment instead
+      const word = phone.matches && k >= 4;
+      if (word) { time.textContent = $('.chap-time', chaps[k]).textContent; mer.textContent = ''; }
+      time.parentElement.classList.toggle('is-word', word);
+      if (k !== at) { at = k; chaps.forEach((c, i) => { c.classList.toggle('is-now', i === k); c.classList.toggle('is-past', i < k); }); sticky.style.setProperty('--glow', GLOW[k]); sticky.dataset.k = k; }
+    };
+    addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(read); } }, { passive: true });
+    addEventListener('resize', read);
+    read();
+  }
+  /* reviews (home): a showcase, not the product page's module. The score, big, and the reviews running past in two
+     rows the opposite way, each card in its flavour's colour */
+  const rshow = $('#reviews.rshow');
+  if (rshow) {
+    const { REVIEWS, drops, AVG, TOTAL, F, esc } = MELT;
+    $('#rsAvg').textContent = AVG; $('#rsDrops').innerHTML = drops(+AVG); $('#rsCount').textContent = `from ${TOTAL} reviews`;
+    const ago = d => d < 7 ? `${d} days ago` : d < 30 ? `${Math.round(d / 7)} week${Math.round(d / 7) > 1 ? 's' : ''} ago` : 'a month ago';
+    const card = (r, hidden) => {
+      const g = F.find(x => x.key === r.k) || F[0];
+      return `<li class="rs-card${r.img ? ' rs-card--photo' : ''}" style="--c:${g.band}"${hidden ? ' aria-hidden="true"' : ''}>`
+        + `<span class="rs-band"><span class="rs-flav">${esc(g.name)}</span>${drops(r.r, true)}</span>`
+        + (r.img ? `<span class="rs-pic"><img src="${r.img}" alt="" loading="lazy"></span>` : '')
+        + `<b class="rs-t">${esc(r.t)}</b><p class="rs-b">“${esc(r.b)}”</p>`
+        + `<span class="rs-by"><i>${esc(r.n[0])}</i><span>${esc(r.n)}<small>${ago(r.d)}</small></span></span></li>`;
+    };
+    const tracks = $$('.rs-track', rshow), half = Math.ceil(REVIEWS.length / 2);
+    [REVIEWS.slice(0, half), REVIEWS.slice(half).concat(REVIEWS.slice(0, 1))].forEach((list, k) => {
+      // twice over, so the row can run forever without a seam
+      tracks[k].innerHTML = list.map(r => card(r)).join('') + list.map(r => card(r, true)).join('');
+    });
+    // the rows run by themselves (about 38px a second, the top one left, the bottom one right), and a hand can take
+    // them: drag with the mouse or a finger, let go with a flick and the row glides on, then eases back into its
+    // drift. Pointing at a row holds it still. A finger moving up or down still scrolls the page.
+    if (!CALM) {
+      rshow.classList.add('rs--js');
+      const SPEED = 38;
+      const lanes = tracks.map((tr, k) => ({ tr, row: tr.parentElement, dir: k ? -1 : 1, x: 0, v: 0, period: 0, drag: null, hover: false, rest: 0 }));
+      const measure = () => lanes.forEach(l => {
+        const cs = getComputedStyle(l.tr);
+        l.period = (l.tr.scrollWidth - parseFloat(cs.paddingLeft) + (parseFloat(cs.columnGap) || 0)) / 2;
+      });
+      const put = l => {
+        if (l.period) l.x = ((l.x % l.period) + l.period) % l.period;
+        l.tr.style.transform = `translate3d(${(-l.x).toFixed(2)}px,0,0)`;
+      };
+      measure();
+      lanes.forEach(l => { if (l.dir < 0) l.x = l.period * .5; put(l); });
+      addEventListener('resize', () => { measure(); lanes.forEach(put); });
+      lanes.forEach(l => {
+        l.row.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') l.hover = true; });
+        l.row.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') l.hover = false; });
+        l.row.addEventListener('pointerdown', e => {
+          if (e.button > 0) return;
+          l.drag = { sx: e.clientX, sy: e.clientY, x0: l.x, lx: e.clientX, t: performance.now(), lock: e.pointerType === 'mouse' ? 'x' : null, id: e.pointerId };
+          if (e.pointerType === 'mouse') { try { l.row.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ } l.row.classList.add('is-dragging'); }
+          l.v = 0;
+        });
+        l.row.addEventListener('pointermove', e => {
+          const d = l.drag; if (!d) return;
+          const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+          if (!d.lock) {
+            if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+            d.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+            if (d.lock === 'y') { l.drag = null; return; }
+            try { l.row.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ } l.row.classList.add('is-dragging');
+          }
+          const now = performance.now();
+          l.v = -(e.clientX - d.lx) / Math.max(8, now - d.t) * 1000; d.lx = e.clientX; d.t = now;
+          l.x = d.x0 - dx; put(l);
+        });
+        const end = () => {
+          if (!l.drag) return;
+          l.drag = null; l.rest = performance.now(); l.v = Math.max(-1600, Math.min(1600, l.v));
+          l.row.classList.remove('is-dragging');
+        };
+        l.row.addEventListener('pointerup', end); l.row.addEventListener('pointercancel', end);
+      });
+      let last = 0, raf = 0, onScreen = false;
+      const frame = now => {
+        raf = 0;
+        const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
+        lanes.forEach(l => {
+          if (l.drag) return;
+          const target = !l.hover && now - l.rest > 700 ? SPEED * l.dir : 0;
+          l.v += (target - l.v) * Math.min(1, dt * (Math.abs(l.v - target) > 140 ? 2 : 3));
+          l.x += l.v * dt; put(l);
+        });
+        if (onScreen) raf = requestAnimationFrame(frame);
+      };
+      new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; if (onScreen && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe($('.rs-rows', rshow));
+    }
+  }
+  const facts = $('.facts');
+  if (facts && !CALM && 'IntersectionObserver' in window) {
+    const bs = $$('b', facts), orig = bs.map(b => b.textContent);
+    bs.forEach(b => { b.textContent = b.textContent.replace(/\d+/g, m => (m === '0' ? '20' : '0')); });
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return; io.disconnect();
+      const t0 = performance.now() + 300, dur = 1500, ease = u => 1 - Math.pow(1 - u, 3);
+      const step = now => {
+        const u = clamp((now - t0) / dur, 0, 1), e = ease(u);
+        bs.forEach((b, k) => { b.textContent = orig[k].replace(/\d+/g, m => String(m === '0' ? Math.round(20 * (1 - e)) : Math.round(+m * e))); });
+        if (u < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      // whatever happens to the frames, the real numbers are there at the end
+      setTimeout(() => bs.forEach((b, k) => { b.textContent = orig[k]; }), dur + 900);
+    }, { threshold: .5 });
+    io.observe(facts);
+  }
+
+  const card = $('#stampCard'), stamps = $('#stamps');
+  if (card && stamps) {
+    MELT.seals(card);
+    const pts = $('#scPts'), left = $('#scLeft'), START = 7;
+    const seal = () => '<svg viewBox="0 0 100 100"><use href="#seal"/><use href="#lg-m" transform="translate(29.2 34.4) scale(.1)" fill="#FFF1E7"/></svg>';
+    let n = START, busy = false;
+    const show = () => { pts.textContent = n * 10; left.textContent = n >= 10 ? 'EGP 5 off, unlocked' : `${(10 - n) * 10} more for EGP 5 off`; };
+    function press() {
+      if (busy || n >= 10) return;
+      const li = stamps.children[n]; li.innerHTML = seal(); li.classList.add('is-new'); n++; show();
+      card.classList.add('was-pressed');
+      if (n === 10) {
+        busy = true; card.classList.add('is-full');
+        setTimeout(() => {
+          $$('.is-new', stamps).forEach(l => { l.innerHTML = ''; l.classList.remove('is-new'); });
+          n = START; show(); card.classList.remove('is-full'); busy = false;
+        }, 3400);
+      }
+    }
+    card.addEventListener('click', press);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); } });
+  }
+})();
+</script></body>
+</html>
