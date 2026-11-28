@@ -48,7 +48,7 @@ window.MELT_BOOT = () => {
       desc: 'Chocolate-chip cookie dough with a gooey Nutella® center.',
       long: 'Our original. Chocolate-chip cookie dough wrapped around a gooey Nutella® center, frozen in its own tray and ready to bake whenever the craving hits.',
       short: 'Gooey Nutella® center · 3 × 140 g', meta: '3 trays · 140 g each · Bake 11–14 min',
-      price: 375, band: '#D71920', deep: '#9A0F16', cardDeep: '#B9151C', tray: 'assets/tray-nutella.webp', thumb: 'assets/thumb-nutella.webp', trayLg: 'assets/tray-nutella-lg.webp', photo: 'assets/photo-nutella', hero: 'assets/hero-nutella', heroH: 672, trayH: 606, close: 'assets/pull-nutella.webp',
+      price: 375, band: '#D71920', deep: '#9A0F16', cardDeep: '#B9151C', tray: 'assets/tray-nutella.webp', thumb: 'assets/thumb-nutella.webp', trayLg: 'assets/tray-nutella-lg.webp', photo: 'assets/photo-nutella', hero: 'assets/hero-nutella', heroH: 672, trayH: 760, close: 'assets/pull-nutella.webp',
       filling: 'Nutella® hazelnut spread', mixins: 'Chocolate chips', allergens: 'Wheat (gluten), milk, hazelnuts and soy',
       ing: ['hazel', 'chunk'], words: 'og nutella hazelnut chocolate spread classic chip',
       set: ['hazel', 'chunk', 'chunk', 'hazel', 'chunk', 'hazel', 'hazel', 'chunk', 'chunk', 'hazel', 'chunk', 'hazel'] },
@@ -120,10 +120,12 @@ window.MELT_BOOT = () => {
      wider-pitted seal (#sealStamp), its words set straight and big instead of small round the rim. A small word over
      the big one, and one under it; the big one sized to its length. A badge with data-stamp is drawn this way. */
   function stampSVG(top, mid, bottom) {
-    const big = mid.length <= 3 ? 33 : 23;
+    const short = mid.length <= 3, big = short ? 33 : 23;
+    // with nothing on top (BEST / SELLER) the two words sit together in the middle of the seal
+    const midY = short ? 62 : top ? 59.5 : 52, botY = short ? 77 : top ? 74.5 : 66.5;
     const line = (cls, y, words, size) => words ? `<text class="${cls}" x="50" y="${y}" text-anchor="middle"${size ? ` style="font-size:${size}px"` : ''}>${esc(words)}</text>` : '';
     return `<svg class="seal-svg seal-svg--stamp" viewBox="0 0 100 100" aria-hidden="true"><use href="#sealStamp"/>`
-      + line('stamp-sm', 33.5, top) + line('stamp-big', mid.length <= 3 ? 62 : 59.5, mid, big) + line('stamp-sm', mid.length <= 3 ? 77 : 74.5, bottom) + '</svg>';
+      + line('stamp-sm', 33.5, top) + line('stamp-big', midY, mid, big) + line('stamp-sm', botY, bottom) + '</svg>';
   }
   function seals(root = document) {
     $$('.badge, .seal', root).forEach(el => {
@@ -382,7 +384,7 @@ window.MELT_BOOT = () => {
 
   // a product's seal, set as a stamp (see stampSVG): the bundle's saving, or best seller; at most one
   const cardSealHTML = f => f.key === 'bundle' ? '<span class="badge card-seal" data-stamp aria-hidden="true"><b><small>Save</small><span>126</span><small>EGP</small></b></span>'
-    : f.badge === 'Best seller' ? '<span class="badge card-seal" data-stamp aria-hidden="true"><b><small>✦</small><span>Best</span><small>Seller</small></b></span>' : '';
+    : f.badge === 'Best seller' ? '<span class="badge card-seal" data-stamp aria-hidden="true"><b><small></small><span>Best</span><small>Seller</small></b></span>' : '';
   // the card picture: the flavour's colour melts down from the top, and the box (the real one, as printed) stands in it.
   // Its seal isn't in here: it sits on the card's top corner (cardHTML), outside the melting picture
   function meltArtHTML(f) {
