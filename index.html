@@ -14,9 +14,9 @@
 <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 <!-- ?v= is the release: change it (here and in SHARED_V in the router) whenever these files change, so a browser or
      GitHub Pages' cache can never pair this page with an older melt.js -->
-<link rel="stylesheet" href="assets/melt.css?v=20261128">
-<script src="assets/melt-sprite.js?v=20261128"></script>
-<script src="assets/melt.js?v=20261128"></script>
+<link rel="stylesheet" href="assets/melt.css?v=20261128b">
+<script src="assets/melt-sprite.js?v=20261128b"></script>
+<script src="assets/melt.js?v=20261128b"></script>
 <!--
   MELT, the whole site in one file. Every page is a <template> below, and the router at the end of <body> opens the
   one the address asks for: #/ (home), #/shop, #/product?f=kinder, #/story, #/quiz. Shared styles and scripts live in
@@ -110,7 +110,8 @@
 .product--bundle .box-w > img:nth-child(1) { left: 30%; top: 0; transform: rotate(5deg); }
 .product--bundle .box-w > img:nth-child(2) { left: 0; top: 17%; transform: rotate(-4deg); }
 .product--bundle .box-w > img:nth-child(3) { left: 15%; top: 36%; width: 72%; transform: rotate(-1deg); }
-.save { right: 0; top: -11%; width: 24%; rotate: 12deg; }
+/* the bundle's saving: the stamp seal (words straight and big), on the pile's top corner */
+.save { right: -3%; top: -16%; width: 30%; rotate: 12deg; }
 
 /* custom cursor over the box: the house wax seal, "Explore this melt" set inside its rim, the M of the logo in the middle */
 .cursor {
@@ -347,18 +348,18 @@
 
 <main>
 <section class="flavors" id="flavors" aria-label="Flavors">
-  <div class="hero" id="hero" data-flavor="nutella" data-tone="color">
+  <div class="hero" id="hero" data-flavor="bundle" data-tone="color">
     <svg class="band" id="band" preserveAspectRatio="none" aria-hidden="true">
       <path id="bandDeep"/><path id="bandMain"/><path class="band-shine" id="bandShine"/>
       <path id="pourDeep"/><path id="pourMain"/><path class="band-shine" id="pourShine"/>
     </svg>
     <div class="glow" aria-hidden="true"></div>
-    <svg class="ghost" id="ghost" aria-hidden="true"><text id="ghostText" filter="url(#outline)" font-size="100">NUTELLA</text></svg>
+    <svg class="ghost" id="ghost" aria-hidden="true"><text id="ghostText" filter="url(#outline)" font-size="100">BUNDLE</text></svg>
     <div id="sparkles" aria-hidden="true"></div>
     <div class="garnish z0" id="gz0" aria-hidden="true"></div>
 
     <div class="copy" id="copy">
-      <p class="eyebrow chapter" id="chapter"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg><b id="chapNum">01 / 04</b><span class="chap-sep" aria-hidden="true">·</span><span id="chapName">OG Nutella</span></p>
+      <p class="eyebrow chapter" id="chapter"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg><b id="chapNum">01 / 04</b><span class="chap-sep" aria-hidden="true">·</span><span id="chapName">The Bundle</span></p>
       <h1 class="h1" id="h1" aria-label="Made to melt."><span class="line"></span><span class="line"></span></h1>
     </div>
 
@@ -372,7 +373,7 @@
         <img src="assets/box-toffee-sm.webp" srcset="assets/box-toffee-sm.webp 720w, assets/box-toffee.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="568" alt="">
         <img src="assets/box-kinder-sm.webp" srcset="assets/box-kinder-sm.webp 720w, assets/box-kinder.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="588" alt="">
         <img src="assets/box-nutella-sm.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="555" alt="The MELT Bundle: one box of each flavor">
-        <span class="badge save"><svg viewBox="0 0 100 100"><path class="wax js-wax"/><circle class="ring" cx="50" cy="50" r="35"/></svg><b><small>Save</small><span>126</span><small>EGP</small></b></span>
+        <span class="badge save" data-stamp aria-hidden="true"><b><small>Save</small><span>126</span><small>EGP</small></b></span>
       </div></div></div>
     </div>
 
@@ -381,10 +382,10 @@
 
     <div class="dock" id="dock">
       <div class="picker" role="tablist" aria-label="Flavors" id="picker">
-        <button class="coin" role="tab" aria-selected="true" data-i="0"><span class="coin-face"><img class="tray" src="assets/tray-nutella.webp" alt=""></span><span class="coin-name">OG Nutella</span></button>
+        <button class="coin" role="tab" aria-selected="true" data-i="3"><span class="coin-face"><span class="trio"><img src="assets/tray-toffee.webp" alt=""><img src="assets/tray-kinder.webp" alt=""><img src="assets/tray-nutella.webp" alt=""></span></span><span class="coin-name">The Bundle</span></button>
+        <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="0"><span class="coin-face"><img class="tray" src="assets/tray-nutella.webp" alt=""></span><span class="coin-name">OG Nutella</span></button>
         <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="1"><span class="coin-face"><img class="tray" src="assets/tray-kinder.webp" alt=""></span><span class="coin-name">Kinder</span></button>
         <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="2"><span class="coin-face"><img class="tray" src="assets/tray-toffee.webp" alt=""></span><span class="coin-name">Pretzel &amp; Toffee</span></button>
-        <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="3"><span class="coin-face"><span class="trio"><img src="assets/tray-toffee.webp" alt=""><img src="assets/tray-kinder.webp" alt=""><img src="assets/tray-nutella.webp" alt=""></span></span><span class="coin-name">The Bundle</span></button>
       </div>
       <div class="info" id="info">
         <p class="meta" id="meta">3 trays · 140 g each · Bake 11–14 min</p>
@@ -668,7 +669,13 @@
   const now = () => performance.now() / 1000;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mixHex = (a, b, k) => { const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16)); return '#' + pa.map((v, i) => Math.round(lerp(v, pb[i], k)).toString(16).padStart(2, '0')).join(''); };
-  let cur = 0;
+  // the hero opens on the bundle. The flavours still run round in the catalogue's loop (Nutella, Kinder, Toffee, the
+  // bundle, Nutella…), so its neighbours stay Toffee on the left and Nutella on the right; only the count and the
+  // coins start from it: 01 / 04 is the bundle, and its coin comes first.
+  const START = Math.max(0, F.findIndex(f => f.key === 'bundle'));
+  const order = i => (i - START + N) % N;        // a flavour's place in the hero's count: 0 for the bundle
+  const atOrder = p => (p + START) % N;
+  let cur = START;
 
   const hero = $('#hero'), section = $('#flavors'), copy = $('#copy'), dock = $('#dock');
   const view = { W: 0, H: 0, mobile: false, px: 0, py: 0, bw: 0, bh: 0, base: 0 };
@@ -898,7 +905,7 @@
         el.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 200, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'both' });
       };
     };
-    const chapter = i => String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+    const chapter = i => String(order(i) + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
     /* the giant outlined flavour name behind the box */
     const ghostSvg = $('#ghost'), ghost = $('#ghostText');
     const GHOST = { nutella: 'NUTELLA', kinder: 'KINDER', toffee: 'TOFFEE', bundle: 'BUNDLE' };
@@ -945,7 +952,7 @@
     const els = $$('.product').sort((a, b) => a.dataset.i - b.dataset.i);
     const inners = els.map(el => el.querySelector('.product-in'));
     const boxes = els.map(el => el.querySelector('.box-w'));
-    let front = 0;
+    let front = cur;
     boxes.forEach((b, i) => {
       // the box in the middle opens its page; a box at the edge brings you to it (unless the click ended a drag)
       b.addEventListener('click', e => { if (Drag.moved()) return; if (i === front) location.href = MELT.productHref(F[i]); else go(i); });
@@ -1096,8 +1103,9 @@
     coin.addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault(); e.stopPropagation();
-      const k = clamp(cur + (e.key === 'ArrowRight' ? 1 : -1), 0, N - 1);
-      go(k); coins[k].focus();
+      // along the coins as they sit in the dock (the bundle first)
+      const k = atOrder(clamp(order(cur) + (e.key === 'ArrowRight' ? 1 : -1), 0, N - 1));
+      go(k); coins.find(c => +c.dataset.i === k).focus();
     });
   });
   function setInfo(f, animate) {
@@ -1136,7 +1144,7 @@
     if (dir == null) { const rel = ((to - from) % N + N) % N; dir = rel === 1 ? 1 : rel === N - 1 ? -1 : to > from ? 1 : -1; }
     const f = F[cur];
     hero.dataset.flavor = f.key; document.body.dataset.flavor = f.key;
-    coins.forEach((c, i) => { c.setAttribute('aria-selected', i === cur); c.tabIndex = i === cur ? 0 : -1; });
+    coins.forEach(c => { const on = +c.dataset.i === cur; c.setAttribute('aria-selected', on); c.tabIndex = on ? 0 : -1; });
     Products.move(from, to, dir);
     if (CALM) { Band.set(f); Lettering.set(f, cur, dir, 'instant'); Garnish.setTypes(f); setInfo(f, false); }
     else {
@@ -1612,7 +1620,7 @@
   Lettering.set(F[cur], cur, 1, 'instant');
   Garnish.setTypes(F[cur]);
   setInfo(F[cur], false);
-  document.body.dataset.flavor = F[cur].key;
+  hero.dataset.flavor = F[cur].key; document.body.dataset.flavor = F[cur].key;
   layout();
   Nav.update();
   if (document.fonts) document.fonts.ready.then(layout);
@@ -3945,7 +3953,7 @@
   const ROUTES = { '': 'home', index: 'home', home: 'home', shop: 'shop', product: 'product', story: 'story', quiz: 'quiz' };
   const html = document.documentElement, body = document.body;
   const meta = name => document.querySelector(`meta[name="${name}"]`);
-  const SHARED_V = '20261128';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
+  const SHARED_V = '20261128b';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
 
   // if something breaks while a page starts, the page shows anyway instead of sitting behind the preloader for good
   function reveal() {
