@@ -14,9 +14,9 @@
 <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 <!-- ?v= is the release: change it (here and in SHARED_V in the router) whenever these files change, so a browser or
      GitHub Pages' cache can never pair this page with an older melt.js -->
-<link rel="stylesheet" href="assets/melt.css?v=20261128c">
-<script src="assets/melt-sprite.js?v=20261128c"></script>
-<script src="assets/melt.js?v=20261128c"></script>
+<link rel="stylesheet" href="assets/melt.css?v=20261128e">
+<script src="assets/melt-sprite.js?v=20261128e"></script>
+<script src="assets/melt.js?v=20261128e"></script>
 <!--
   MELT, the whole site in one file. Every page is a <template> below, and the router at the end of <body> opens the
   one the address asks for: #/ (home), #/shop, #/product?f=kinder, #/story, #/quiz. Shared styles and scripts live in
@@ -157,6 +157,13 @@
 .coin-name { font: 700 9.5px/1.25 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: rgba(58, 30, 20, .5); text-align: center; text-wrap: balance; transition: color .3s; }
 .coin[aria-selected="true"] .coin-name, .coin:hover .coin-name { color: var(--cocoa); }
 .coin:hover .trio, .coin[aria-selected="true"] .trio { transform: scale(1.06) rotate(-4deg); }
+/* the bundle's coin: its three trays as one small pile, centred on the coin and inside its ring (the shared .trio
+   sits high and wide, which spilled out of the circle) */
+.coin-face .trio { width: 84%; height: 84%; }
+.coin-face .trio img { width: 56%; }
+.coin-face .trio img:nth-child(1) { left: 2%; top: 12%; }
+.coin-face .trio img:nth-child(2) { left: 42%; top: 10%; }
+.coin-face .trio img:nth-child(3) { left: 22%; top: 42%; }
 .info { display: grid; gap: 6px; justify-items: center; }
 .meta { font: 700 10px/1.3 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
 .desc { font: 500 14px/1.5 var(--ui); color: rgba(58, 30, 20, .78); max-width: 36ch; }
@@ -1642,6 +1649,20 @@
   // one scroll reading for the sections that move with it: how far each is through the screen (0 as it enters, 1 as
   // it leaves), or for the bundle how far it has come in
   const panel = $('.deal-panel'), about = $('#about');
+  // what floats in the bundle's picture stays inside the blue panel: the picture is clipped to the panel's own edges
+  // (its corners included; the drips hang below the panel and aren't part of the picture), so a piece drifting down
+  // as you scroll slides behind the melt line instead of out over the cream
+  const art = panel && $('.deal-art', panel);
+  if (art) {
+    const clipArt = () => {
+      const p = panel.getBoundingClientRect(), a = art.getBoundingClientRect(), cs = getComputedStyle(panel);
+      const round = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].join(' ');
+      art.style.clipPath = `inset(${(p.top - a.top).toFixed(1)}px ${(a.right - p.right).toFixed(1)}px ${(a.bottom - p.bottom).toFixed(1)}px ${(p.left - a.left).toFixed(1)}px round ${round})`;
+    };
+    clipArt();
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(clipArt); ro.observe(panel); ro.observe(art); }
+    else addEventListener('resize', clipArt);
+  }
   if (!CALM) {
     let queued = false;
     const through = el => { const r = el.getBoundingClientRect(), vh = innerHeight; return r.bottom < -200 || r.top > vh + 200 ? null : clamp((vh - r.top) / (vh + r.height), 0, 1); };
@@ -3953,7 +3974,7 @@
   const ROUTES = { '': 'home', index: 'home', home: 'home', shop: 'shop', product: 'product', story: 'story', quiz: 'quiz' };
   const html = document.documentElement, body = document.body;
   const meta = name => document.querySelector(`meta[name="${name}"]`);
-  const SHARED_V = '20261128c';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
+  const SHARED_V = '20261128e';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
 
   // if something breaks while a page starts, the page shows anyway instead of sitting behind the preloader for good
   function reveal() {
