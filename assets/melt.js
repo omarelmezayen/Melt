@@ -116,12 +116,22 @@ window.MELT_BOOT = () => {
     const arc = (path, words) => words ? `<text class="seal-arc"><textPath href="#${path}" startOffset="50%" text-anchor="middle">${esc(words)}</textPath></text>` : '';
     return `<svg class="seal-svg" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal"/>${arc('sealTop', top)}<text class="seal-mid"${midId ? ` id="${midId}"` : ''} x="50" y="51" text-anchor="middle" dominant-baseline="central" style="font-size:${size}px">${esc(mid)}</text>${arc('sealBot', bottom)}</svg>`;
   }
+  /* the seal as a stamp, for a badge that has to be read at a glance (a product's "Save 126", "Best seller"): the
+     wider-pitted seal (#sealStamp), its words set straight and big instead of small round the rim. A small word over
+     the big one, and one under it; the big one sized to its length. A badge with data-stamp is drawn this way. */
+  function stampSVG(top, mid, bottom) {
+    const big = mid.length <= 3 ? 33 : 23;
+    const line = (cls, y, words, size) => words ? `<text class="${cls}" x="50" y="${y}" text-anchor="middle"${size ? ` style="font-size:${size}px"` : ''}>${esc(words)}</text>` : '';
+    return `<svg class="seal-svg seal-svg--stamp" viewBox="0 0 100 100" aria-hidden="true"><use href="#sealStamp"/>`
+      + line('stamp-sm', 33.5, top) + line('stamp-big', mid.length <= 3 ? 62 : 59.5, mid, big) + line('stamp-sm', mid.length <= 3 ? 77 : 74.5, bottom) + '</svg>';
+  }
   function seals(root = document) {
     $$('.badge, .seal', root).forEach(el => {
       if (el._seal) return;
       const b = [...el.children].find(c => c.tagName === 'B');
       if (!b) return;
       const sm = [...b.querySelectorAll('small')], sp = b.querySelector('span');
+      if (el.hasAttribute('data-stamp')) { el.innerHTML = stampSVG(sm[0] ? sm[0].textContent.trim() : '', sp ? sp.textContent.trim() : '', sm[1] ? sm[1].textContent.trim() : ''); el._seal = true; return; }
       el.innerHTML = sealSVG(sm[0] ? sm[0].textContent.trim() : '', sp ? sp.textContent.trim() : '✦', sm[1] ? sm[1].textContent.trim() : (el.dataset.bottom || '✦ Melt ✦'), sp && sp.id);
       el._seal = true;
     });
@@ -370,18 +380,20 @@ window.MELT_BOOT = () => {
   [['--drip-photo', 21, 112, 5, 22, 2.4], ['--drip-sauce', 37, 121, 9, 50, 2], ['--drip-stage', 52, 180, 4, 13, 1.4], ['--drip-review', 64, 168, 5, 20, 1.8], ['--drip-card', 83, 88, 14, 62, 2.4], ['--drip-band', 91, 150, 12, 44, 1.6], ['--drip-cta', 17, 34, 46, 150, 1], ['--drip-row', 29, 160, 10, 36, 1.6], ['--drip-shot', 47, 172, 7, 22, 1.6]]
     .forEach(([name, ...a]) => document.documentElement.style.setProperty(name, dripMask(...a)));
 
-  // the card picture: the flavour's colour melts down from the top, and the box (the real one, as printed) stands in it
-  function meltArtHTML(f, opts = {}) {
+  // a product's seal, set as a stamp (see stampSVG): the bundle's saving, or best seller; at most one
+  const cardSealHTML = f => f.key === 'bundle' ? '<span class="badge card-seal" data-stamp aria-hidden="true"><b><small>Save</small><span>126</span><small>EGP</small></b></span>'
+    : f.badge === 'Best seller' ? '<span class="badge card-seal" data-stamp aria-hidden="true"><b><small>✦</small><span>Best</span><small>Seller</small></b></span>' : '';
+  // the card picture: the flavour's colour melts down from the top, and the box (the real one, as printed) stands in it.
+  // Its seal isn't in here: it sits on the card's top corner (cardHTML), outside the melting picture
+  function meltArtHTML(f) {
     const isBundle = f.key === 'bundle';
-    const badge = opts.plain ? '' : isBundle ? '<span class="badge art-save"><b><small>Save</small><span>126</span><small>EGP</small></b></span>'
-      : f.badge === 'Best seller' ? '<span class="badge art-save"><b><small>Best</small><span>✦</span><small>Seller</small></b></span>' : '';
     // a product with its photograph shows it full frame, the flavour's colour melting over its top; otherwise the box
     const box = f.photo
       ? `<img class="ma-photo card-box" src="${f.photo}-sm.webp" srcset="${f.photo}-sm.webp 640w, ${f.photo}.webp 1024w" sizes="(max-width: 759px) 74vw, (max-width: 1199px) 34vw, 25vw" width="1024" height="1024" alt="" loading="lazy" draggable="false">`
       : isBundle
         ? `<span class="ma-box ma-box--pile">${['toffee', 'kinder', 'nutella'].map((k, n) => boxImg(k, n === 2 ? 'card-box-src' : '')).join('')}</span>`
         : boxImg(f.key, 'ma-box card-box');
-    return `<span class="ma-sauce"></span><span class="ma-word" aria-hidden="true" style="--len:${f.word.length}">${esc(f.word)}</span><span class="card-spark" style="left:12%;top:14%"></span><span class="card-spark" style="left:84%;top:40%;animation-delay:-1.6s"></span>${box}${badge}`;
+    return `<span class="ma-sauce"></span><span class="ma-word" aria-hidden="true" style="--len:${f.word.length}">${esc(f.word)}</span><span class="card-spark" style="left:12%;top:14%"></span><span class="card-spark" style="left:84%;top:40%;animation-delay:-1.6s"></span>${box}`;
   }
   // the small picture of a product (search, the add bar, the flavour picker, the cart): its tray as printed on the
   // box (cut from the client's box art, so it's always the right filling), or the three for the bundle
@@ -505,6 +517,7 @@ window.MELT_BOOT = () => {
       <a class="card-media art art--melt" href="${productHref(f)}" tabindex="-1" aria-hidden="true">
         ${meltArtHTML(f)}
       </a>
+      ${cardSealHTML(f)}
       <div class="card-info">
         <p class="card-kicker">${esc(f.tag)}</p>
         <h3 class="card-name"><a href="${productHref(f)}">${esc(f.name)}</a></h3>
@@ -834,7 +847,7 @@ window.MELT_BOOT = () => {
       if (c._bound) return; c._bound = true;
       const i = +c.dataset.i, f = F[i], cta = c.querySelector('.cta');
       cta.setAttribute('aria-label', `Add ${f.name}${f.key === 'bundle' ? '' : ' box'} to cart, EGP ${f.price}`);
-      cta.addEventListener('click', e => { addToCart(e, i, c.querySelector('.card-box, .card-box-src'), null, c.querySelector('.art-save')); c.querySelector('.qty [data-d="1"]').focus({ preventScroll: true }); });
+      cta.addEventListener('click', e => { addToCart(e, i, c.querySelector('.card-box, .card-box-src'), null, c.querySelector('.card-seal')); c.querySelector('.qty [data-d="1"]').focus({ preventScroll: true }); });
       c.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
         Cart.change(f.key, +b.dataset.d);
         if (!Cart.qty(f.key)) cta.focus({ preventScroll: true });
@@ -1220,5 +1233,5 @@ window.MELT_BOOT = () => {
   relayout();
   if (document.fonts) document.fonts.ready.then(relayout);
 
-  return { $, $$, clamp, lerp, rng, esc, egp, scallop, sealSvg, ui, mi, link, productHref, CALM, FINE, PAGE, params, F, N, ING, BOX_H, CATS, PACKS, NOTES, TAGS, REVIEWS, DIST, seals, sealSVG, photoArtHTML, meltArtHTML, thumbHTML, dripMask, dropdown, mountReviews, drops, AVG, TOTAL, byKey, ranked, pick, Cart, addToCart, toast, Sections, Nav, cardHTML, soonHTML, artHTML, boxArtHTML, plateSVG, boxImg, renderCards, flip };
+  return { $, $$, clamp, lerp, rng, esc, egp, scallop, sealSvg, ui, mi, link, productHref, CALM, FINE, PAGE, params, F, N, ING, BOX_H, CATS, PACKS, NOTES, TAGS, REVIEWS, DIST, seals, sealSVG, stampSVG, photoArtHTML, meltArtHTML, thumbHTML, dripMask, dropdown, mountReviews, drops, AVG, TOTAL, byKey, ranked, pick, Cart, addToCart, toast, Sections, Nav, cardHTML, soonHTML, artHTML, boxArtHTML, plateSVG, boxImg, renderCards, flip };
 };

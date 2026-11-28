@@ -1330,6 +1330,14 @@ a:hover .mi, button:hover .mi, .perk:hover .mi, li:hover > .mi, summary:hover .m
 .seal-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .seal-arc { font: 900 7.2px/1 var(--display); letter-spacing: .9px; text-transform: uppercase; fill: var(--cream); }
 .seal-mid { font-family: var(--display); font-weight: 900; letter-spacing: -.3px; fill: var(--cream); }
+/* the seal as a stamp (stampSVG): words set straight and big, to be read at a glance */
+.stamp-sm { font: 800 12.5px/1 var(--ui); letter-spacing: 1.4px; text-transform: uppercase; fill: var(--cream); }
+.stamp-big { font-family: var(--display); font-weight: 900; letter-spacing: -.4px; text-transform: uppercase; fill: var(--cream); }
+/* a product card's seal sits on the card's top corner, half off it, like a sticker pressed onto the box */
+.card-seal { z-index: 5; top: -16px; right: -12px; width: clamp(66px, 28%, 96px); rotate: 12deg; pointer-events: none;
+  transition: rotate .7s var(--pop), scale .6s var(--pop) .35s, opacity .3s .35s; }
+.js:not(.calm) .rv:not(.in) .card-seal { scale: .3; opacity: 0; }
+@media (hover: hover) { .card:hover .card-seal { rotate: -6deg; } }
 /* the real seal, for the big moments; on a dark colour its black falls away */
 .seal-photo { display: block; width: 100%; height: auto; mix-blend-mode: lighten; }
 
@@ -2195,7 +2203,9 @@ a:hover .mi, button:hover .mi, .perk:hover .mi, li:hover > .mi, summary:hover .m
    On a phone a row of products (home best sellers, "you may also like") is one line of big cards that runs off the
    right edge: swipe through it, each card stops at the left edge, and the next one peeks in. The shop keeps its grid. */
 @media (max-width: 759px) {
-  .grid--row { display: flex; gap: 14px; margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 22px; overflow-x: auto; overscroll-behavior-x: contain;
+  /* the top padding is room for a card's seal, which sits half off the card's corner (a side-scrolling row clips
+     anything above it); the negative margin keeps the row where it was */
+  .grid--row { display: flex; gap: 14px; margin-inline: calc(var(--gutter) * -1); margin-top: -16px; padding: 22px var(--gutter) 22px; overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .grid--row::-webkit-scrollbar { display: none; }
   .grid--row > .card { flex: none; width: min(74vw, 300px); scroll-snap-align: start; }
