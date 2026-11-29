@@ -2506,3 +2506,22 @@ a:hover .mi, button:hover .mi, .perk:hover .mi, li:hover > .mi, summary:hover .m
   .grid--scroll.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
   .grid--scroll > .card { flex: none; width: calc((100% - 2 * var(--s5)) / 3.25); scroll-snap-align: start; }
 }
+
+/* a bundle in the Shop menu: its trays as one small pile on its colour, like its coin in the hero (a flavour shows
+   its one tray) */
+.mega-thumb .trio { width: 88%; height: 88%; }
+.mega-thumb .trio img { width: 56%; rotate: 0deg; }
+.mega-thumb .trio img:nth-child(1) { left: 2%; top: 12%; }
+.mega-thumb .trio img:nth-child(2) { left: 42%; top: 10%; }
+.mega-thumb .trio img:nth-child(3) { left: 22%; top: 42%; }
+.mega-thumb .trio--two img { width: 62%; }
+.mega-thumb .trio--two img:nth-child(1) { left: 36%; top: 8%; }
+.mega-thumb .trio--two img:nth-child(2) { left: 2%; top: 30%; }
+
+/* the Shop menu's bundle card: its three boxes bigger and stacked a little taller, so they fill the card above its
+   name instead of sitting small at the top */
+.mega-promo .mega-promo-pile { left: 3%; top: 4%; width: 94%; aspect-ratio: 1.35; }
+.mega-promo .mega-promo-pile img { width: 78%; }
+.mega-promo .mega-promo-pile img:nth-child(1) { left: 22%; top: 0; }
+.mega-promo .mega-promo-pile img:nth-child(2) { left: 0; top: 22%; }
+.mega-promo .mega-promo-pile img:nth-child(3) { left: 11%; top: 44%; width: 80%; }

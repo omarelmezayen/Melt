@@ -183,7 +183,7 @@ window.MELT_BOOT = () => {
       </div>
       <div class="mega-col">
         <p class="mega-h">Best sellers</p>
-        ${ranked().slice(0, 3).map(f => `<a class="mega-item" href="${productHref(f)}" style="--c:${f.band}"><span class="mega-thumb">${isPack(f) ? `<img src="assets/box-${f.boxes[f.boxes.length - 1]}-sm.webp" alt="">` : `<img src="${f.tray}" alt="">`}</span><span><b>${esc(f.name)}</b><small>${egp(f.price)}</small></span></a>`).join('')}
+        ${ranked().slice(0, 3).map(f => `<a class="mega-item" href="${productHref(f)}" style="--c:${f.band}"><span class="mega-thumb">${isPack(f) ? `<span class="trio${two(f)}">${f.boxes.map(k => `<img src="assets/tray-${k}.webp" alt="">`).join('')}</span>` : `<img src="${f.tray}" alt="">`}</span><span><b>${esc(f.name)}</b><small>${egp(f.price)}</small></span></a>`).join('')}
         <a class="more" href="${link('shop.html')}">Shop all<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
       </div>
       <a class="mega-promo" href="${productHref(F[byKey('bundle')])}" data-tone="color">
