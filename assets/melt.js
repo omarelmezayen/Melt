@@ -47,7 +47,7 @@ window.MELT_BOOT = () => {
     { key: 'nutella', name: 'OG Nutella', no: '01', cat: 'cookie-dough', pack: 'box', notes: ['chocolate', 'nutty'], rank: 1, badge: 'Best seller', tag: 'The original', word: 'Nutella', lines: ['Made to', 'melt.'],
       desc: 'Chocolate-chip cookie dough with a gooey Nutella® center.',
       long: 'Our original. Chocolate-chip cookie dough wrapped around a gooey Nutella® center, frozen in its own tray and ready to bake whenever the craving hits.',
-      short: 'Gooey Nutella® center · 3 × 140 g', meta: '3 trays · 140 g each · Bake 11–14 min',
+      short: 'Gooey Nutella® center · 3 × 140 g', meta: '3 trays · 140 g each · Bake 8–11 min',
       price: 395, band: '#4A2416', deep: '#2E140B', cardDeep: '#3D1D11', tray: 'assets/tray-nutella.webp', thumb: 'assets/thumb-nutella.webp', trayLg: 'assets/tray-nutella-lg.webp', photo: 'assets/photo-nutella', hero: 'assets/hero-nutella', heroH: 672, trayH: 760, close: 'assets/pull-nutella.webp',
       filling: 'Nutella® hazelnut spread', mixins: 'Chocolate chips', allergens: 'Wheat (gluten), milk, hazelnuts and soy',
       ing: ['hazel', 'chunk'], words: 'og nutella hazelnut chocolate spread classic chip',
@@ -56,7 +56,7 @@ window.MELT_BOOT = () => {
     { key: 'kinder', name: 'Kinder', no: '02', cat: 'cookie-dough', pack: 'box', notes: ['chocolate', 'creamy'], rank: 3, tag: 'Kinder inside', word: 'Kinder', lines: ['Kinder', 'inside.'],
       desc: 'Chocolate-chip cookie dough with Kinder® Chocolate fingers baked in.',
       long: 'Chocolate-chip cookie dough loaded with Kinder® Chocolate fingers, the milk chocolate with the creamy milky center. Bake it from frozen and dig in while it is still warm.',
-      short: 'Kinder® Chocolate fingers · 3 × 140 g', meta: '3 trays · 140 g each · Bake 11–14 min',
+      short: 'Kinder® Chocolate fingers · 3 × 140 g', meta: '3 trays · 140 g each · Bake 8–11 min',
       price: 395, band: '#7A3F24', deep: '#4E2414', cardDeep: '#6A3520', tray: 'assets/tray-kinder.webp', thumb: 'assets/thumb-kinder.webp', trayLg: 'assets/tray-kinder-lg.webp', photo: 'assets/photo-kinder', hero: 'assets/hero-kinder', heroH: 730, trayH: 760, close: 'assets/pull-kinder.webp',
       filling: 'Kinder® Chocolate fingers', mixins: 'Chocolate chips', allergens: 'Wheat (gluten), milk and soy',
       ing: ['kinder', 'chunk'], words: 'kinder chocolate fingers milk cream creamy milky',
@@ -64,7 +64,7 @@ window.MELT_BOOT = () => {
     { key: 'toffee', name: 'Pretzel & Toffee', no: '03', cat: 'cookie-dough', pack: 'box', notes: ['chocolate', 'caramel', 'salty'], rank: 4, tag: 'Sweet & salty', word: 'Toffee', lines: ['Sweet &', 'salty.'],
       desc: 'Cookie dough with pretzel pieces, chocolate chunks and a toffee filling.',
       long: 'Sweet and salty in every bite: cookie dough with crunchy pretzel pieces, chocolate chunks and a toffee filling.',
-      short: 'Pretzel, chocolate & toffee · 3 × 140 g', meta: '3 trays · 140 g each · Bake 11–14 min',
+      short: 'Pretzel, chocolate & toffee · 3 × 140 g', meta: '3 trays · 140 g each · Bake 8–11 min',
       price: 395, band: '#C46A21', deep: '#8E4A14', cardDeep: '#AE5B18', tray: 'assets/tray-toffee.webp', thumb: 'assets/thumb-toffee.webp', trayLg: 'assets/tray-toffee-lg.webp', photo: 'assets/photo-toffee', hero: 'assets/hero-toffee', heroH: 708, trayH: 758, close: 'assets/pull-toffee.webp',
       filling: 'Toffee', mixins: 'Pretzel pieces and chocolate chunks', allergens: 'Wheat (gluten) and milk',
       ing: ['pretzel', 'toffee'], words: 'pretzel toffee caramel salty salted sweet chocolate chunk',
@@ -104,12 +104,12 @@ window.MELT_BOOT = () => {
   const DIST = [112, 13, 2, 1, 0];
   const TAGS = { gooey: 'Gooey center', easy: 'Easy to bake', fresh: 'Arrived frozen', share: 'Good for sharing', fast: 'Fast delivery' };
   const REVIEWS = [
-    { r: 5, k: 'nutella', t: 'Better than the bakery', b: 'Twelve minutes and the middle was still molten. We ate it straight from the tray with spoons.', n: 'Mariam K.', d: 3, img: 'assets/pull-nutella.webp', tags: ['gooey', 'easy'] },
+    { r: 5, k: 'nutella', t: 'Better than the bakery', b: 'Ten minutes and the middle was still molten. We ate it straight from the tray with spoons.', n: 'Mariam K.', d: 3, img: 'assets/pull-nutella.webp', tags: ['gooey', 'easy'] },
     { r: 5, k: 'bundle', t: 'Movie night, sorted', b: 'We took the bundle and the Kinder tray went first. Straight from the freezer to the oven, no prep at all.', n: 'Youssef H.', d: 6, img: 'assets/story-share.webp', tags: ['share', 'easy'] },
-    { r: 4, k: 'toffee', t: 'Sweet and salty, the good way', b: 'The pretzel pieces stay crunchy. I’ll go 13 minutes next time for a firmer edge.', n: 'Salma R.', d: 9, tags: ['easy'] },
+    { r: 4, k: 'toffee', t: 'Sweet and salty, the good way', b: 'The pretzel pieces stay crunchy. I’ll go 11 minutes next time for a firmer edge.', n: 'Salma R.', d: 9, tags: ['easy'] },
     { r: 5, k: 'kinder', t: 'The kids ask for it every weekend', b: 'Pop, bake, done. It bakes in its own tray, so there’s nothing to wash up.', n: 'Ahmed S.', d: 12, img: 'assets/pull-kinder.webp', tags: ['easy', 'share'] },
     { r: 5, k: 'nutella', t: 'Arrived frozen solid', b: 'Delivered in two days and still rock hard. Paid cash on delivery, no hassle.', n: 'Nadine F.', d: 15, tags: ['fast', 'fresh'] },
-    { r: 5, k: 'toffee', t: 'Air fryer works perfectly', b: 'Eleven minutes at 180°C in the air fryer. Crisp outside, gooey inside.', n: 'Karim T.', d: 18, img: 'assets/pull-toffee.webp', tags: ['easy', 'gooey'] },
+    { r: 5, k: 'toffee', t: 'Air fryer works perfectly', b: 'Nine minutes at 180°C in the air fryer. Crisp outside, gooey inside.', n: 'Karim T.', d: 18, img: 'assets/pull-toffee.webp', tags: ['easy', 'gooey'] },
     { r: 4, k: 'kinder', t: 'Rich, so share it', b: 'One tray is plenty for two of us. Getting the bundle next time.', n: 'Hana M.', d: 21, tags: ['share'] },
     { r: 5, k: 'nutella', t: 'That center, though', b: 'The Nutella middle is the real deal. Tastes like a café dessert.', n: 'Layla G.', d: 26, img: 'assets/story-melt.webp', tags: ['gooey'] },
     { r: 5, k: 'bundle', t: 'Our freezer is never empty now', b: 'Three flavors, nine trays. Perfect for when friends drop by.', n: 'Farida N.', d: 31, tags: ['share', 'fast'] },
@@ -196,10 +196,10 @@ window.MELT_BOOT = () => {
   const MSGS = [
     { icon: 'mi-truck', text: 'Delivered within 3 business days', cta: 'Delivery info', href: HOME + '#faq' },
     { icon: 'mi-gift', text: `The MELT Bundle saves you EGP ${F[byKey('bundle')].save}`, cta: 'Get the bundle', href: 'product.html?f=bundle' },
-    { icon: 'mi-oven', text: 'Bake from frozen in 11–14 minutes', cta: 'How it works', href: HOME + '#how-it-works' },
+    { icon: 'mi-oven', text: 'Bake from frozen in 8–11 minutes', cta: 'How it works', href: HOME + '#how-it-works' },
     { icon: 'mi-cash', text: 'Pay with InstaPay or cash on delivery', cta: '', href: HOME + '#faq' },
-    // the stamps: to the section on this page when it has one (home, the shop, a product), else to the home one
-    { icon: 'mi-coin', text: `Every box earns a stamp. The ${STAMPS_FOR_FREE + 1}th is on us`, cta: 'MELT Stamps', href: ['home', 'shop', 'product'].includes(PAGE) ? '#stamps' : HOME + '#stamps', here: ['home', 'shop', 'product'].includes(PAGE) },
+    // the stamps: to the section on this page when it has one (the shop, a product), else to the shop's
+    { icon: 'mi-coin', text: `Every box earns a stamp. The ${STAMPS_FOR_FREE + 1}th is on us`, cta: 'MELT Stamps', href: ['shop', 'product'].includes(PAGE) ? '#stamps' : 'shop.html#stamps', here: ['shop', 'product'].includes(PAGE) },
   ];
   const abarHTML = `
     <div class="abar" id="abar" role="region" aria-label="Announcements" aria-roledescription="carousel">
@@ -278,6 +278,11 @@ window.MELT_BOOT = () => {
         <div class="drawer-body">
           <div class="swap" id="cartSwap" hidden></div>
           <ul class="lines" id="cartLines"></ul>
+          <div class="cart-stamps" id="cartStamps">
+            <div class="sc-top"><svg viewBox="0 0 1086 300" aria-hidden="true"><use href="#lg-m"/><use href="#lg-e"/><use href="#lg-l"/><use href="#lg-t"/><use href="#lg-tm1"/><use href="#lg-tm2"/></svg><span>This order earns</span></div>
+            <ol class="stamps" id="csRow" aria-hidden="true"></ol>
+            <div class="sc-foot" aria-live="polite"><span><b id="csNum">0</b> <span id="csOf">/ ${STAMPS_FOR_FREE} stamps</span></span><span id="csLeft"></span></div>
+          </div>
           <div class="empty">
             <svg viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-tray"/></svg>
             <b>Your cart is empty</b>
@@ -291,7 +296,6 @@ window.MELT_BOOT = () => {
             <div><dt>Delivery · Cairo &amp; Giza</dt><dd>EGP 80</dd></div>
             <div class="total"><dt>Total</dt><dd id="sumTotal">EGP 0</dd></div>
           </dl>
-          <p class="earn">This order earns <b id="sumPts">0 stamps</b> toward a free box.</p>
           <button class="checkout" type="button" id="checkout"><span>Checkout</span><span id="checkoutTotal"></span></button>
           <p class="pay-note">InstaPay or cash on delivery · Arrives within 3 business days</p>
         </footer>
@@ -316,7 +320,7 @@ window.MELT_BOOT = () => {
           <p class="foot-big rv">Good things come to those who bake<span class="dot"></span></p>
           <div class="foot-cols rv" style="--d:1">
             <div><h3>Shop</h3><a href="${link('shop.html')}">All flavors</a>${F.map(f => `<a href="${productHref(f)}">${esc(f.name)}</a>`).join('')}</div>
-            <div><h3>MELT</h3><a href="${link('story.html')}">Our story</a><a href="${link(HOME + '#how-it-works')}">How it works</a><a href="${link(HOME + '#stamps')}">MELT Stamps</a><a href="${link(HOME + '#faq')}">Delivery &amp; payment</a><a href="${link(HOME + '#faq')}">Returns &amp; refunds</a></div>
+            <div><h3>MELT</h3><a href="${link('story.html')}">Our story</a><a href="${link(HOME + '#how-it-works')}">How it works</a><a href="${link('shop.html#stamps')}">MELT Stamps</a><a href="${link(HOME + '#faq')}">Delivery &amp; payment</a><a href="${link(HOME + '#faq')}">Returns &amp; refunds</a></div>
             <div><h3>Say hi</h3><a class="ci" href="mailto:support@meltcai.com">${mi('mi-mail')}support@meltcai.com</a><a class="ci" href="https://www.instagram.com/melt.cai/" target="_blank" rel="noopener">${mi('mi-insta')}@melt.cai</a><span class="ci">${mi('mi-pin')}Greater Cairo &amp; Giza</span></div>
           </div>
         </div>
@@ -330,7 +334,8 @@ window.MELT_BOOT = () => {
   if (bottom) bottom.outerHTML = footHTML + drawerHTML;
 
   /* ───────── MELT Stamps ─────────
-     The loyalty section, shared: home, the shop and every product page leave a <div data-stamps> where it goes.
+     The loyalty section, shared: the shop and every product page leave a <div data-stamps> where it goes (the home
+     page had it too until 2026-11-30).
      A stamp card you can press (seven of ten stamped; at ten it shows the free box, then starts again), and the
      rules, titles in one column and their lines in the next. */
   const stampsHTML = () => `
@@ -814,8 +819,20 @@ window.MELT_BOOT = () => {
       $('#sumSub').textContent = egp(sub);
       $('#sumTotal').textContent = egp(sub + DELIVERY);
       $('#checkoutTotal').textContent = egp(sub + DELIVERY);
-      const stamps = F.reduce((s, f) => s + qty(f.key) * boxesIn(f), 0);
-      $('#sumPts').textContent = `${stamps} stamp${stamps === 1 ? '' : 's'}`;
+      // the cart's stamp card: a stamp for every box in the order, pressed in along one row of ten; past ten, the
+      // card is full (the free box) and the rest count toward the next one
+      const stamps = F.reduce((s, f) => s + qty(f.key) * boxesIn(f), 0), row = $('#csRow');
+      if (!row.children.length) row.innerHTML = '<li></li>'.repeat(STAMPS_FOR_FREE);
+      [...row.children].forEach((li, k) => {
+        const on = k < stamps;
+        if (on && !li.firstChild) { li.innerHTML = '<svg viewBox="0 0 100 100"><use href="#seal"/><use href="#lg-m" transform="translate(29.2 34.4) scale(.1)" fill="#FFF1E7"/></svg>'; li.classList.add('is-new'); }
+        else if (!on && li.firstChild) { li.textContent = ''; li.classList.remove('is-new'); }
+      });
+      $('#csNum').textContent = stamps;
+      $('#csOf').textContent = stamps > STAMPS_FOR_FREE ? 'stamps' : `/ ${STAMPS_FOR_FREE} stamps`;
+      $('#csLeft').textContent = stamps < STAMPS_FOR_FREE ? `${STAMPS_FOR_FREE - stamps} more for a free box`
+        : stamps === STAMPS_FOR_FREE ? `A full card: your ${STAMPS_FOR_FREE + 1}th box is free` : `A full card, and ${stamps - STAMPS_FOR_FREE} toward the next`;
+      $('#cartStamps').classList.toggle('is-full', stamps >= STAMPS_FOR_FREE);
       // a bundle's boxes all in the cart as single boxes: offer the bundle instead (the bigger saving first)
       const B = F.filter(isPack).sort((a, b) => b.save - a.save).find(p => p.boxes.every(k => qty(k) > 0)), swap = $('#cartSwap');
       swap.hidden = !B;

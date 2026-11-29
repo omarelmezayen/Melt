@@ -2525,3 +2525,22 @@ a:hover .mi, button:hover .mi, .perk:hover .mi, li:hover > .mi, summary:hover .m
 .mega-promo .mega-promo-pile img:nth-child(1) { left: 22%; top: 0; }
 .mega-promo .mega-promo-pile img:nth-child(2) { left: 0; top: 22%; }
 .mega-promo .mega-promo-pile img:nth-child(3) { left: 11%; top: 44%; width: 80%; }
+
+/* ───────── The cart's stamp card ─────────
+   The MELT Stamps card again, small, under the cart's lines: the same printed card stock (perforated along the top
+   and bottom, a dashed frame inside), the logo, and the stamps this order earns pressed in along one row of ten.
+   When the order fills the card its line turns red. */
+.cart-stamps { position: relative; isolation: isolate; display: grid; gap: 12px; margin: 20px 0 6px; padding: 20px 18px 16px; rotate: -1deg; }
+.cart-stamps::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #FFFDF9;
+  -webkit-mask: radial-gradient(circle at 50% 0, #0000 4px, #000 4.5px) 0 0 / 12px 51% repeat-x, radial-gradient(circle at 50% 100%, #0000 4px, #000 4.5px) 0 100% / 12px 51% repeat-x;
+  mask: radial-gradient(circle at 50% 0, #0000 4px, #000 4.5px) 0 0 / 12px 51% repeat-x, radial-gradient(circle at 50% 100%, #0000 4px, #000 4.5px) 0 100% / 12px 51% repeat-x; }
+.cart-stamps::after { content: ""; position: absolute; inset: 11px 8px; z-index: -1; border: 1.5px dashed rgba(58, 30, 20, .16); border-radius: 5px; pointer-events: none; }
+.cart-stamps .sc-top svg { width: 58px; }
+.cart-stamps .sc-top span { font-size: 9px; letter-spacing: .2em; }
+.cart-stamps .stamps { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.cart-stamps .sc-foot { font-size: 12px; }
+.cart-stamps .sc-foot b { font-size: 20px; }
+.cart-stamps .sc-foot > span:first-child { flex: none; white-space: nowrap; }   /* "10 / 10 stamps" stays on one line */
+.cart-stamps #csLeft { text-align: right; text-wrap: balance; }                /* a long line breaks evenly, no word left alone */
+.cart-stamps.is-full #csLeft { color: var(--red); font-weight: 800; }
+.drawer.is-empty .cart-stamps { display: none; }
