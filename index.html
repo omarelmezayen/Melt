@@ -14,9 +14,9 @@
 <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 <!-- ?v= is the release: change it (here and in SHARED_V in the router) whenever these files change, so a browser or
      GitHub Pages' cache can never pair this page with an older melt.js -->
-<link rel="stylesheet" href="assets/melt.css?v=20261128e">
-<script src="assets/melt-sprite.js?v=20261128e"></script>
-<script src="assets/melt.js?v=20261128e"></script>
+<link rel="stylesheet" href="assets/melt.css?v=20261129d">
+<script src="assets/melt-sprite.js?v=20261129d"></script>
+<script src="assets/melt.js?v=20261129d"></script>
 <!--
   MELT, the whole site in one file. Every page is a <template> below, and the router at the end of <body> opens the
   one the address asks for: #/ (home), #/shop, #/product?f=kinder, #/story, #/quiz. Shared styles and scripts live in
@@ -110,6 +110,11 @@
 .product--bundle .box-w > img:nth-child(1) { left: 30%; top: 0; transform: rotate(5deg); }
 .product--bundle .box-w > img:nth-child(2) { left: 0; top: 17%; transform: rotate(-4deg); }
 .product--bundle .box-w > img:nth-child(3) { left: 15%; top: 36%; width: 72%; transform: rotate(-1deg); }
+/* the Duo: two boxes, the Toffee one behind on the right, the Nutella one in front on the left */
+.product--duo .box-w { aspect-ratio: 1.85; }
+.product--duo .box-w > img { width: 72%; }
+.product--duo .box-w > img:nth-child(1) { left: 28%; top: 0; transform: rotate(5deg); }
+.product--duo .box-w > img:nth-child(2) { left: 0; top: 44%; transform: rotate(-3deg); }
 /* the bundle's saving: the stamp seal (words straight and big), on the pile's top corner */
 .save { right: -3%; top: -16%; width: 30%; rotate: 12deg; }
 
@@ -164,6 +169,17 @@
 .coin-face .trio img:nth-child(1) { left: 2%; top: 12%; }
 .coin-face .trio img:nth-child(2) { left: 42%; top: 10%; }
 .coin-face .trio img:nth-child(3) { left: 22%; top: 42%; }
+/* the Duo's coin: its two trays, one behind the other, centred the same way */
+.coin-face .trio--two img { width: 62%; }
+.coin-face .trio--two img:nth-child(1) { left: 36%; top: 8%; }
+.coin-face .trio--two img:nth-child(2) { left: 2%; top: 30%; }
+/* five coins across a phone: a little smaller, a little closer */
+@media (max-width: 480px) {
+  .picker { gap: 2px; }
+  .coin { width: 64px; }
+  .coin-face { width: 52px; height: 52px; }
+  .coin-name { font-size: 8.5px; letter-spacing: .08em; }
+}
 .info { display: grid; gap: 6px; justify-items: center; }
 .meta { font: 700 10px/1.3 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
 .desc { font: 500 14px/1.5 var(--ui); color: rgba(58, 30, 20, .78); max-width: 36ch; }
@@ -380,7 +396,12 @@
         <img src="assets/box-toffee-sm.webp" srcset="assets/box-toffee-sm.webp 720w, assets/box-toffee.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="568" alt="">
         <img src="assets/box-kinder-sm.webp" srcset="assets/box-kinder-sm.webp 720w, assets/box-kinder.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="588" alt="">
         <img src="assets/box-nutella-sm.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="555" alt="The MELT Bundle: one box of each flavor">
-        <span class="badge save" data-stamp aria-hidden="true"><b><small>Save</small><span>126</span><small>EGP</small></b></span>
+        <span class="badge save" data-stamp aria-hidden="true"><b><small>Save</small><span>136</span><small>EGP</small></b></span>
+      </div></div></div>
+      <div class="product product--bundle product--duo" data-i="4"><div class="product-in"><div class="box-w">
+        <img src="assets/box-toffee-sm.webp" srcset="assets/box-toffee-sm.webp 720w, assets/box-toffee.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="568" alt="">
+        <img src="assets/box-nutella-sm.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(max-width: 760px) 66vw, 40vw" width="1400" height="555" alt="The MELT Duo: a box of OG Nutella and a box of Pretzel and Toffee">
+        <span class="badge save" data-stamp aria-hidden="true"><b><small>Save</small><span>41</span><small>EGP</small></b></span>
       </div></div></div>
     </div>
 
@@ -390,6 +411,7 @@
     <div class="dock" id="dock">
       <div class="picker" role="tablist" aria-label="Flavors" id="picker">
         <button class="coin" role="tab" aria-selected="true" data-i="3"><span class="coin-face"><span class="trio"><img src="assets/tray-toffee.webp" alt=""><img src="assets/tray-kinder.webp" alt=""><img src="assets/tray-nutella.webp" alt=""></span></span><span class="coin-name">The Bundle</span></button>
+        <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="4"><span class="coin-face"><span class="trio trio--two"><img src="assets/tray-toffee.webp" alt=""><img src="assets/tray-nutella.webp" alt=""></span></span><span class="coin-name">The Duo</span></button>
         <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="0"><span class="coin-face"><img class="tray" src="assets/tray-nutella.webp" alt=""></span><span class="coin-name">OG Nutella</span></button>
         <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="1"><span class="coin-face"><img class="tray" src="assets/tray-kinder.webp" alt=""></span><span class="coin-name">Kinder</span></button>
         <button class="coin" role="tab" aria-selected="false" tabindex="-1" data-i="2"><span class="coin-face"><img class="tray" src="assets/tray-toffee.webp" alt=""></span><span class="coin-name">Pretzel &amp; Toffee</span></button>
@@ -399,7 +421,7 @@
         <p class="desc" id="desc">Chocolate-chip cookie dough with a gooey Nutella® center.</p>
       </div>
       <div class="buy" id="buy">
-        <button class="add add--pdp" id="add" type="button"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add to cart</span><span>Added</span></span><span class="add-price">EGP <b id="priceNum">375</b></span></button>
+        <button class="add add--pdp" id="add" type="button"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add to cart</span><span>Added</span></span><span class="add-price">EGP <b id="priceNum">1,049</b></span></button>
       </div>
     </div>
   </div>
@@ -480,8 +502,8 @@
       <h2 class="deal-title" id="dealTitle">Can't pick?<br>Take all three<span class="dot"></span></h2>
       <p class="deal-text">One box of each flavor, nine trays in total. Made for movie nights, guests, and anyone who refuses to choose.</p>
       <div class="deal-buy">
-        <p class="deal-price"><s>EGP 1,125</s><span>bought separately &middot; you save EGP 126</span></p>
-        <div class="buy"><button class="add add--pdp add--pdp-cream" id="dealAdd" type="button" aria-label="Add the MELT Bundle to cart, EGP 999"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add the bundle</span><span>Added</span></span><span class="add-price">EGP 999</span></button></div>
+        <p class="deal-price"><s>EGP 1,185</s><span>bought separately &middot; you save EGP 136</span></p>
+        <div class="buy"><button class="add add--pdp add--pdp-cream" id="dealAdd" type="button" aria-label="Add the MELT Bundle to cart, EGP 1,049"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add the bundle</span><span>Added</span></span><span class="add-price">EGP 1,049</span></button></div>
       </div>
     </div>
     <div class="deal-art" aria-hidden="true">
@@ -495,7 +517,7 @@
         <img src="assets/box-kinder-sm.webp" srcset="assets/box-kinder-sm.webp 720w, assets/box-kinder.webp 1400w" sizes="(max-width: 900px) 64vw, 32vw" width="1400" height="588" alt="" loading="lazy">
         <img id="dealImg" src="assets/box-nutella-sm.webp" srcset="assets/box-nutella-sm.webp 720w, assets/box-nutella.webp 1400w" sizes="(max-width: 900px) 64vw, 32vw" width="1400" height="555" alt="" loading="lazy">
       </div>
-      <span class="badge deal-save" id="dealSeal"><svg viewBox="0 0 100 100"><path class="wax js-wax"/><circle class="ring" cx="50" cy="50" r="35"/></svg><b><small>Save</small><span>126</span><small>EGP</small></b></span>
+      <span class="badge deal-save" id="dealSeal"><svg viewBox="0 0 100 100"><path class="wax js-wax"/><circle class="ring" cx="50" cy="50" r="35"/></svg><b><small>Save</small><span>136</span><small>EGP</small></b></span>
     </div>
     <svg class="edge" data-drip="58" data-len="68" aria-hidden="true"></svg>
   </div>
@@ -581,28 +603,8 @@
   <svg class="edge" data-drip="21" data-len="72" aria-hidden="true"></svg>
 </section>
 
-<!-- ───────── MELT Points (launch checklist: loyalty) ───────── -->
-<section class="sec points" id="points" aria-labelledby="ptsTitle">
-  <div class="wrap points-grid">
-    <div class="stamp-card rv" id="stampCard" role="button" tabindex="0" aria-label="Try the points card: add a stamp">
-      <div class="sc-top"><svg viewBox="0 0 1086 300"><use href="#lg-m"/><use href="#lg-e"/><use href="#lg-l"/><use href="#lg-t"/><use href="#lg-tm1"/><use href="#lg-tm2"/></svg><span>Points card</span></div>
-      <ol class="stamps" id="stamps"></ol>
-      <div class="sc-foot" aria-live="polite"><span><b id="scPts">70</b> / 100 points</span><span id="scLeft">30 more for EGP 5 off</span></div>
-      <span class="badge sc-reward" aria-hidden="true"><b><small>Unlocked</small><span>−5</span><small>EGP off</small></b></span>
-      <span class="sc-hint" aria-hidden="true">Tap the card to stamp it</span>
-    </div>
-    <div>
-      <p class="eyebrow rv"><svg viewBox="0 0 100 100"><use href="#sparkle"/></svg>MELT Points</p>
-      <h2 class="title rv" style="--d:1" id="ptsTitle">Bake. Earn.<br><em>Repeat<span class="dot"></span></em></h2>
-      <p class="lead rv" style="--d:2">Every order earns points toward the next one, so the freezer never stays empty for long.</p>
-      <ul class="pts rv" style="--d:3">
-        <li><b>EGP 1 = 1 point</b><span>On everything you spend on cookie dough. Delivery doesn't count.</span></li>
-        <li><b>100 points = EGP 5</b><span>Taken off a future order, whenever you like.</span></li>
-        <li><b>One at a time</b><span>Points can't be combined with the bundle or other offers.</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
+<!-- ───────── MELT Stamps: the section lives in assets/melt.js (stampsHTML), so the shop and product pages show it too ───────── -->
+<div data-stamps></div>
 
 <!-- ───────── Reviews (sample content for the design preview): the score in the seal, the reviews drifting by ───────── -->
 <section class="sec rshow" id="reviews" aria-labelledby="loveTitle">
@@ -640,7 +642,7 @@
       <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-snow"/></svg>How do I store it?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Keep it frozen at −18°C or below and enjoy it within 9 months. Bake it straight from frozen, and don't refreeze it once it has thawed.</p></div></details>
       <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-oven"/></svg>Can I use the microwave?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Only to reheat a cookie you've already baked, and only after taking it out of its aluminum tray. To bake it, use the oven or an air fryer at 180°C for 11–14 minutes.</p></div></details>
       <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-shield"/></svg>What about allergens?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>OG Nutella contains wheat (gluten), milk, hazelnuts and soy. Kinder contains wheat (gluten), milk and soy. Pretzel &amp; Toffee contains wheat (gluten) and milk. All three are made without eggs and with no added preservatives.</p></div></details>
-      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-coin"/></svg>How do MELT points work?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Every EGP 1 you spend on cookies earns 1 point (delivery doesn't count). 100 points take EGP 5 off a future order. You can use one discount per order, so points can't be combined with the bundle or other offers.</p></div></details>
+      <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-coin"/></svg>How do MELT stamps work?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Every box you order earns a stamp, and bundles count each box inside (the MELT Bundle earns 3, the Duo 2). Collect ten stamps and your 11th box is free. Stamps carry over from order to order, and the card starts again once you've taken your free box.</p></div></details>
       <details><summary><span class="q"><svg class="mi" aria-hidden="true"><use href="#mi-box"/></svg>What if something's wrong with my order?</span><i><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></i></summary><div class="faq-a"><p>Frozen food can't be returned for a change of mind. If your order arrives damaged, incorrect or compromised, we'll refund or replace it.</p></div></details>
     </div>
   </div>
@@ -676,9 +678,9 @@
   const now = () => performance.now() / 1000;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mixHex = (a, b, k) => { const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16)); return '#' + pa.map((v, i) => Math.round(lerp(v, pb[i], k)).toString(16).padStart(2, '0')).join(''); };
-  // the hero opens on the bundle. The flavours still run round in the catalogue's loop (Nutella, Kinder, Toffee, the
-  // bundle, Nutella…), so its neighbours stay Toffee on the left and Nutella on the right; only the count and the
-  // coins start from it: 01 / 04 is the bundle, and its coin comes first.
+  // the hero opens on the bundle. The products run round in the catalogue's loop (Nutella, Kinder, Toffee, the
+  // Bundle, the Duo, Nutella…), so the Bundle's neighbours are Toffee on the left and the Duo on the right; the count
+  // and the coins start from it: 01 / 05 is the Bundle, 02 the Duo, and the coins go in that order.
   const START = Math.max(0, F.findIndex(f => f.key === 'bundle'));
   const order = i => (i - START + N) % N;        // a flavour's place in the hero's count: 0 for the bundle
   const atOrder = p => (p + START) % N;
@@ -915,7 +917,7 @@
     const chapter = i => String(order(i) + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
     /* the giant outlined flavour name behind the box */
     const ghostSvg = $('#ghost'), ghost = $('#ghostText');
-    const GHOST = { nutella: 'NUTELLA', kinder: 'KINDER', toffee: 'TOFFEE', bundle: 'BUNDLE' };
+    const GHOST = { nutella: 'NUTELLA', kinder: 'KINDER', toffee: 'TOFFEE', bundle: 'BUNDLE', duo: 'DUO' };
     function fitGhost() {
       if (!view.W) return;
       ghost.setAttribute('font-size', 100);
@@ -979,11 +981,11 @@
       setTimeout(() => Band.kick(1, now()), delay + 1080 * .58);
     }
     // where a box sits: centre stage, big and half cropped at an edge (tilted), or waiting just off screen
-    const AS = [555 / 1400, 588 / 1400, 568 / 1400, .5];      // box height ÷ width; the bundle pile is taller
+    const AS = [555 / 1400, 588 / 1400, 568 / 1400, .5, 1 / 1.85];   // box height ÷ width; the bundle and Duo piles are taller
     const offSide = els.map(() => 1);                         // which side a waiting box sits off (−1 left, 1 right)
     const slotOf = (i, c) => { const rel = ((i - c) % N + N) % N; return rel === 0 ? 'c' : rel === 1 ? 'r' : rel === N - 1 ? 'l' : 'h'; };
     function geom(i, slot) {
-      const k = i === 3 ? .86 : 1;
+      const k = F[i].key === 'duo' ? .82 : F[i].key === 'bundle' ? .86 : 1;   // a pile sits a touch smaller than a box
       if (slot === 'c') return { x: view.px, y: view.py, w: view.bw * k, r: -5, o: 1 };
       const sw = view.bw * (view.mobile ? .5 : .64) * k, show = view.mobile ? .3 : .56;   // share of a side box on screen
       const left = slot === 'l' || (slot === 'h' && offSide[i] < 0);
@@ -1117,8 +1119,8 @@
   });
   function setInfo(f, animate) {
     const apply = () => {
-      $('#meta').textContent = f.meta; $('#desc').textContent = f.desc; $('#priceNum').textContent = f.price;
-      $('#add').setAttribute('aria-label', `Add ${f.name}${f.key === 'bundle' ? '' : ' box'} to cart, EGP ${f.price}`);
+      $('#meta').textContent = f.meta; $('#desc').textContent = f.desc; $('#priceNum').textContent = f.price.toLocaleString('en-US');
+      $('#add').setAttribute('aria-label', `Add ${f.name}${f.pack === 'bundle' ? '' : ' box'} to cart, EGP ${f.price}`);
     };
     if (!animate) return apply();
     const info = $('#info'), price = $('#add .add-price');
@@ -1640,7 +1642,7 @@
 <script>
 /* ───────── Home sections in motion ─────────
    The bundle's three boxes fan out as it scrolls in, with what's inside them floating past at different depths; the
-   About numbers count up (the zero counts down to nothing); the points card can be stamped by hand, and at ten
+   About numbers count up (the zero counts down to nothing); the stamp card can be stamped by hand, and at ten
    stamps it pays out. Calm mode shows everything as it stands. */
 (() => {
   'use strict';
@@ -1858,29 +1860,7 @@
     }, { threshold: .5 });
     io.observe(facts);
   }
-
-  const card = $('#stampCard'), stamps = $('#stamps');
-  if (card && stamps) {
-    MELT.seals(card);
-    const pts = $('#scPts'), left = $('#scLeft'), START = 7;
-    const seal = () => '<svg viewBox="0 0 100 100"><use href="#seal"/><use href="#lg-m" transform="translate(29.2 34.4) scale(.1)" fill="#FFF1E7"/></svg>';
-    let n = START, busy = false;
-    const show = () => { pts.textContent = n * 10; left.textContent = n >= 10 ? 'EGP 5 off, unlocked' : `${(10 - n) * 10} more for EGP 5 off`; };
-    function press() {
-      if (busy || n >= 10) return;
-      const li = stamps.children[n]; li.innerHTML = seal(); li.classList.add('is-new'); n++; show();
-      card.classList.add('was-pressed');
-      if (n === 10) {
-        busy = true; card.classList.add('is-full');
-        setTimeout(() => {
-          $$('.is-new', stamps).forEach(l => { l.innerHTML = ''; l.classList.remove('is-new'); });
-          n = START; show(); card.classList.remove('is-full'); busy = false;
-        }, 3400);
-      }
-    }
-    card.addEventListener('click', press);
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); } });
-  }
+  // (the stamp card is shared now: assets/melt.js builds it and makes it stampable on every page that has it)
 })();
 </script>
 </template>
@@ -1942,6 +1922,9 @@
     <p class="col-end" id="end"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg><span>That's the freezer, for now</span><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sparkle"/></svg></p>
   </div>
 </section>
+
+<!-- MELT Stamps, under the products (built by assets/melt.js) -->
+<div data-stamps></div>
 
 </main>
 
@@ -2050,7 +2033,7 @@
       const on = isPack ? (sel.pack.length === 1 && sel.pack[0] === 'bundle' && !sel.cat.length) : id ? (sel.cat.length === 1 && sel.cat[0] === id && !sel.pack.length) : !sel.cat.length && !sel.pack.length;
       b.setAttribute('aria-pressed', on);
       const cat = CATS.find(c => c.id === id);
-      b.querySelector('small').textContent = isPack ? `${F.filter(f => f.pack === 'bundle').length} product` : cat && !cat.live ? 'Coming soon' : `${(id ? F.filter(f => f.cat === id) : F).length} products`;
+      b.querySelector('small').textContent = isPack ? `${F.filter(f => f.pack === 'bundle').length} product${F.filter(f => f.pack === 'bundle').length === 1 ? '' : 's'}` : cat && !cat.live ? 'Coming soon' : `${(id ? F.filter(f => f.cat === id) : F).length} products`;
     });
     moveInk();
     // chips for what's chosen
@@ -2232,7 +2215,7 @@
             <button type="button" data-q="1" aria-label="One more"><svg class="ui" aria-hidden="true"><use href="#ui-plus"/></svg></button>
           </div>
           <div class="buy">
-            <button class="add add--pdp" id="add" type="button"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add to cart</span><span>Added</span></span><span class="add-price" id="addPrice">EGP 375</span></button>
+            <button class="add add--pdp" id="add" type="button"><i><svg class="bag mi" aria-hidden="true"><use href="#mi-bag"/></svg><svg class="ok ui" aria-hidden="true"><use href="#ui-check"/></svg></i><span class="add-txt"><span>Add to cart</span><span>Added</span></span><span class="add-price" id="addPrice">EGP 395</span></button>
           </div>
         </div>
         <ul class="pdp-ticket">
@@ -2306,6 +2289,9 @@
   </div>
 </section>
 
+<!-- MELT Stamps, before the reviews (built by assets/melt.js) -->
+<div data-stamps></div>
+
 <!-- ───────── Reviews (sample content for the design preview): the score in the seal, the reviews drifting by ───────── -->
 <section class="sec pr" id="reviews" aria-labelledby="revTitle">
   <div class="wrap pr-wrap">
@@ -2328,11 +2314,11 @@
         <h2 class="title rv" style="--d:1" id="alsoTitle">More to<br><em>melt<span class="dot"></span></em></h2>
       </div>
       <div class="head-side rv" style="--d:2">
-        <p class="lead">Every box is EGP 375. One of each comes as the MELT Bundle, for EGP 126 less.</p>
+        <p class="lead">Every box is EGP 395. The Duo saves you EGP 41, the Bundle EGP 136.</p>
         <a class="more" href="#/shop">See all flavors<svg class="ui" aria-hidden="true"><use href="#ui-arrow"/></svg></a>
       </div>
     </header>
-    <ul class="grid grid--3 grid--row" id="also" style="margin-top:clamp(26px,3vw,40px)"></ul>
+    <ul class="grid grid--3 grid--row grid--scroll" id="also"></ul>
   </div>
 </section>
 <!-- ───────── Questions about this product ───────── -->
@@ -2356,12 +2342,12 @@
 
 <div id="chrome-foot"></div>
 <script>
-  // the product comes from the address (?f=kinder); the "you might also like" list is the other three
+  // the product comes from the address (?f=kinder); the "you might also like" list is the other four
   (() => {
-    const keys = ['nutella', 'kinder', 'toffee', 'bundle'];
+    const keys = ['nutella', 'kinder', 'toffee', 'bundle', 'duo'];
     const k = new URLSearchParams(MELT_ROUTE.query).get('f'), i = Math.max(0, keys.indexOf(k));
     document.body.dataset.flavor = keys[i];
-    document.getElementById('also').dataset.cards = [0, 1, 2, 3].filter(n => n !== i).join(',');
+    document.getElementById('also').dataset.cards = keys.map((_, n) => n).filter(n => n !== i).join(',');
   })();
 </script>
 <script data-run="melt"></script>
@@ -2370,7 +2356,8 @@
   'use strict';
   const { $, $$, F, NOTES, BOX_H, egp, esc, ui, mi, productHref, addToCart, CALM } = MELT;
   const i = Math.max(0, F.findIndex(f => f.key === MELT.params.get('f')));
-  const f = F[i], isBundle = f.key === 'bundle';
+  // isBundle: any bundle (the MELT Bundle, the Duo); nb: how many boxes it holds
+  const f = F[i], isBundle = f.pack === 'bundle', nb = f.boxes ? f.boxes.length : 1, isDuo = f.key === 'duo';
   document.title = `${f.name} · MELT`;
   const pdp = $('#pdp');
   pdp.style.setProperty('--c', f.band); pdp.style.setProperty('--cd', f.cardDeep);
@@ -2386,17 +2373,17 @@
   $('#price').innerHTML = `<b>${egp(f.price)}</b>${f.was ? `<s>${egp(f.was)}</s>` : ''}<span>${esc(f.meta.replace(/ · Bake.*$/, ''))}</span>`;
   $('#flavName').textContent = f.name;
   $('#addPrice').textContent = egp(f.price);
-  $('#stage').setAttribute('aria-label', `${f.name}: ${isBundle ? 'three boxes, one of each flavor' : 'the box and a baked tray'}`);
+  $('#stage').setAttribute('aria-label', `${f.name}: ${isDuo ? 'two boxes, OG Nutella and Pretzel & Toffee' : isBundle ? 'three boxes, one of each flavor' : 'the box and a baked tray'}`);
 
   // the stage, four ways: the melt, the box, the close-up, the bake guide
   const boxImg = (k, cls = '') => `<img class="${cls}" src="assets/box-${k}-sm.webp" srcset="assets/box-${k}-sm.webp 720w, assets/box-${k}.webp 1400w" sizes="(max-width: 960px) 90vw, 46vw" width="1400" height="${BOX_H[k]}" alt="">`;
   $('#pvMelt').innerHTML = MELT.artHTML(f, '(max-width: 960px) 90vw, 46vw');
   $('#pvBox').innerHTML = f.photo ? `<img class="pv-photo" src="${f.photo}.webp" srcset="${f.photo}-sm.webp 640w, ${f.photo}.webp 1024w" sizes="(max-width: 959px) 100vw, 46vw" width="1024" height="1024" alt="">` : isBundle
-    ? `<span class="pv-pile">${['toffee', 'kinder', 'nutella'].map(k => boxImg(k)).join('')}</span>`
+    ? `<span class="pv-pile${nb === 2 ? ' pile--two' : ''}">${f.boxes.map(k => boxImg(k)).join('')}</span>`
     : boxImg(f.key, 'pv-box-img');
-  const closeImg = $('#closeImg'); closeImg.src = f.close; closeImg.alt = isBundle ? 'Three baked MELT trays shared at the table, spoons in' : `A spoon pulling the molten ${f.filling} from a baked ${f.name} tray`;
+  const closeImg = $('#closeImg'); closeImg.src = f.close; closeImg.alt = isDuo ? 'A spoon pulling the molten toffee from a baked Pretzel & Toffee tray' : isBundle ? 'Three baked MELT trays shared at the table, spoons in' : `A spoon pulling the molten ${f.filling} from a baked ${f.name} tray`;
   $('#thMelt').src = `${f.hero}-sm.webp`;
-  $('#thBox').src = f.photo ? `${f.photo}-sm.webp` : isBundle ? 'assets/box-nutella-sm.webp' : `assets/box-${f.key}-sm.webp`;
+  $('#thBox').src = f.photo ? `${f.photo}-sm.webp` : isBundle ? `assets/box-${f.boxes[nb - 1]}-sm.webp` : `assets/box-${f.key}-sm.webp`;
   if (f.photo) $('#thBox').closest('.pdp-thumb').classList.add('pdp-thumb--photo');
   $('#thClose').src = f.close;
   const stage = $('#stage'), thumbs = $$('.pdp-thumb');
@@ -2425,7 +2412,7 @@
   })();
 
   // flavour switcher: a link to each product, with its name
-  $('#flavs').innerHTML = F.map(g => `<a class="pdp-flav" href="${productHref(g)}" style="--fc:${g.band}"${g === f ? ' aria-current="page"' : ''}><span class="pf-img">${MELT.thumbHTML(g)}</span><small>${esc(g.key === 'bundle' ? 'Bundle' : g.name)}</small></a>`).join('');
+  $('#flavs').innerHTML = F.map(g => `<a class="pdp-flav" href="${productHref(g)}" style="--fc:${g.band}"${g === f ? ' aria-current="page"' : ''}><span class="pf-img">${MELT.thumbHTML(g)}</span><small>${esc(g.key === 'duo' ? 'Duo' : g.key === 'bundle' ? 'Bundle' : g.name)}</small></a>`).join('');
 
   // quantity + add
   let q = 1;
@@ -2435,9 +2422,10 @@
   const total = () => { addPrice.textContent = egp(F[pick].price * q); if (!CALM) addPrice.animate([{ opacity: .2, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,1.3,.5,1)' }); };
   $$('[data-q]').forEach(b => b.addEventListener('click', () => { q = Math.min(20, Math.max(1, q + +b.dataset.q)); qOut.textContent = q; total(); }));
   const add = $('#add');
-  // pack: this box, or the bundle (one of each) with its saving stamped on
+  // pack: this box, or a bundle that has it (the MELT Bundle: one of each; the Duo, on the Nutella and Toffee pages),
+  // each with its saving stamped on
   let pick = i;
-  const bundleI = F.findIndex(g => g.key === 'bundle');
+  const deals = F.filter(g => g.pack === 'bundle' && g.boxes.includes(f.key)).sort((a, b) => b.boxes.length - a.boxes.length);
   function setPack(n) {
     pick = n;
     $$('.pack').forEach(p => p.setAttribute('aria-checked', +p.dataset.i === n));
@@ -2448,7 +2436,7 @@
   else {
     $('#packs').innerHTML = [
       `<button class="pack" type="button" role="radio" data-i="${i}">${mi('mi-box')}<span><b>One box</b><small>3 trays · 140 g each</small></span><em>${egp(f.price)}</em></button>`,
-      `<button class="pack pack--deal" type="button" role="radio" data-i="${bundleI}">${mi('mi-gift')}<span><b>The MELT Bundle</b><small>One box of each flavor · 9 trays</small></span><em><s>${egp(F[bundleI].was)}</s>${egp(F[bundleI].price)}</em><span class="badge pack-seal" aria-hidden="true"><b><small>Save</small><span>126</span><small>EGP</small></b></span></button>`,
+      ...deals.map(g => `<button class="pack pack--deal" type="button" role="radio" data-i="${F.indexOf(g)}">${mi('mi-gift')}<span><b>${esc(g.name)}</b><small>${g.boxes.length === 3 ? 'One box of each flavor · 9 trays' : 'OG Nutella + Pretzel & Toffee · 6 trays'}</small></span><em><s>${egp(g.was)}</s>${egp(g.price)}</em><span class="badge pack-seal" aria-hidden="true"><b><small>Save</small><span>${g.save}</span><small>EGP</small></b></span></button>`),
     ].join('');
     MELT.seals($('#packs'));
     $$('.pack').forEach(p => p.addEventListener('click', () => setPack(+p.dataset.i)));
@@ -2461,12 +2449,13 @@
      a label to the side, joined by a line that draws itself in; point at either and both light. On a phone the
      labels sit under the tray and the dots carry their numbers. ── */
   const SPOTS = { nutella: [[54, 49], [67, 24], [12, 52], [75, 85]], kinder: [[50, 41], [68, 48], [11, 49], [75, 80]], toffee: [[53, 44], [63, 16], [11, 47], [74, 80]] };
-  const PARTS = isBundle
-    ? [[30, 49, 'OG Nutella', 'A gooey Nutella® center'], [56, 22, 'Pretzel & Toffee', 'Toffee, pretzel and chocolate chunks'], [26, 78, 'Nine trays', 'Three of each, every one in its own tray'], [72, 62, 'Kinder', 'A creamy Kinder Bueno® filling']]
-    : [['Molten center', f.filling], ['In the dough', f.mixins], ['Crisp golden edge', 'Golden at the edge, soft in the middle'], ['Its own tray', 'It bakes and serves in it, so there’s nothing to wash up']].map((p, k) => [...SPOTS[f.key][k], ...p]);
+  // the MELT Bundle's picture is its three trays; the Duo's is the Nutella tray, so it reads like a single box
+  const PARTS = f.key === 'bundle'
+    ? [[30, 49, 'OG Nutella', 'A gooey Nutella® center'], [56, 22, 'Pretzel & Toffee', 'Toffee, pretzel and chocolate chunks'], [26, 78, 'Nine trays', 'Three of each, every one in its own tray'], [72, 62, 'Kinder', 'Kinder® Chocolate fingers baked in']]
+    : [['Molten center', f.filling], ['In the dough', f.mixins], ['Crisp golden edge', 'Golden at the edge, soft in the middle'], ['Its own tray', 'It bakes and serves in it, so there’s nothing to wash up']].map((p, k) => [...(SPOTS[f.key] || SPOTS.nutella)[k], ...p]);
   const inside = $('#inside'), piStage = $('#piStage'), piLines = $('#piLines'), anatPic = $('#anatPic');
-  inside.style.setProperty('--pi', isBundle ? '#D71920' : f.band); inside.style.setProperty('--pid', isBundle ? '#9A0F16' : f.deep);
-  $('#piWord').textContent = isBundle ? 'Melt' : f.word;
+  inside.style.setProperty('--pi', f.band); inside.style.setProperty('--pid', f.deep);
+  $('#piWord').textContent = f.key === 'bundle' ? 'Melt' : f.word;
   const anatImg = $('#anatImg'); anatImg.src = `${f.hero}.webp`; anatImg.alt = $('#stage').getAttribute('aria-label');
   anatPic.style.aspectRatio = `900 / ${f.heroH}`;
   anatPic.insertAdjacentHTML('beforeend', PARTS.map(([x, y, t], k) => `<button class="pi-hs" type="button" style="left:${x}%;top:${y}%;--k:${k}" data-n="${k}" aria-label="${k + 1}: ${esc(t)}"><b>${k + 1}</b></button>`).join(''));
@@ -2489,18 +2478,19 @@
   piStage.addEventListener('pointerover', e => { const t = e.target.closest('[data-n]'); lightPart(t ? t.dataset.n : null); });
   piStage.addEventListener('pointerleave', () => lightPart(null));
   piStage.addEventListener('focusin', e => { const t = e.target.closest('[data-n]'); if (t) lightPart(t.dataset.n); });
-  $('#insideTitle').innerHTML = isBundle ? 'Three centers,<br><em>one box each<span class="dot"></span></em>' : 'One molten<br><em>center<span class="dot"></span></em>';
-  $('#insideLead').textContent = isBundle ? 'Nutella®, Kinder Bueno® and toffee, each hiding in its own filled cookie dough. Bake one, or bake all three.' : `${f.desc} It bakes from frozen, so the edge turns golden while the middle stays soft.`;
+  $('#insideTitle').innerHTML = isBundle ? `${nb === 2 ? 'Two' : 'Three'} centers,<br><em>one box each<span class="dot"></span></em>` : 'One molten<br><em>center<span class="dot"></span></em>';
+  $('#insideLead').textContent = isDuo ? 'Nutella® and toffee, each hiding in its own filled cookie dough. Bake one, or bake both.'
+    : isBundle ? 'Nutella®, Kinder® Chocolate and toffee, each in its own filled cookie dough. Bake one, or bake all three.' : `${f.desc} It bakes from frozen, so the edge turns golden while the middle stays soft.`;
   // the basics, set out like the strip printed on the box
   $('#stats').innerHTML = (isBundle
-    ? [['mi-gift', '9', 'Trays in all'], ['mi-box', '3', 'Flavors'], ['mi-coin', '126', 'EGP saved'], ['mi-oven', '11–14', 'Min at 180°C']]
+    ? [['mi-gift', String(nb * 3), 'Trays in all'], ['mi-box', String(nb), 'Flavors'], ['mi-coin', String(f.save), 'EGP saved'], ['mi-oven', '11–14', 'Min at 180°C']]
     : [['mi-box', '3', 'Trays a box'], ['mi-snow', '−18°', 'Keep frozen'], ['mi-tray', '140 g', 'Each tray'], ['mi-oven', '11–14', 'Min at 180°C']])
     .map(([ic, n, l], k) => `<li style="--k:${k}">${mi(ic)}<b>${n}</b><span>${l}</span></li>`).join('');
   $('#allergens').innerHTML = `<b>Contains</b> ${esc(f.allergens)}. <b>Free from</b> eggs and added preservatives.`;
 
   /* ── Bake it right: the section holds still while you scroll, and the oven runs the four steps. The tray slides in
      frosted, the coils glow, the frost goes, the clock runs to 12:00, a spoon dips in, and it's ready. ── */
-  const pb = $('#bake'), FILL = { nutella: '#68361B', kinder: '#6E4426', toffee: '#B8702A', bundle: '#68361B' };
+  const pb = $('#bake'), FILL = { nutella: '#68361B', kinder: '#6E4426', toffee: '#B8702A', bundle: '#68361B', duo: '#68361B' };
   pb.style.setProperty('--fill', FILL[f.key]);
   $('#pbTray').src = `${f.hero}-sm.webp`;
   // the spoon goes in empty and comes up full of this flavour's center (the bundle's is the original)
@@ -2540,7 +2530,7 @@
   // details
   const item = (title, body, open, icon) => `<details${open ? ' open' : ''}><summary><span class="q">${mi(icon)}${title}</span><i>${ui('ui-plus')}</i></summary><div class="faq-a">${body}</div></details>`;
   $('#acc').innerHTML = [
-    item('What’s inside', `<ul><li><b>Filling:</b> ${esc(f.filling)}</li><li><b>In the dough:</b> ${esc(f.mixins)}</li><li><b>In the box:</b> ${isBundle ? '3 boxes, 9 trays of 140 g' : '3 trays of 140 g each'}</li></ul>`, true, 'mi-tray'),
+    item('What’s inside', `<ul><li><b>Filling:</b> ${esc(f.filling)}</li><li><b>In the dough:</b> ${esc(f.mixins)}</li><li><b>In the box:</b> ${isBundle ? `${nb} boxes, ${nb * 3} trays of 140 g` : '3 trays of 140 g each'}</li></ul>`, true, 'mi-tray'),
     item('How to bake', '<p>Straight from frozen, no thawing. Bake in the oven or an air fryer at 180°C for 11–14 minutes. Only use a microwave to reheat a cookie that is already baked, and take it out of its aluminum tray first.</p>', false, 'mi-oven'),
     item('Storage', '<p>Keep frozen at −18°C or below and enjoy within 9 months. Once thawed, don’t refreeze.</p>', false, 'mi-snow'),
     item('Allergens', `<p>Contains: ${esc(f.allergens)}. Made without eggs and with no added preservatives.</p>`, false, 'mi-shield'),
@@ -2551,12 +2541,12 @@
   /* ── Questions about this product: the usual ones, answered for this box ── */
   const QA = [
     ['mi-oven', 'How do I bake it?', 'Straight from the freezer, with no thawing. Bake it in its own tray in the oven or an air fryer at 180°C for 11–14 minutes: 11 for the gooiest middle, 14 for a firmer edge.'],
-    ['mi-tray', isBundle ? 'What comes in the bundle?' : 'What comes in the box?', isBundle ? 'Three boxes, one of each flavor: OG Nutella, Kinder and Pretzel & Toffee. That is nine trays of 140 g in all.' : `Three trays of ${f.name} filled cookie dough, 140 g each. The filling is ${f.filling}, and the dough has ${f.mixins.toLowerCase()}.`],
+    ['mi-tray', isBundle ? 'What comes in the bundle?' : 'What comes in the box?', isDuo ? 'Two boxes: OG Nutella and Pretzel & Toffee. That is six trays of 140 g in all.' : isBundle ? 'Three boxes, one of each flavor: OG Nutella, Kinder and Pretzel & Toffee. That is nine trays of 140 g in all.' : `Three trays of ${f.name} filled cookie dough, 140 g each. The filling is ${f.filling}, and the dough has ${f.mixins.toLowerCase()}.`],
     ['mi-snow', 'How do I store it?', 'Keep it frozen at −18°C or below and enjoy it within 9 months. Once it has thawed, don’t refreeze it.'],
     ['mi-oven', 'Can I use the microwave?', 'Only to reheat a cookie that is already baked, and only after taking it out of its aluminum tray. To bake it, use the oven or an air fryer.'],
     ['mi-shield', 'What about allergens?', `Contains ${f.allergens}. Made without eggs and with no added preservatives.`],
     ['mi-truck', 'When will it arrive?', 'Within 3 business days across Greater Cairo and Giza, delivered frozen by our own fleet. Delivery is EGP 80 per order.'],
-    ['mi-cash', 'How can I pay?', 'InstaPay or cash on delivery. Every order earns MELT points: EGP 1 is 1 point, and 100 points take EGP 5 off a future order.'],
+    ['mi-cash', 'How can I pay?', 'InstaPay or cash on delivery. Every box earns a MELT stamp, and once you have ten, your 11th box is free.'],
     ['mi-box', 'What if something’s wrong with my order?', 'If it arrives damaged, incorrect or compromised, we’ll refund or replace it. Frozen food can’t be returned for a change of mind.'],
   ];
   $('#pdpFaq').innerHTML = QA.map(([ic, qn, an]) => `<details><summary><span class="q">${mi(ic)}${esc(qn)}</span><i>${ui('ui-plus')}</i></summary><div class="faq-a"><p>${esc(an)}</p></div></details>`).join('');
@@ -3696,7 +3686,7 @@
   const Q = [
     { q: 'It’s 11:47 pm. What are you craving?', hint: 'Go with your gut. Your sweet tooth knows.', a: [
       { t: 'Classic and chocolatey', s: 'Nothing fancy, just the good stuff.', i: 'choc', p: { nutella: 3 }, why: 'You went classic, and a gooey Nutella® center is as classic as it gets.' },
-      { t: 'Creamy and milky', s: 'Soft, smooth, a little nostalgic.', i: 'mi-drop', p: { kinder: 3 }, why: 'You’re after creamy, and the Kinder Bueno® filling is exactly that.' },
+      { t: 'Creamy and milky', s: 'Soft, smooth, a little nostalgic.', i: 'mi-drop', p: { kinder: 3 }, why: 'You’re after creamy and milky, and Kinder® Chocolate, with its milky center, is exactly that.' },
       { t: 'Sweet with a salty kick', s: 'The best bites have a bit of both.', i: 'salt', p: { toffee: 3 }, why: 'Sweet with a salty kick: toffee and pretzel, in every bite.' },
       { t: 'A bit of everything', s: 'Why pick just one?', i: 'mi-box', p: { bundle: 3 }, why: 'A bit of everything means all three flavors, one box of each.' } ] },
     { q: 'How gooey do you like the middle?', hint: 'This one sets your bake time.', a: [
@@ -3711,14 +3701,14 @@
       { t: 'Guests to impress', s: 'Dessert, sorted.', i: 'mi-chef', p: { bundle: 2, nutella: 1 }, why: 'For guests, the bundle puts all three flavors on the table.' } ] },
     { q: 'Pick a crunch.', hint: 'Something in every bite.', a: [
       { t: 'Hazelnut', s: 'Toasty and nutty.', i: 'nut', p: { nutella: 2 }, why: 'Hazelnut is your thing, and it’s right there in the Nutella®.' },
-      { t: 'Wafer', s: 'Light and crisp.', i: 'wafer', p: { kinder: 2 }, why: 'You picked wafer, the crunch inside every Kinder Bueno®.' },
+      { t: 'Milk chocolate', s: 'Smooth, with a milky center.', i: 'mi-drop', p: { kinder: 2 }, why: 'You picked milk chocolate, and Kinder® Chocolate fingers are just that, with a milky center.' },
       { t: 'Pretzel', s: 'Salty and snappy.', i: 'pretzel', p: { toffee: 2 }, why: 'You picked pretzel, and there are crunchy pretzel pieces all through the dough.' },
       { t: 'No crunch, all soft', s: 'Gooey all the way through.', i: 'soft', p: { kinder: 1, nutella: 1 } } ] },
     { q: 'What’s the plan?', hint: 'Last one.', a: [
       { t: 'Cozy movie night', s: 'Blanket, screen, spoon.', i: 'tv', p: { nutella: 1, bundle: 1 }, why: 'It’s made for a movie night in.' },
       { t: 'Sweet-tooth emergency', s: 'Needed it five minutes ago.', i: 'mi-timer', p: { nutella: 2 }, why: 'For a sweet-tooth emergency, the original never misses.' },
       { t: 'Something new', s: 'Surprise my taste buds.', i: 'spark', p: { toffee: 2 }, why: 'You want something new, and sweet and salty is a fresh take.' },
-      { t: 'A celebration', s: 'There’s a reason to share.', i: 'mi-gift', p: { bundle: 2 }, why: 'Celebrating? One of each flavor, EGP 126 less than buying them separately.' } ] },
+      { t: 'A celebration', s: 'There’s a reason to share.', i: 'mi-gift', p: { bundle: 2 }, why: 'Celebrating? One of each flavor, EGP 136 less than buying them separately.' } ] },
   ];
   // the flavour an answer leans toward most; its line pours in that colour
   const lean = a => fl(Object.keys(a.p).sort((x, y) => a.p[y] - a.p[x] || K.indexOf(x) - K.indexOf(y))[0]);
@@ -3974,7 +3964,7 @@
   const ROUTES = { '': 'home', index: 'home', home: 'home', shop: 'shop', product: 'product', story: 'story', quiz: 'quiz' };
   const html = document.documentElement, body = document.body;
   const meta = name => document.querySelector(`meta[name="${name}"]`);
-  const SHARED_V = '20261128e';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
+  const SHARED_V = '20261129d';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
 
   // if something breaks while a page starts, the page shows anyway instead of sitting behind the preloader for good
   function reveal() {
