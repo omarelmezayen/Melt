@@ -14,9 +14,9 @@
 <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 <!-- ?v= is the release: change it (here and in SHARED_V in the router) whenever these files change, so a browser or
      GitHub Pages' cache can never pair this page with an older melt.js -->
-<link rel="stylesheet" href="assets/melt.css?v=20261129d">
-<script src="assets/melt-sprite.js?v=20261129d"></script>
-<script src="assets/melt.js?v=20261129d"></script>
+<link rel="stylesheet" href="assets/melt.css?v=20261129e">
+<script src="assets/melt-sprite.js?v=20261129e"></script>
+<script src="assets/melt.js?v=20261129e"></script>
 <!--
   MELT, the whole site in one file. Every page is a <template> below, and the router at the end of <body> opens the
   one the address asks for: #/ (home), #/shop, #/product?f=kinder, #/story, #/quiz. Shared styles and scripts live in
@@ -3964,7 +3964,7 @@
   const ROUTES = { '': 'home', index: 'home', home: 'home', shop: 'shop', product: 'product', story: 'story', quiz: 'quiz' };
   const html = document.documentElement, body = document.body;
   const meta = name => document.querySelector(`meta[name="${name}"]`);
-  const SHARED_V = '20261129d';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
+  const SHARED_V = '20261129e';   // the release of assets/melt.css, melt-sprite.js and melt.js: the same as the ?v= in <head>
 
   // if something breaks while a page starts, the page shows anyway instead of sitting behind the preloader for good
   function reveal() {
