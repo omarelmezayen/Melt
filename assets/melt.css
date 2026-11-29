@@ -1333,6 +1333,7 @@ a:hover .mi, button:hover .mi, .perk:hover .mi, li:hover > .mi, summary:hover .m
 /* the seal as a stamp (stampSVG): words set straight and big, to be read at a glance */
 .stamp-sm { font: 800 12.5px/1 var(--ui); letter-spacing: 1.4px; text-transform: uppercase; fill: var(--cream); }
 .stamp-big { font-family: var(--display); font-weight: 900; letter-spacing: -.4px; text-transform: uppercase; fill: var(--cream); }
+.stamp-rim { fill: none; stroke: var(--cream); stroke-width: 5; stroke-linejoin: round; }
 /* a product card's seal sits on the card's top corner, half off it, like a sticker pressed onto the box */
 .card-seal { z-index: 5; top: -16px; right: -12px; width: clamp(66px, 28%, 96px); rotate: 12deg; pointer-events: none;
   transition: rotate .7s var(--pop), scale .6s var(--pop) .35s, opacity .3s .35s; }
@@ -2175,9 +2176,11 @@ a:hover .mi, button:hover .mi, .perk:hover .mi, li:hover > .mi, summary:hover .m
   .pdp-stage { aspect-ratio: 1 / 1.22; }
   .pvg { gap: 2.6cqw; }
   .pvg-stats { padding-block: 2cqw; }
-  /* the four flavours share the row evenly; a long name breaks onto two lines instead of pushing one off the row */
-  .pdp-flavs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  /* the products share the row evenly, however many there are (five with the Duo); a long name breaks onto two lines
+     instead of pushing one off the row, and the pictures shrink a little to fit */
+  .pdp-flavs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2); }
   .pdp-flav { align-content: start; }
+  .pdp-flav .pf-img { width: min(64px, 100%); height: auto; aspect-ratio: 1; }
   .pdp-flav small { font-size: 10px; line-height: 1.25; letter-spacing: .08em; white-space: normal; text-align: center; text-wrap: balance; }
   .pdp-label, .pdp-price span { font-size: 11px; letter-spacing: .14em; }
   .cr-meta { font-size: 10.5px; letter-spacing: .12em; }
@@ -2458,4 +2461,48 @@ a:hover .mi, button:hover .mi, .perk:hover .mi, li:hover > .mi, summary:hover .m
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .cat-tiles::-webkit-scrollbar { display: none; }
   .cat-tiles > .cr { flex: none; width: min(62vw, 250px); scroll-snap-align: start; }
+}
+
+/* ───────── The Duo's piles ─────────
+   The MELT Duo (OG Nutella + Pretzel & Toffee) holds two boxes, so every pile of it (product page, menu, cards) and
+   its little thumbnail lay out two, the Toffee one behind on the right, the Nutella one in front on the left. */
+.pile--two img { width: 72%; }
+.pile--two img:nth-child(1) { left: 28%; top: 4%; rotate: 5deg; }
+.pile--two img:nth-child(2) { left: 2%; top: 30%; rotate: -3deg; }
+.art-fan.pile--two img { width: 54%; }
+.art-fan.pile--two img:nth-child(1) { left: auto; right: 2%; top: 6%; rotate: 12deg; }
+.art-fan.pile--two img:nth-child(2) { left: 2%; top: 22%; rotate: -10deg; }
+.trio--two img { width: 64%; }
+.trio--two img:nth-child(1) { left: 32%; top: 6%; }
+.trio--two img:nth-child(2) { left: 4%; top: 30%; }
+
+/* ───────── The nav stays red ─────────
+   Its icons, its hover fill and the page you're on are the brand red on every page and whatever flavour the hero
+   shows (they used to follow the flavour's colour: blue with the bundle, brown with Nutella). */
+.navlink .ico { --mi-a: var(--red); }
+.navlink:hover { background: var(--red); }
+.navlink:hover .ico { --mi-a: var(--red-deep); --mi-bg: var(--red); }
+.navlink[aria-current="page"] { color: var(--red); }
+
+/* ───────── The stamp rules line up ─────────
+   One column layout for the whole list (each row used to size its own): every title in the first column, every
+   paragraph starting at the same line in the second. On a phone it stays one column, title over paragraph. */
+.pts { grid-template-columns: max-content minmax(0, 1fr); column-gap: 32px; }
+.pts li { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 32px; }
+@media (max-width: 759px) {
+  .pts { grid-template-columns: minmax(0, 1fr); }
+  .pts li { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ───────── "More to melt": one row you scroll through ─────────
+   On every screen (the phone already swiped): the cards in a single line, three and a bit showing on a computer so
+   the next one peeks in; scroll, swipe or drag it with the mouse. The top padding is room for a card's seal, which
+   sits half off its corner (a side-scrolling row clips anything above it). */
+.grid--scroll { margin-top: calc(clamp(26px, 3vw, 40px) - 22px); }
+@media (min-width: 760px) {
+  .grid--scroll { display: flex; gap: var(--s5); padding: 22px 14px 24px 0; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; }
+  .grid--scroll::-webkit-scrollbar { display: none; }
+  .grid--scroll.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .grid--scroll > .card { flex: none; width: calc((100% - 2 * var(--s5)) / 3.25); scroll-snap-align: start; }
 }
