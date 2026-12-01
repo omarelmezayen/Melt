@@ -1041,8 +1041,9 @@
   const coins = $$('.coin');
   coins.forEach(coin => {
     const i = +coin.dataset.i;
-    coin.setAttribute('aria-label', F[i].name);
-    coin.addEventListener('click', () => go(i));
+    coin.setAttribute('aria-label', i === cur ? `${F[i].name}: open its page` : F[i].name);
+    // a coin picks its product; the coin of the product already on stage opens that product's page
+    coin.addEventListener('click', () => { if (i === cur) location.href = MELT.productHref(F[i]); else go(i); });
     coin.addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault(); e.stopPropagation();
@@ -1087,7 +1088,7 @@
     if (dir == null) { const rel = ((to - from) % N + N) % N; dir = rel === 1 ? 1 : rel === N - 1 ? -1 : to > from ? 1 : -1; }
     const f = F[cur];
     hero.dataset.flavor = f.key; document.body.dataset.flavor = f.key;
-    coins.forEach(c => { const on = +c.dataset.i === cur; c.setAttribute('aria-selected', on); c.tabIndex = on ? 0 : -1; });
+    coins.forEach(c => { const k = +c.dataset.i, on = k === cur; c.setAttribute('aria-selected', on); c.tabIndex = on ? 0 : -1; c.setAttribute('aria-label', on ? `${F[k].name}: open its page` : F[k].name); });
     Products.move(from, to, dir);
     if (CALM) { Band.set(f); Lettering.set(f, cur, dir, 'instant'); Garnish.setTypes(f); setInfo(f, false); }
     else {
